@@ -44,6 +44,8 @@ const (
 // SubjectServiceClient is a client for the app.v1.SubjectService service.
 type SubjectServiceClient interface {
 	// 科目を検索する。同一項目同士は OR、異なる項目同士は AND で絞り込む。
+	// ログインは任意。X-Flags ヘッダーに subject_sort_by_user_attributes=true があり、ログイン中でユーザーが存在する場合は
+	// ユーザー属性順（科目区分、ユーザーのコース、ユーザーの学年の順に近いもの）に並べる。それ以外は従来どおり授業コード順。
 	ListSubjects(context.Context, *connect.Request[v1.ListSubjectsRequest]) (*connect.Response[v1.ListSubjectsResponse], error)
 	// 科目の詳細を取得する。
 	GetSubject(context.Context, *connect.Request[v1.GetSubjectRequest]) (*connect.Response[v1.GetSubjectResponse], error)
@@ -94,6 +96,8 @@ func (c *subjectServiceClient) GetSubject(ctx context.Context, req *connect.Requ
 // SubjectServiceHandler is an implementation of the app.v1.SubjectService service.
 type SubjectServiceHandler interface {
 	// 科目を検索する。同一項目同士は OR、異なる項目同士は AND で絞り込む。
+	// ログインは任意。X-Flags ヘッダーに subject_sort_by_user_attributes=true があり、ログイン中でユーザーが存在する場合は
+	// ユーザー属性順（科目区分、ユーザーのコース、ユーザーの学年の順に近いもの）に並べる。それ以外は従来どおり授業コード順。
 	ListSubjects(context.Context, *connect.Request[v1.ListSubjectsRequest]) (*connect.Response[v1.ListSubjectsResponse], error)
 	// 科目の詳細を取得する。
 	GetSubject(context.Context, *connect.Request[v1.GetSubjectRequest]) (*connect.Response[v1.GetSubjectResponse], error)

@@ -13,6 +13,7 @@ import (
 )
 
 // ListSubjects は科目を検索する。同一項目同士は OR、異なる項目同士は AND で絞り込む。
+// X-Flags で subject_sort_by_user_attributes が有効かつログイン中のユーザーが存在する場合は、ユーザー属性順に並べる。
 func (h *Handler) ListSubjects(ctx context.Context, req *connect.Request[appv1.ListSubjectsRequest]) (*connect.Response[appv1.ListSubjectsResponse], error) {
 	m := req.Msg
 	var v rpcerror.Violations
@@ -27,8 +28,15 @@ func (h *Handler) ListSubjects(ctx context.Context, req *connect.Request[appv1.L
 		return nil, err
 	}
 
+	sortKey, sortByUser := h.userSubjectSortKey(ctx, req.Header())
+	preloads := subjectPreloads("")
+	if sortByUser {
+		// 並べ替えにだけ使う。レスポンスには含めない（Subject のコメントのとおり GetSubject でのみ設定する）。
+		preloads = append(preloads, "EligibleAttributes", "Requirements")
+	}
+
 	db := h.db.WithContext(ctx)
-	query := preload(db, subjectPreloads("")...)
+	query := preload(db, preloads...)
 	if q := strings.TrimSpace(m.GetQuery()); q != "" {
 		query = query.Where("name ILIKE ? ESCAPE '\\'", "%"+escapeLike(q)+"%")
 	}
@@ -65,6 +73,9 @@ func (h *Handler) ListSubjects(ctx context.Context, req *connect.Request[appv1.L
 	var records []model.Subject
 	if err := query.Order(model.SubjectOrderByLessonID).Find(&records).Error; err != nil {
 		return nil, internalError(ctx, "ListSubjects", err)
+	}
+	if sortByUser {
+		sortSubjects(records, sortKey)
 	}
 	return connect.NewResponse(&appv1.ListSubjectsResponse{
 		Subjects: mapSlice(records, func(s model.Subject) *appv1.Subject { return toProtoSubject(&s) }),

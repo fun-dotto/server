@@ -2,6 +2,8 @@ package handler
 
 import (
 	"context"
+	"log/slog"
+	"uuid"
 
 	"connectrpc.com/connect"
 
@@ -41,16 +43,26 @@ func requiredSemesters(values []appv1.SubjectSemester, v *rpcerror.Violations) [
 }
 
 // ListTimetableItems は時間割の一覧を返す。
+// X-Flags で subject_sort_by_user_attributes が有効かつログイン中のユーザーが存在する場合は、同じ枠の中をユーザー属性順に並べる。
 func (h *Handler) ListTimetableItems(ctx context.Context, req *connect.Request[appv1.ListTimetableItemsRequest]) (*connect.Response[appv1.ListTimetableItemsResponse], error) {
 	var v rpcerror.Violations
 	semesters := requiredSemesters(req.Msg.GetSemesters(), &v)
 	if err := v.Err(errorDomain); err != nil {
 		return nil, err
 	}
+	sortKey, sortByUser := h.userSubjectSortKey(ctx, req.Header())
 	year := h.defaultYear(req.Msg.Year)
 	records, err := h.findTimetableItems(ctx, &year, semesters)
 	if err != nil {
 		return nil, internalError(ctx, "ListTimetableItems", err)
+	}
+	if sortByUser {
+		// 並び順が変わるだけなので、読み込みに失敗しても一覧は返し、従来の並び順にする。
+		if err := h.loadSubjectSortAttributes(ctx, records); err != nil {
+			slog.WarnContext(ctx, "failed to load subject attributes for sort; using default order", "error", err)
+		} else {
+			sortTimetableItems(records, sortKey)
+		}
 	}
 	items := mapSlice(records, toProtoTimetableItem)
 	var rooms []*appv1.Room
@@ -61,6 +73,54 @@ func (h *Handler) ListTimetableItems(ctx context.Context, req *connect.Request[a
 		return nil, internalError(ctx, "ListTimetableItems", err)
 	}
 	return connect.NewResponse(&appv1.ListTimetableItemsResponse{TimetableItems: items}), nil
+}
+
+// loadSubjectSortAttributes は並べ替えに使う科目の対象学年とコースを読み込む。
+// findTimetableItems は個人カレンダーと共用で、そちらでは不要なため、ここで必要なときだけ追加で読み込む。
+func (h *Handler) loadSubjectSortAttributes(ctx context.Context, items []model.TimetableItem) error {
+	idSet := make(map[uuid.UUID]struct{}, len(items))
+	for _, item := range items {
+		if item.Subject != nil {
+			idSet[item.Subject.ID] = struct{}{}
+		}
+	}
+	if len(idSet) == 0 {
+		return nil
+	}
+	ids := make([]string, 0, len(idSet))
+	for id := range idSet {
+		ids = append(ids, id.String())
+	}
+	db := h.db.WithContext(ctx)
+	var attrs []model.SubjectEligibleAttribute
+	if err := db.Where("subject_id IN ?", ids).Find(&attrs).Error; err != nil {
+		return err
+	}
+	var reqs []model.SubjectRequirement
+	if err := db.Where("subject_id IN ?", ids).Find(&reqs).Error; err != nil {
+		return err
+	}
+	attachSubjectSortAttributes(items, attrs, reqs)
+	return nil
+}
+
+// attachSubjectSortAttributes は対象学年とコースを各時間割の科目に設定する。
+// 同じ科目の項目が同じ *Subject を共有するかは GORM の実装次第なので、共有に頼らず項目ごとに設定する。
+func attachSubjectSortAttributes(items []model.TimetableItem, attrs []model.SubjectEligibleAttribute, reqs []model.SubjectRequirement) {
+	attrsBySubject := make(map[uuid.UUID][]model.SubjectEligibleAttribute)
+	for _, a := range attrs {
+		attrsBySubject[a.SubjectID] = append(attrsBySubject[a.SubjectID], a)
+	}
+	reqsBySubject := make(map[uuid.UUID][]model.SubjectRequirement)
+	for _, r := range reqs {
+		reqsBySubject[r.SubjectID] = append(reqsBySubject[r.SubjectID], r)
+	}
+	for _, item := range items {
+		if item.Subject != nil {
+			item.Subject.EligibleAttributes = attrsBySubject[item.Subject.ID]
+			item.Subject.Requirements = reqsBySubject[item.Subject.ID]
+		}
+	}
 }
 
 func toProtoTimetableItem(item model.TimetableItem) *appv1.TimetableItem {
