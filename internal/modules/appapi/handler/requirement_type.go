@@ -51,11 +51,8 @@ func hasMissingProfile(u *model.User) bool {
 }
 
 // isEligible は、ユーザーが科目の対象学年・クラスに含まれるかを返す。
-// 対象学年・クラスが空の科目は、全員を対象とする。クラスが未設定の行は、学年だけで判定する。
+// 対象学年・クラスが空の科目は対象外とする。取り込みで対象が抜けた科目に、誤って区分を付けないため。
 func isEligible(u *model.User, attrs []model.SubjectEligibleAttribute) bool {
-	if len(attrs) == 0 {
-		return true
-	}
 	if u.Grade == nil {
 		return false
 	}

@@ -126,7 +126,7 @@ func TestRequirementTypeFor(t *testing.T) {
 		{"院生・学年が対象外", testUser("M2", "InformationSystem", ""), graduate, unspecified},
 
 		// 対象学年・クラスが空の科目
-		{"対象が空の科目は全員が対象", testUser("M1", "InformationSystem", ""), noEligible, required},
+		{"対象が空の科目は対象外", testUser("M1", "InformationSystem", ""), noEligible, unspecified},
 
 		// ユーザー不在・未入力（対象が空の科目を使い、未入力の判定だけで UNSPECIFIED になることを確かめる）
 		{"ユーザーが存在しない", nil, noEligible, unspecified},
