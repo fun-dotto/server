@@ -1,37 +1,20 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": [
-    "config:recommended",
-    ":semanticCommits",
-    ":dependencyDashboard",
-    "schedule:weekly"
-  ],
-  "timezone": "Asia/Tokyo",
-  "labels": ["dependencies"],
-  "commitMessagePrefix": "chore(deps):",
-  "postUpdateOptions": ["gomodTidy"],
+  "extends": ["config:recommended"],
+  "minimumReleaseAge": "24 hours",
+  "automerge": true,
   "packageRules": [
     {
+      "description": "Go modulesのdigest(疑似バージョン)アップデートを除外",
       "matchManagers": ["gomod"],
-      "matchUpdateTypes": ["minor", "patch"],
-      "groupName": "Go dependencies (minor/patch)"
-    },
-    {
-      "matchManagers": ["github-actions"],
-      "groupName": "GitHub Actions"
-    },
-    {
-      "matchManagers": ["dockerfile"],
-      "groupName": "Docker base images"
-    },
-    {
-      "matchManagers": ["mise"],
-      "groupName": "mise-managed tools"
-    },
-    {
-      "matchManagers": ["gomod"],
-      "matchDepNames": ["go"],
+      "matchUpdateTypes": ["digest"],
       "enabled": false
+    },
+    {
+      "description": "Go modulesのメジャーアップデートは自動マージしない（モジュールパスの変更にimport・tool指定が追従せず、CIもbootstrapのgo mod tidyで吸収して検知できないため）",
+      "matchManagers": ["gomod"],
+      "matchUpdateTypes": ["major"],
+      "automerge": false
     }
   ]
 }
