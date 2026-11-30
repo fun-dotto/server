@@ -34,8 +34,7 @@ func decodeCourseRegistrationID(id string) (userID string, subjectID uuid.UUID, 
 	return parts[0], sid, true
 }
 
-// courseRegistrationPreloads は履修情報に必要な関連を読み込む。
-// 必修区分の判定（requirementTypeFor）に、ユーザーと、科目の対象学年・クラスと必修区分を使う。
+// User・EligibleAttributes・Requirements は、必修区分の判定に使う。
 func courseRegistrationPreloads() []string {
 	return append(subjectPreloads("Subject."), "User", "Subject.EligibleAttributes", "Subject.Requirements")
 }
