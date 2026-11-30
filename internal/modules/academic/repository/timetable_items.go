@@ -4,9 +4,10 @@ import (
 	"context"
 	"uuid"
 
+	"gorm.io/gorm"
+
 	"github.com/fun-dotto/server/internal/modules/academic/domain"
 	"github.com/fun-dotto/server/internal/shared/model"
-	"gorm.io/gorm"
 )
 
 type TimetableItemRepository struct {
@@ -51,7 +52,7 @@ func (r *TimetableItemRepository) List(ctx context.Context, filter domain.Timeta
 			"WHEN 'Sunday' THEN 7 " +
 			"ELSE 8 END ASC").
 		Order("timetable_items.period ASC").
-		Order("subjects.syllabus_id ASC")
+		Order(model.SubjectOrderByLessonID)
 
 	var records []model.TimetableItem
 	if err := query.Find(&records).Error; err != nil {

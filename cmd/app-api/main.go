@@ -5,19 +5,23 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"strings"
 	"time"
 
 	"connectrpc.com/connect"
 	firebaseAdmin "firebase.google.com/go/v4"
+	"github.com/joho/godotenv"
+
 	"github.com/fun-dotto/server/gen/app/v1/appv1connect"
 	"github.com/fun-dotto/server/internal/modules/appapi/auth"
 	"github.com/fun-dotto/server/internal/modules/appapi/handler"
 	"github.com/fun-dotto/server/internal/shared/academiccalendar"
 	"github.com/fun-dotto/server/internal/shared/cfaccess"
 	"github.com/fun-dotto/server/internal/shared/db"
+	"github.com/fun-dotto/server/internal/shared/interceptor"
 	"github.com/fun-dotto/server/internal/shared/logging"
+	"github.com/fun-dotto/server/internal/shared/microcms"
 	"github.com/fun-dotto/server/internal/shared/server"
-	"github.com/joho/godotenv"
 )
 
 const handlerTimeout = 15 * time.Second
@@ -76,20 +80,28 @@ func main() {
 		log.Fatalf("Failed to load academic calendar: %v", err)
 	}
 
-	h := handler.New(conn, calendar)
+	// microCMS が未設定でも App API 全体は起動させ、ListArticles だけ UNAVAILABLE にする。
+	var articles handler.ArticleLister
+	var articleBaseURL string
+	if c, err := microcms.NewClientFromEnv(); err != nil {
+		log.Printf("Warning: articles are unavailable: %v", err)
+	} else if u, err := microcms.ArticleBaseURLFromEnv(); err != nil {
+		log.Printf("Warning: articles are unavailable: %v", err)
+	} else {
+		articles, articleBaseURL = c, u
+	}
 
-	appCheck := auth.AppCheckTokenVerifierFunc(func(token string) error {
-		_, err := appCheckClient.VerifyToken(token)
-		return err
-	})
+	h := handler.New(conn, calendar, articles, articleBaseURL)
+
+	appCheck := auth.FirebaseAppCheckVerifier{Client: appCheckClient, AllowedAppIDs: allowedAppIDs()}
 	opts := connect.WithInterceptors(
-		timeoutInterceptor(handlerTimeout),
-		errorRecordInterceptor(),
+		interceptor.Timeout(handlerTimeout),
+		interceptor.RecordError(),
 		auth.NewInterceptor(appCheck, cfAccess, service, auth.FirebaseIDTokenVerifier{Client: authClient}),
 	)
 
 	mux := http.NewServeMux()
-	mux.Handle(appv1connect.NewAnnouncementServiceHandler(h, opts))
+	mux.Handle(appv1connect.NewArticleServiceHandler(h, opts))
 	mux.Handle(appv1connect.NewCancelledClassServiceHandler(h, opts))
 	mux.Handle(appv1connect.NewCourseRegistrationServiceHandler(h, opts))
 	mux.Handle(appv1connect.NewMakeupClassServiceHandler(h, opts))
@@ -100,7 +112,7 @@ func main() {
 	mux.Handle(appv1connect.NewTimetableItemServiceHandler(h, opts))
 	mux.Handle(appv1connect.NewUserServiceHandler(h, opts))
 	mux.Handle(appv1connect.NewFcmTokenServiceHandler(h, opts))
-	// バスの運行情報・学食のメニューは app-bff-api と同じく未実装（UNIMPLEMENTED を返す）。
+	// バスの運行情報・学食のメニューは未実装（UNIMPLEMENTED を返す）。
 	mux.Handle(appv1connect.NewBusTripServiceHandler(appv1connect.UnimplementedBusTripServiceHandler{}, opts))
 	mux.Handle(appv1connect.NewBusTimetableStopServiceHandler(appv1connect.UnimplementedBusTimetableStopServiceHandler{}, opts))
 	mux.Handle(appv1connect.NewMenuItemServiceHandler(appv1connect.UnimplementedMenuItemServiceHandler{}, opts))
@@ -110,26 +122,17 @@ func main() {
 	}
 }
 
-// timeoutInterceptor は 1 リクエストあたりの処理時間の上限を設ける。
-func timeoutInterceptor(d time.Duration) connect.UnaryInterceptorFunc {
-	return func(next connect.UnaryFunc) connect.UnaryFunc {
-		return func(ctx context.Context, req connect.AnyRequest) (connect.AnyResponse, error) {
-			ctx, cancel := context.WithTimeout(ctx, d)
-			defer cancel()
-			return next(ctx, req)
-		}
-	}
-}
-
-// errorRecordInterceptor は RPC のエラーをアクセスログに記録する。
-func errorRecordInterceptor() connect.UnaryInterceptorFunc {
-	return func(next connect.UnaryFunc) connect.UnaryFunc {
-		return func(ctx context.Context, req connect.AnyRequest) (connect.AnyResponse, error) {
-			res, err := next(ctx, req)
-			if err != nil {
-				logging.RecordError(ctx, err)
+// allowedAppIDs は APP_CHECK_ALLOWED_APP_IDS のカンマ区切りの Firebase アプリ ID を集合にして返す。
+// 未設定の場合はアプリ ID の制限をかけない。
+func allowedAppIDs() map[string]bool {
+	var ids map[string]bool
+	for id := range strings.SplitSeq(os.Getenv("APP_CHECK_ALLOWED_APP_IDS"), ",") {
+		if id = strings.TrimSpace(id); id != "" {
+			if ids == nil {
+				ids = map[string]bool{}
 			}
-			return res, err
+			ids[id] = true
 		}
 	}
+	return ids
 }

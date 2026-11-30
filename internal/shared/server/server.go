@@ -1,6 +1,5 @@
 // Package server provides the common HTTP server bootstrap (timeouts,
-// graceful shutdown) shared by every API cmd (academic-api, user-api,
-// announcement-api, ...).
+// graceful shutdown) shared by every API cmd (admin-api, app-api).
 package server
 
 import (
