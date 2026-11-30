@@ -5,10 +5,13 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"strings"
 	"time"
 
 	"connectrpc.com/connect"
 	firebaseAdmin "firebase.google.com/go/v4"
+	"github.com/joho/godotenv"
+
 	"github.com/fun-dotto/server/gen/app/v1/appv1connect"
 	"github.com/fun-dotto/server/internal/modules/appapi/auth"
 	"github.com/fun-dotto/server/internal/modules/appapi/handler"
@@ -19,7 +22,6 @@ import (
 	"github.com/fun-dotto/server/internal/shared/logging"
 	"github.com/fun-dotto/server/internal/shared/microcms"
 	"github.com/fun-dotto/server/internal/shared/server"
-	"github.com/joho/godotenv"
 )
 
 const handlerTimeout = 15 * time.Second
@@ -91,10 +93,7 @@ func main() {
 
 	h := handler.New(conn, calendar, articles, articleBaseURL)
 
-	appCheck := auth.AppCheckTokenVerifierFunc(func(token string) error {
-		_, err := appCheckClient.VerifyToken(token)
-		return err
-	})
+	appCheck := auth.FirebaseAppCheckVerifier{Client: appCheckClient, AllowedAppIDs: allowedAppIDs()}
 	opts := connect.WithInterceptors(
 		interceptor.Timeout(handlerTimeout),
 		interceptor.RecordError(),
@@ -113,7 +112,7 @@ func main() {
 	mux.Handle(appv1connect.NewTimetableItemServiceHandler(h, opts))
 	mux.Handle(appv1connect.NewUserServiceHandler(h, opts))
 	mux.Handle(appv1connect.NewFcmTokenServiceHandler(h, opts))
-	// バスの運行情報・学食のメニューは app-bff-api と同じく未実装（UNIMPLEMENTED を返す）。
+	// バスの運行情報・学食のメニューは未実装（UNIMPLEMENTED を返す）。
 	mux.Handle(appv1connect.NewBusTripServiceHandler(appv1connect.UnimplementedBusTripServiceHandler{}, opts))
 	mux.Handle(appv1connect.NewBusTimetableStopServiceHandler(appv1connect.UnimplementedBusTimetableStopServiceHandler{}, opts))
 	mux.Handle(appv1connect.NewMenuItemServiceHandler(appv1connect.UnimplementedMenuItemServiceHandler{}, opts))
@@ -121,4 +120,19 @@ func main() {
 	if err := server.Run(logging.Middleware(mux), server.Addr()); err != nil {
 		log.Fatalf("Server exited with error: %v", err)
 	}
+}
+
+// allowedAppIDs は APP_CHECK_ALLOWED_APP_IDS のカンマ区切りの Firebase アプリ ID を集合にして返す。
+// 未設定の場合はアプリ ID の制限をかけない。
+func allowedAppIDs() map[string]bool {
+	var ids map[string]bool
+	for id := range strings.SplitSeq(os.Getenv("APP_CHECK_ALLOWED_APP_IDS"), ",") {
+		if id = strings.TrimSpace(id); id != "" {
+			if ids == nil {
+				ids = map[string]bool{}
+			}
+			ids[id] = true
+		}
+	}
+	return ids
 }
