@@ -43,14 +43,14 @@ func requiredSemesters(values []appv1.SubjectSemester, v *rpcerror.Violations) [
 }
 
 // ListTimetableItems は時間割の一覧を返す。
-// X-Flags で subject_sort_by_user_attributes が有効かつログイン中のユーザーが存在する場合は、同じ枠の中をユーザー属性順に並べる。
+// ログイン中のユーザーが存在する場合は、同じ枠の中をユーザー属性順に並べる。
 func (h *Handler) ListTimetableItems(ctx context.Context, req *connect.Request[appv1.ListTimetableItemsRequest]) (*connect.Response[appv1.ListTimetableItemsResponse], error) {
 	var v rpcerror.Violations
 	semesters := requiredSemesters(req.Msg.GetSemesters(), &v)
 	if err := v.Err(errorDomain); err != nil {
 		return nil, err
 	}
-	sortKey, sortByUser := h.userSubjectSortKey(ctx, req.Header())
+	sortKey, sortByUser := h.userSubjectSortKey(ctx)
 	year := h.defaultYear(req.Msg.Year)
 	records, err := h.findTimetableItems(ctx, &year, semesters)
 	if err != nil {

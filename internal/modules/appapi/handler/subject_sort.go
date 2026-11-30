@@ -5,7 +5,6 @@ import (
 	"context"
 	"log/slog"
 	"math"
-	"net/http"
 	"slices"
 
 	"github.com/fun-dotto/server/internal/modules/appapi/auth"
@@ -122,12 +121,9 @@ func sameTimetableSlot(a, b model.TimetableItem) bool {
 }
 
 // userSubjectSortKey はユーザー属性順で並べる場合にソート用の属性を返す。
-// フラグが無効、未ログイン、users にユーザーがいない場合は false を返し、従来の並び順のままにする。
+// 未ログイン、users にユーザーがいない場合は false を返し、従来の並び順のままにする。
 // 並び順が変わるだけの機能なので、users の取得に失敗しても検索は失敗させず、ログを出して従来の並び順にする。
-func (h *Handler) userSubjectSortKey(ctx context.Context, header http.Header) (subjectSortKey, bool) {
-	if !parseFlags(header)[flagSubjectSortByUserAttributes] {
-		return subjectSortKey{}, false
-	}
+func (h *Handler) userSubjectSortKey(ctx context.Context) (subjectSortKey, bool) {
 	user, ok := auth.UserFromContext(ctx)
 	if !ok {
 		return subjectSortKey{}, false

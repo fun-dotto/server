@@ -41,7 +41,7 @@ const (
 // TimetableItemServiceClient is a client for the app.v1.TimetableItemService service.
 type TimetableItemServiceClient interface {
 	// 時間割の一覧を取得する。曜日・時限・授業コードの順に並べる。
-	// ログインは任意。X-Flags ヘッダーに subject_sort_by_user_attributes=true があり、ログイン中でユーザーが存在する場合は
+	// ログインは任意。ログイン中でユーザーが存在する場合は
 	// 同じ枠（曜日・時限）の中だけをユーザー属性順（科目区分、ユーザーのコース、ユーザーの学年の順に近いもの）に並べる。
 	ListTimetableItems(context.Context, *connect.Request[v1.ListTimetableItemsRequest]) (*connect.Response[v1.ListTimetableItemsResponse], error)
 }
@@ -79,7 +79,7 @@ func (c *timetableItemServiceClient) ListTimetableItems(ctx context.Context, req
 // TimetableItemServiceHandler is an implementation of the app.v1.TimetableItemService service.
 type TimetableItemServiceHandler interface {
 	// 時間割の一覧を取得する。曜日・時限・授業コードの順に並べる。
-	// ログインは任意。X-Flags ヘッダーに subject_sort_by_user_attributes=true があり、ログイン中でユーザーが存在する場合は
+	// ログインは任意。ログイン中でユーザーが存在する場合は
 	// 同じ枠（曜日・時限）の中だけをユーザー属性順（科目区分、ユーザーのコース、ユーザーの学年の順に近いもの）に並べる。
 	ListTimetableItems(context.Context, *connect.Request[v1.ListTimetableItemsRequest]) (*connect.Response[v1.ListTimetableItemsResponse], error)
 }

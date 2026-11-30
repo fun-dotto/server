@@ -9,7 +9,7 @@ import "google/api/field_behavior.proto";
 // 科目を提供する。
 service SubjectService {
   // 科目を検索する。同一項目同士は OR、異なる項目同士は AND で絞り込む。
-  // ログインは任意。X-Flags ヘッダーに subject_sort_by_user_attributes=true があり、ログイン中でユーザーが存在する場合は
+  // ログインは任意。ログイン中でユーザーが存在する場合は
   // ユーザー属性順（科目区分、ユーザーのコース、ユーザーの学年の順に近いもの）に並べる。それ以外は従来どおり授業コード順。
   rpc ListSubjects(ListSubjectsRequest) returns (ListSubjectsResponse);
   // 科目の詳細を取得する。

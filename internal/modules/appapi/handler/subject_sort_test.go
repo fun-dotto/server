@@ -2,7 +2,6 @@ package handler
 
 import (
 	"context"
-	"net/http"
 	"reflect"
 	"testing"
 	"uuid"
@@ -153,32 +152,6 @@ func TestSortTimetableItems(t *testing.T) {
 	}
 }
 
-func TestParseFlags(t *testing.T) {
-	tests := []struct {
-		name   string
-		values []string
-		want   map[string]bool
-	}{
-		{"ヘッダーなし", nil, map[string]bool{}},
-		{"カンマ区切りで前後の空白を無視する", []string{" subject_sort_by_user_attributes = true , foo=false"}, map[string]bool{"subject_sort_by_user_attributes": true, "foo": false}},
-		{"値は大文字小文字を区別せず true のときだけ true", []string{"a=TRUE,b=yes,c=1,d="}, map[string]bool{"a": true, "b": false, "c": false, "d": false}},
-		{"同じキーは最後の値を採用する", []string{"a=true,a=false,b=false,b=true"}, map[string]bool{"a": false, "b": true}},
-		{"複数行のヘッダーをすべて読む", []string{"a=true", "b=true,a=false"}, map[string]bool{"a": false, "b": true}},
-		{"不正な要素は無視する", []string{"novalue,=true,a=b=true,,ok=true"}, map[string]bool{"ok": true}},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			h := http.Header{}
-			for _, v := range tt.values {
-				h.Add(flagsHeader, v)
-			}
-			if got := parseFlags(h); !reflect.DeepEqual(got, tt.want) {
-				t.Fatalf("got %v, want %v", got, tt.want)
-			}
-		})
-	}
-}
-
 func TestAttachSubjectSortAttributes(t *testing.T) {
 	id := uuid.New()
 	// 週 2 コマの科目で、項目ごとに別の *Subject を持つ場合も両方に設定されること
@@ -202,25 +175,10 @@ func TestAttachSubjectSortAttributes(t *testing.T) {
 	}
 }
 
-// フラグが無効、または未ログインの場合は DB を参照せずに従来の並び順にする（db は nil）。
-func TestUserSubjectSortKeyWithoutDB(t *testing.T) {
+// 未ログインの場合は DB を参照せずに従来の並び順にする（db は nil）。
+func TestUserSubjectSortKeyWithoutLogin(t *testing.T) {
 	h := New(nil, academiccalendar.Calendar{}, nil, "")
-	enabled := http.Header{}
-	enabled.Set(flagsHeader, flagSubjectSortByUserAttributes+"=true")
-	tests := []struct {
-		name   string
-		ctx    context.Context
-		header http.Header
-	}{
-		{"フラグなし", userCtx("user1"), http.Header{}},
-		{"フラグが false", userCtx("user1"), http.Header{flagsHeader: {flagSubjectSortByUserAttributes + "=false"}}},
-		{"未ログイン", context.Background(), enabled},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			if _, ok := h.userSubjectSortKey(tt.ctx, tt.header); ok {
-				t.Fatal("ok = true, want false")
-			}
-		})
+	if _, ok := h.userSubjectSortKey(context.Background()); ok {
+		t.Fatal("ok = true, want false")
 	}
 }
