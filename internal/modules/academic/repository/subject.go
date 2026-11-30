@@ -3,9 +3,10 @@ package repository
 import (
 	"context"
 
+	"gorm.io/gorm"
+
 	"github.com/fun-dotto/server/internal/modules/academic/domain"
 	"github.com/fun-dotto/server/internal/shared/model"
-	"gorm.io/gorm"
 )
 
 type SubjectRepository struct {
@@ -73,7 +74,7 @@ func (r *SubjectRepository) List(ctx context.Context, filter domain.SubjectListF
 		query = query.Where("cultural_subject_category IN ?", filter.CulturalSubjectCategory)
 	}
 
-	query = query.Order("syllabus_id ASC")
+	query = query.Order(model.SubjectOrderByLessonID)
 
 	var records []model.Subject
 	if err := query.Find(&records).Error; err != nil {

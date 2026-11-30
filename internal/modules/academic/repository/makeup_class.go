@@ -4,9 +4,10 @@ import (
 	"context"
 	"errors"
 
+	"gorm.io/gorm"
+
 	"github.com/fun-dotto/server/internal/modules/academic/domain"
 	"github.com/fun-dotto/server/internal/shared/model"
-	"gorm.io/gorm"
 )
 
 type MakeupClassRepository struct {
@@ -40,7 +41,7 @@ func (r *MakeupClassRepository) List(ctx context.Context, filter domain.MakeupCl
 
 	query = query.
 		Joins("JOIN subjects ON subjects.id = makeup_classes.subject_id").
-		Order("makeup_classes.date ASC, makeup_classes.period ASC, subjects.syllabus_id ASC")
+		Order("makeup_classes.date ASC, makeup_classes.period ASC, " + model.SubjectOrderByLessonID)
 
 	if err := query.Find(&records).Error; err != nil {
 		return nil, err
