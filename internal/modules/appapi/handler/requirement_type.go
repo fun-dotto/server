@@ -1,11 +1,8 @@
 package handler
 
 import (
-	appv1 "github.com/fun-dotto/server/gen/app/v1"
 	"github.com/fun-dotto/server/internal/shared/model"
 )
-
-const unspecifiedRequirementType = appv1.SubjectRequirementType_SUBJECT_REQUIREMENT_TYPE_UNSPECIFIED
 
 // gradeB1 は学部 1 年の学年の DB 値。
 const gradeB1 = "B1"
@@ -13,22 +10,25 @@ const gradeB1 = "B1"
 // undergraduateGrades は学部生の学年の DB 値。
 var undergraduateGrades = map[string]bool{"B1": true, "B2": true, "B3": true, "B4": true}
 
-// requirementTypeFor は、ユーザーにとっての科目の必修区分を返す。
-// 欠けた情報は推測せず、判定できない場合は UNSPECIFIED を返す。上から順に判定する。
+// allCourses は全コースの DB 値。
+var allCourses = []string{"InformationSystem", "InformationDesign", "AdvancedICT", "ComplexSystem", "IntelligentSystem"}
+
+// requirementTypeFor は、ユーザーにとっての科目の必修区分を DB の値で返す。判定できない場合は空文字を返す。
+// 欠けた情報は推測しない。上から順に判定する。
 //
-//  1. ユーザーが存在しない（user が nil）: UNSPECIFIED
-//  2. 登録情報に未入力がある（hasMissingProfile）: UNSPECIFIED
-//  3. 科目の対象学年・クラスにユーザーが含まれない（isEligible）: UNSPECIFIED
+//  1. ユーザーが存在しない（user が nil）: 空文字
+//  2. 登録情報に未入力がある（hasMissingProfile）: 空文字
+//  3. 科目の対象学年・クラスにユーザーが含まれない（isEligible）: 空文字
 //  4. コースが設定されている: そのコースの区分
 //  5. コースが未設定（ここに来るのは 1 年生だけ）: 全コースで同じ区分ならその区分
 //
 // 再履修（対象学年でない科目の履修）は考慮しない。
-func requirementTypeFor(user *model.User, subject *model.Subject) appv1.SubjectRequirementType {
+func requirementTypeFor(user *model.User, subject *model.Subject) string {
 	if user == nil || subject == nil || hasMissingProfile(user) {
-		return unspecifiedRequirementType
+		return ""
 	}
 	if !isEligible(user, subject.EligibleAttributes) {
-		return unspecifiedRequirementType
+		return ""
 	}
 	if user.Course != nil {
 		return requirementTypeOfCourse(subject.Requirements, *user.Course)
@@ -68,36 +68,29 @@ func isEligible(u *model.User, attrs []model.SubjectEligibleAttribute) bool {
 }
 
 // requirementTypeOfCourse は、科目のそのコースの区分を返す。
-// 行がない場合と、同じコースに異なる区分の行がある場合は UNSPECIFIED。
-func requirementTypeOfCourse(reqs []model.SubjectRequirement, course string) appv1.SubjectRequirementType {
-	result := unspecifiedRequirementType
-	found := false
+// 行がない場合と、同じコースに異なる区分の行がある場合は空文字。
+func requirementTypeOfCourse(reqs []model.SubjectRequirement, course string) string {
+	result := ""
 	for _, r := range reqs {
 		if r.Course != course {
 			continue
 		}
-		t := requirementTypeMap.toProto[r.RequirementType]
-		if found && t != result {
-			return unspecifiedRequirementType
+		if result != "" && r.RequirementType != result {
+			return ""
 		}
-		result, found = t, true
+		result = r.RequirementType
 	}
 	return result
 }
 
 // commonRequirementType は、全コースで区分が同じ場合にその区分を返す。
-// 行のないコースがある場合と、コースによって区分が異なる場合は UNSPECIFIED。
-func commonRequirementType(reqs []model.SubjectRequirement) appv1.SubjectRequirementType {
-	result := unspecifiedRequirementType
-	for course := range courseMap.toProto {
-		t := requirementTypeOfCourse(reqs, course)
-		if t == unspecifiedRequirementType {
-			return unspecifiedRequirementType
+// 行のないコースがある場合と、コースによって区分が異なる場合は空文字。
+func commonRequirementType(reqs []model.SubjectRequirement) string {
+	result := requirementTypeOfCourse(reqs, allCourses[0])
+	for _, course := range allCourses[1:] {
+		if requirementTypeOfCourse(reqs, course) != result {
+			return ""
 		}
-		if result != unspecifiedRequirementType && t != result {
-			return unspecifiedRequirementType
-		}
-		result = t
 	}
 	return result
 }

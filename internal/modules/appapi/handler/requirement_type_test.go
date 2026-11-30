@@ -4,12 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	appv1 "github.com/fun-dotto/server/gen/app/v1"
 	"github.com/fun-dotto/server/internal/shared/model"
 )
-
-// allCourseValues は 5 コースの DB 値。courseMap を range すると順序が毎回変わるので、テストでは固定の順で並べる。
-var allCourseValues = []string{"InformationSystem", "InformationDesign", "AdvancedICT", "ComplexSystem", "IntelligentSystem"}
 
 func nilIfEmpty(s string) *string {
 	if s == "" {
@@ -48,16 +44,16 @@ func sameForCourses(requirementType string, courses ...string) []model.SubjectRe
 
 func TestRequirementTypeFor(t *testing.T) {
 	const (
-		required         = appv1.SubjectRequirementType_SUBJECT_REQUIREMENT_TYPE_REQUIRED
-		optional         = appv1.SubjectRequirementType_SUBJECT_REQUIREMENT_TYPE_OPTIONAL
-		optionalRequired = appv1.SubjectRequirementType_SUBJECT_REQUIREMENT_TYPE_OPTIONAL_REQUIRED
-		unspecified      = appv1.SubjectRequirementType_SUBJECT_REQUIREMENT_TYPE_UNSPECIFIED
+		required         = "Required"
+		optional         = "Optional"
+		optionalRequired = "OptionalRequired"
+		unspecified      = ""
 	)
 
 	// 実データの例: プログラミング基礎1-GH（B1-G, B1-H、全5コース必修）
 	programmingBasics := &model.Subject{
 		EligibleAttributes: eligible("B1-G", "B1-H"),
-		Requirements:       sameForCourses("Required", allCourseValues...),
+		Requirements:       sameForCourses("Required", allCourses...),
 	}
 	// 実データの例: 力学基礎2-GHI（B2-G, B2-H, B2-I、複雑系のみ必修。ほかのコースの行はない）
 	mechanics := &model.Subject{
@@ -67,25 +63,25 @@ func TestRequirementTypeFor(t *testing.T) {
 	// 院生向けの科目（対象行はクラスなし）
 	graduate := &model.Subject{
 		EligibleAttributes: eligible("M1"),
-		Requirements:       sameForCourses("Optional", allCourseValues...),
+		Requirements:       sameForCourses("Optional", allCourses...),
 	}
 	// 対象学年・クラスが空の科目（大学院の研究指導）
 	noEligible := &model.Subject{
-		Requirements: sameForCourses("Required", allCourseValues...),
+		Requirements: sameForCourses("Required", allCourses...),
 	}
 
 	tests := []struct {
 		name    string
 		user    *model.User
 		subject *model.Subject
-		want    appv1.SubjectRequirementType
+		want    string
 	}{
 		// 共通必修・1年生
 		{"1年生・コース未設定・共通必修", testUser("B1", "", "G"), programmingBasics, required},
 		{"1年生・コース選択済み・共通必修", testUser("B1", "InformationSystem", "G"), programmingBasics, required},
 		{"1年生・全コースで選択", testUser("B1", "", "G"), &model.Subject{
 			EligibleAttributes: eligible("B1-G"),
-			Requirements:       sameForCourses("Optional", allCourseValues...),
+			Requirements:       sameForCourses("Optional", allCourses...),
 		}, optional},
 		{"1年生・コース未設定・コースによって区分が違う", testUser("B1", "", "G"), &model.Subject{
 			EligibleAttributes: eligible("B1-G"),
@@ -135,7 +131,7 @@ func TestRequirementTypeFor(t *testing.T) {
 		{"2年生以降でコース未入力", testUser("B2", "", "G"), noEligible, unspecified},
 		{"2年生以降でコース未入力・全コースで同じ区分の科目", testUser("B2", "", "G"), &model.Subject{
 			EligibleAttributes: eligible("B2-G"),
-			Requirements:       sameForCourses("Required", allCourseValues...),
+			Requirements:       sameForCourses("Required", allCourses...),
 		}, unspecified},
 		{"学部生でクラス未入力", testUser("B3", "InformationSystem", ""), noEligible, unspecified},
 		{"1年生でクラス未入力", testUser("B1", "", ""), noEligible, unspecified},
@@ -143,7 +139,7 @@ func TestRequirementTypeFor(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			if got := requirementTypeFor(tt.user, tt.subject); got != tt.want {
-				t.Errorf("requirementTypeFor() = %v, want %v", got, tt.want)
+				t.Errorf("requirementTypeFor() = %q, want %q", got, tt.want)
 			}
 		})
 	}

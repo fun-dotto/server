@@ -44,7 +44,7 @@ func toProtoCourseRegistration(r model.CourseRegistration) *appv1.CourseRegistra
 	return &appv1.CourseRegistration{
 		Id:              encodeCourseRegistrationID(r.UserID, r.SubjectID),
 		Subject:         toProtoSubject(r.Subject),
-		RequirementType: requirementTypeFor(r.User, r.Subject),
+		RequirementType: requirementTypeMap.toProto[requirementTypeFor(r.User, r.Subject)],
 	}
 }
 
