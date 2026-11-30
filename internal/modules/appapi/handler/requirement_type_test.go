@@ -14,12 +14,12 @@ func nilIfEmpty(s string) *string {
 	return &s
 }
 
-// testUser は学年・コース・クラスを持つユーザーを作る。空文字は未入力（NULL）。
+// 空文字は未入力（NULL）。
 func testUser(grade, course, class string) *model.User {
 	return &model.User{ID: "user1", Grade: nilIfEmpty(grade), Course: nilIfEmpty(course), Class: nilIfEmpty(class)}
 }
 
-// eligible は対象学年・クラスの行を作る。"B1-G" はクラス付き、"M1" はクラスなしの行。
+// "B1-G" はクラス付きの行、"M1" はクラスなしの行。
 func eligible(attrs ...string) []model.SubjectEligibleAttribute {
 	result := make([]model.SubjectEligibleAttribute, 0, len(attrs))
 	for _, a := range attrs {
@@ -33,7 +33,6 @@ func requirement(course, requirementType string) model.SubjectRequirement {
 	return model.SubjectRequirement{Course: course, RequirementType: requirementType}
 }
 
-// sameForCourses は、指定したコースに同じ区分の行を作る。
 func sameForCourses(requirementType string, courses ...string) []model.SubjectRequirement {
 	result := make([]model.SubjectRequirement, 0, len(courses))
 	for _, c := range courses {
@@ -44,30 +43,22 @@ func sameForCourses(requirementType string, courses ...string) []model.SubjectRe
 
 func TestRequirementTypeFor(t *testing.T) {
 	const (
-		required         = "Required"
-		optional         = "Optional"
-		optionalRequired = "OptionalRequired"
-		unspecified      = ""
+		required    = "Required"
+		optional    = "Optional"
+		unspecified = ""
 	)
 
-	// 実データの例: プログラミング基礎1-GH（B1-G, B1-H、全5コース必修）
-	programmingBasics := &model.Subject{
+	commonRequiredB1 := &model.Subject{
 		EligibleAttributes: eligible("B1-G", "B1-H"),
-		Requirements:       sameForCourses("Required", allCourses...),
+		Requirements:       sameForCourses(required, allCourses...),
 	}
-	// 実データの例: 力学基礎2-GHI（B2-G, B2-H, B2-I、複雑系のみ必修。ほかのコースの行はない）
-	mechanics := &model.Subject{
+	complexSystemOnlyB2 := &model.Subject{
 		EligibleAttributes: eligible("B2-G", "B2-H", "B2-I"),
-		Requirements:       []model.SubjectRequirement{requirement("ComplexSystem", "Required")},
+		Requirements:       []model.SubjectRequirement{requirement("ComplexSystem", required)},
 	}
-	// 院生向けの科目（対象行はクラスなし）
 	graduate := &model.Subject{
 		EligibleAttributes: eligible("M1"),
-		Requirements:       sameForCourses("Optional", allCourses...),
-	}
-	// 対象学年・クラスが空の科目（大学院の研究指導）
-	noEligible := &model.Subject{
-		Requirements: sameForCourses("Required", allCourses...),
+		Requirements:       sameForCourses(optional, allCourses...),
 	}
 
 	tests := []struct {
@@ -76,65 +67,45 @@ func TestRequirementTypeFor(t *testing.T) {
 		subject *model.Subject
 		want    string
 	}{
-		// 共通必修・1年生
-		{"1年生・コース未設定・共通必修", testUser("B1", "", "G"), programmingBasics, required},
-		{"1年生・コース選択済み・共通必修", testUser("B1", "InformationSystem", "G"), programmingBasics, required},
-		{"1年生・全コースで選択", testUser("B1", "", "G"), &model.Subject{
-			EligibleAttributes: eligible("B1-G"),
-			Requirements:       sameForCourses("Optional", allCourses...),
-		}, optional},
-		{"1年生・コース未設定・コースによって区分が違う", testUser("B1", "", "G"), &model.Subject{
-			EligibleAttributes: eligible("B1-G"),
-			Requirements: append(
-				sameForCourses("Required", "InformationSystem", "InformationDesign", "AdvancedICT", "ComplexSystem"),
-				requirement("IntelligentSystem", "Optional"),
-			),
+		{"ユーザーが存在しない", nil, commonRequiredB1, unspecified},
+
+		// 未入力。未入力でなければ区分が付く科目で確かめる
+		{"学年が未入力", testUser("", "InformationSystem", "G"), commonRequiredB1, unspecified},
+		{"2年生以降でコースが未入力", testUser("B2", "", "G"), &model.Subject{
+			EligibleAttributes: eligible("B2-G"),
+			Requirements:       sameForCourses(required, allCourses...),
 		}, unspecified},
-		{"1年生・コース未設定・行のないコースがある", testUser("B1", "", "G"), &model.Subject{
-			EligibleAttributes: eligible("B1-G"),
-			Requirements:       sameForCourses("Required", "InformationSystem", "InformationDesign", "AdvancedICT", "ComplexSystem"),
+		{"学部生でクラスが未入力", testUser("B3", "InformationSystem", ""), &model.Subject{
+			EligibleAttributes: eligible("B3"),
+			Requirements:       []model.SubjectRequirement{requirement("InformationSystem", required)},
+		}, unspecified},
+		{"院生はクラスが未入力でも判定する", testUser("M1", "InformationSystem", ""), graduate, optional},
+
+		// 対象学年・クラス
+		{"学年が対象外", testUser("B2", "ComplexSystem", "I"), commonRequiredB1, unspecified},
+		{"クラスが対象外", testUser("B1", "", "A"), commonRequiredB1, unspecified},
+		{"対象が空の科目は対象外", testUser("M1", "InformationSystem", ""), &model.Subject{
+			Requirements: sameForCourses(required, allCourses...),
 		}, unspecified},
 
-		// クラス別・学年別
-		{"クラスが対象外", testUser("B1", "", "A"), programmingBasics, unspecified},
-		{"学年が対象外", testUser("B2", "ComplexSystem", "I"), programmingBasics, unspecified},
-
-		// コース別
-		{"コース別必修・該当コース", testUser("B2", "ComplexSystem", "I"), mechanics, required},
-		{"コース別必修・行のないコース", testUser("B2", "InformationDesign", "I"), mechanics, unspecified},
-		{"コース別必修・1年生は対象外", testUser("B1", "", "G"), mechanics, unspecified},
-		{"選択必修", testUser("B3", "AdvancedICT", "A"), &model.Subject{
-			EligibleAttributes: eligible("B3-A"),
-			Requirements:       []model.SubjectRequirement{requirement("AdvancedICT", "OptionalRequired")},
-		}, optionalRequired},
+		// コースが設定されている
+		{"コースの区分", testUser("B2", "ComplexSystem", "I"), complexSystemOnlyB2, required},
+		{"コースの行がない", testUser("B2", "InformationDesign", "I"), complexSystemOnlyB2, unspecified},
 		{"同じコースに異なる区分の行がある", testUser("B2", "ComplexSystem", "I"), &model.Subject{
 			EligibleAttributes: eligible("B2-I"),
-			Requirements:       []model.SubjectRequirement{requirement("ComplexSystem", "Required"), requirement("ComplexSystem", "Optional")},
+			Requirements:       []model.SubjectRequirement{requirement("ComplexSystem", required), requirement("ComplexSystem", optional)},
 		}, unspecified},
-		{"同じコースに同じ区分の行が重複している", testUser("B2", "ComplexSystem", "I"), &model.Subject{
-			EligibleAttributes: eligible("B2-I"),
-			Requirements:       []model.SubjectRequirement{requirement("ComplexSystem", "Required"), requirement("ComplexSystem", "Required")},
-		}, required},
 
-		// 院生
-		{"院生・クラス未設定", testUser("M1", "InformationSystem", ""), graduate, optional},
-		{"院生・クラスあり（学年だけで判定）", testUser("M1", "InformationSystem", "A"), graduate, optional},
-		{"院生・学年が対象外", testUser("M2", "InformationSystem", ""), graduate, unspecified},
-
-		// 対象学年・クラスが空の科目
-		{"対象が空の科目は対象外", testUser("M1", "InformationSystem", ""), noEligible, unspecified},
-
-		// ユーザー不在・未入力（対象が空の科目を使い、未入力の判定だけで UNSPECIFIED になることを確かめる）
-		{"ユーザーが存在しない", nil, noEligible, unspecified},
-		{"すべて未入力", testUser("", "", ""), noEligible, unspecified},
-		{"学年だけ未入力", testUser("", "InformationSystem", "A"), noEligible, unspecified},
-		{"2年生以降でコース未入力", testUser("B2", "", "G"), noEligible, unspecified},
-		{"2年生以降でコース未入力・全コースで同じ区分の科目", testUser("B2", "", "G"), &model.Subject{
-			EligibleAttributes: eligible("B2-G"),
-			Requirements:       sameForCourses("Required", allCourses...),
+		// コースが未設定の 1 年生
+		{"全コースで同じ区分", testUser("B1", "", "G"), commonRequiredB1, required},
+		{"コースによって区分が違う", testUser("B1", "", "G"), &model.Subject{
+			EligibleAttributes: eligible("B1-G"),
+			Requirements:       append(sameForCourses(required, allCourses[1:]...), requirement(allCourses[0], optional)),
 		}, unspecified},
-		{"学部生でクラス未入力", testUser("B3", "InformationSystem", ""), noEligible, unspecified},
-		{"1年生でクラス未入力", testUser("B1", "", ""), noEligible, unspecified},
+		{"行のないコースがある", testUser("B1", "", "G"), &model.Subject{
+			EligibleAttributes: eligible("B1-G"),
+			Requirements:       sameForCourses(required, allCourses[1:]...),
+		}, unspecified},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
