@@ -4,8 +4,9 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/fun-dotto/server/internal/modules/batch-jobs/gtfs/domain"
 	"gorm.io/gorm"
+
+	"github.com/fun-dotto/server/internal/modules/batch-jobs/gtfs/domain"
 )
 
 func Save(ctx context.Context, db *gorm.DB, schedule domain.Schedule) error {

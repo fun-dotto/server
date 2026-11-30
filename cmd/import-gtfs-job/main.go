@@ -6,9 +6,10 @@ import (
 	"log"
 	"os"
 
+	"github.com/joho/godotenv"
+
 	"github.com/fun-dotto/server/internal/modules/batch-jobs/gtfs/service"
 	"github.com/fun-dotto/server/internal/shared/db"
-	"github.com/joho/godotenv"
 )
 
 func main() {

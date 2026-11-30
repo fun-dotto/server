@@ -12,9 +12,10 @@ import (
 	"time"
 	"uuid"
 
+	"github.com/shopspring/decimal"
+
 	"github.com/fun-dotto/server/internal/modules/batch-jobs/gtfs/domain"
 	"github.com/fun-dotto/server/internal/shared/model"
-	"github.com/shopspring/decimal"
 )
 
 type gtfsModels struct {

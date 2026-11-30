@@ -2,6 +2,7 @@ package fetcher
 
 import (
 	"archive/zip"
+	"context"
 	"fmt"
 	"io"
 	"net/http"
@@ -9,8 +10,12 @@ import (
 	"path/filepath"
 )
 
-func DownloadAndExtract(url, extractDir string) error {
-	response, err := http.Get(url)
+func DownloadAndExtract(ctx context.Context, url, extractDir string) error {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+	if err != nil {
+		return fmt.Errorf("download ZIP: %w", err)
+	}
+	response, err := http.DefaultClient.Do(req)
 	if err != nil {
 		return fmt.Errorf("download ZIP: %w", err)
 	}
@@ -45,20 +50,20 @@ func DownloadAndExtract(url, extractDir string) error {
 
 		path := filepath.Join(extractDir, file.Name)
 		if file.FileInfo().IsDir() {
-			if err := os.MkdirAll(path, 0755); err != nil {
+			if err := os.MkdirAll(path, 0o755); err != nil {
 				return fmt.Errorf("create directory %q: %w", file.Name, err)
 			}
 			continue
 		}
 
-		if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 			return fmt.Errorf("create parent directory for %q: %w", file.Name, err)
 		}
 		source, err := file.Open()
 		if err != nil {
 			return fmt.Errorf("open ZIP entry %q: %w", file.Name, err)
 		}
-		destination, err := os.OpenFile(path, os.O_CREATE|os.O_TRUNC|os.O_WRONLY, 0644)
+		destination, err := os.OpenFile(path, os.O_CREATE|os.O_TRUNC|os.O_WRONLY, 0o644)
 		if err != nil {
 			source.Close()
 			return fmt.Errorf("create extracted file %q: %w", file.Name, err)

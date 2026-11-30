@@ -6,10 +6,11 @@ import (
 	"os"
 	"path/filepath"
 
+	"gorm.io/gorm"
+
 	"github.com/fun-dotto/server/internal/modules/batch-jobs/gtfs/fetcher"
 	"github.com/fun-dotto/server/internal/modules/batch-jobs/gtfs/parser"
 	"github.com/fun-dotto/server/internal/modules/batch-jobs/gtfs/repository"
-	"gorm.io/gorm"
 )
 
 type Service struct {
@@ -28,7 +29,7 @@ func (s *Service) Import(ctx context.Context, url string) error {
 	defer os.RemoveAll(tempDir)
 
 	extractDir := filepath.Join(tempDir, "extracted")
-	if err := fetcher.DownloadAndExtract(url, extractDir); err != nil {
+	if err := fetcher.DownloadAndExtract(ctx, url, extractDir); err != nil {
 		return err
 	}
 

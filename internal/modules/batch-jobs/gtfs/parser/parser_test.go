@@ -23,7 +23,7 @@ func TestLoadGTFSModels(t *testing.T) {
 		"fare_rules.txt":      "fare_id,route_id,origin_id,destination_id\nf1,r1,z2,z1\n",
 	}
 	for filename, contents := range fixtures {
-		if err := os.WriteFile(filepath.Join(directory, filename), []byte(contents), 0600); err != nil {
+		if err := os.WriteFile(filepath.Join(directory, filename), []byte(contents), 0o600); err != nil {
 			t.Fatalf("write fixture %s: %v", filename, err)
 		}
 	}
@@ -65,7 +65,7 @@ func TestLoadGTFSModels(t *testing.T) {
 func TestLoadGTFSModelsRejectsInvalidNumber(t *testing.T) {
 	directory := t.TempDir()
 	contents := "stop_id,stop_name,stop_lat,stop_lon\ns1,Central,not-a-number,139.1\n"
-	if err := os.WriteFile(filepath.Join(directory, "stops.txt"), []byte(contents), 0600); err != nil {
+	if err := os.WriteFile(filepath.Join(directory, "stops.txt"), []byte(contents), 0o600); err != nil {
 		t.Fatalf("write fixture: %v", err)
 	}
 
