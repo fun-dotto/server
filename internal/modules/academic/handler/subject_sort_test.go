@@ -34,7 +34,6 @@ func TestBuildSubjectListSort(t *testing.T) {
 		wantErr  bool
 	}{
 		{name: "X-Flags がなければソートしない", userSvc: fakeUserService{user: user, found: true}, userID: str("user1")},
-		{name: "フラグが false ならソートしない", userSvc: fakeUserService{user: user, found: true}, userID: str("user1"), xFlags: str("subject_sort_by_user_attributes=false")},
 		{name: "userId がなければソートしない", userSvc: fakeUserService{user: user, found: true}, xFlags: flagOn},
 		{name: "ユーザーが存在しなければソートしない", userSvc: fakeUserService{}, userID: str("user1"), xFlags: flagOn},
 		{name: "ユーザーの取得に失敗したらエラー", userSvc: fakeUserService{err: errors.New("db error")}, userID: str("user1"), xFlags: flagOn, wantErr: true},

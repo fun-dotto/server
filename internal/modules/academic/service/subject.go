@@ -6,6 +6,7 @@ import (
 	"log"
 	"math"
 	"slices"
+	"sync"
 	"time"
 
 	"github.com/fun-dotto/server/internal/modules/academic/domain"
@@ -81,11 +82,15 @@ type subjectSortKey struct {
 	currentSemesters []domain.CourseSemester
 }
 
+// logMissingSemesterOnce は、学事暦にない期間（来年度分の未登録など）で今の学期を判定できないことをプロセスで 1 回だけ記録する。
+var logMissingSemesterOnce sync.Once
+
 func newSubjectSortKey(sort *domain.SubjectListSort, terms []domain.Term, now time.Time) subjectSortKey {
 	current := currentSemesters(terms, now)
 	if current == nil {
-		// 学事暦にない期間（来年度分の未登録など）は、今の学期による並び替えが効かない。
-		log.Printf("subject sort: current semester not found in terms: now=%s", now.Format(time.RFC3339))
+		logMissingSemesterOnce.Do(func() {
+			log.Printf("subject sort: current semester not found in terms: now=%s", now.Format(time.RFC3339))
+		})
 	}
 	return subjectSortKey{userCourse: sort.UserCourse, userGrade: sort.UserGrade, currentSemesters: current}
 }

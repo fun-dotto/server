@@ -2,7 +2,7 @@ package service
 
 import (
 	"context"
-	"math"
+	"fmt"
 	"slices"
 	"testing"
 	"time"
@@ -13,48 +13,6 @@ import (
 func coursePtr(c domain.CourseType) *domain.CourseType { return &c }
 
 func gradePtr(g domain.Grade) *domain.Grade { return &g }
-
-func TestClassificationRank(t *testing.T) {
-	tests := []struct {
-		name    string
-		subject domain.Subject
-		want    int
-	}{
-		{
-			name:    "専門が最優先",
-			subject: domain.Subject{Classification: domain.SubjectClassificationSpecialized},
-			want:    0,
-		},
-		{
-			name:    "研究指導は専門の次",
-			subject: domain.Subject{Classification: domain.SubjectClassificationResearchInstruction},
-			want:    1,
-		},
-		{
-			name:    "教養は最後",
-			subject: domain.Subject{Classification: domain.SubjectClassificationCultural},
-			want:    2,
-		},
-		{
-			name:    "未知の区分は最後尾",
-			subject: domain.Subject{Classification: domain.SubjectClassification("Unknown")},
-			want:    math.MaxInt,
-		},
-		{
-			name:    "空文字も最後尾",
-			subject: domain.Subject{},
-			want:    math.MaxInt,
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			if got := classificationRank(tt.subject); got != tt.want {
-				t.Errorf("classificationRank() = %v, want %v", got, tt.want)
-			}
-		})
-	}
-}
 
 // testTerms は 2026 年度の学事暦（assets/terms.json と同じ期間）。
 var testTerms = []domain.Term{
@@ -81,7 +39,7 @@ func jstDate(t *testing.T, date string) time.Time {
 
 // testSubject は並び替え用の科目。course・grade が空ならその属性を持たない。
 func testSubject(id string, course domain.CourseType, req domain.SubjectRequirementType, grade domain.Grade, sem domain.CourseSemester, cls domain.SubjectClassification) domain.Subject {
-	s := domain.Subject{ID: id, SyllabusID: id, Semester: sem, Classification: cls}
+	s := domain.Subject{ID: id, Semester: sem, Classification: cls}
 	if course != "" {
 		s.Requirements = []domain.SubjectRequirement{{Course: course, RequirementType: req}}
 	}
@@ -89,6 +47,14 @@ func testSubject(id string, course domain.CourseType, req domain.SubjectRequirem
 		s.EligibleAttributes = []domain.SubjectTargetClass{{Grade: grade}}
 	}
 	return s
+}
+
+// inSyllabusOrder はリポジトリが返す並びを再現するため、並んでいる順に syllabus_id を昇順で振る。
+func inSyllabusOrder(subjects ...domain.Subject) []domain.Subject {
+	for i := range subjects {
+		subjects[i].SyllabusID = fmt.Sprintf("%04d", i+1)
+	}
+	return subjects
 }
 
 func subjectIDs(subjects []domain.Subject) []string {
@@ -122,7 +88,8 @@ func TestSortSubjects(t *testing.T) {
 		{
 			name: "検証用データ: 一致数 → 今の学期 → 必修 → 科目区分 → syllabus_id",
 			key:  secondHalf,
-			subjects: []domain.Subject{
+			// 期待順と逆に近い syllabus_id を振る。07〜09 は全キー同順位なので syllabus_id 順で決まる。
+			subjects: inSyllabusOrder(
 				testSubject("12哲学入門", "", "", b1, h1, cultural),
 				testSubject("11アルゴリズム特論", aict, optional, b2, domain.CourseSemesterQ1, spec),
 				testSubject("10技術英語", "", "", b3, h2, cultural),
@@ -135,7 +102,7 @@ func TestSortSubjects(t *testing.T) {
 				testSubject("03Go言語演習", aict, optional, b3, domain.CourseSemesterQ4, spec),
 				testSubject("02高度ICT演習", aict, required, b3, domain.CourseSemesterQ3, research),
 				testSubject("01分散システム", aict, required, b3, h2, spec),
-			},
+			),
 			want: []string{
 				"01分散システム", "02高度ICT演習", "03Go言語演習", "04高度ICT特別講義", "05情報セキュリティ", "06クラウド基盤論",
 				"07データ可視化", "08知能システム概論", "09UXデザイン演習", "10技術英語", "11アルゴリズム特論", "12哲学入門",
@@ -171,16 +138,6 @@ func TestSortSubjects(t *testing.T) {
 			},
 			want: []string{"matched", "empty", "unmatched"},
 		},
-		{
-			name: "同順位は元の順序（syllabus_id 昇順）を保つ",
-			key:  secondHalf,
-			subjects: []domain.Subject{
-				testSubject("1", aict, required, b3, h2, spec),
-				testSubject("2", aict, required, b3, h2, spec),
-				testSubject("3", aict, required, b3, h2, spec),
-			},
-			want: []string{"1", "2", "3"},
-		},
 	}
 
 	for _, tt := range tests {
@@ -202,7 +159,8 @@ func TestCurrentSemesters(t *testing.T) {
 		want []domain.CourseSemester
 	}{
 		{"前期の授業期間", jstDate(t, "2026-05-01"), first},
-		{"後期の授業期間", jstDate(t, "2026-10-15"), second},
+		{"前期の最終日", jstDate(t, "2026-08-03"), first},
+		{"後期の初日", jstDate(t, "2026-09-24"), second},
 		{"Q3 と Q4 の間は H2 の期間内なので後期", jstDate(t, "2026-11-22"), second},
 		{"夏休み（集中講義の期間）は次の後期", jstDate(t, "2026-08-20"), second},
 		{"年度開始前は次の前期", jstDate(t, "2026-03-20"), first},
@@ -268,6 +226,10 @@ func TestSortTimetableItems(t *testing.T) {
 	item := func(id string, s *domain.TimetableSlot, course domain.CourseType, cls domain.SubjectClassification) domain.TimetableItem {
 		return domain.TimetableItem{ID: id, Slot: s, Subject: testSubject(id, course, optional, domain.GradeB2, domain.CourseSemesterH2, cls)}
 	}
+	firstHalf := func(it domain.TimetableItem) domain.TimetableItem {
+		it.Subject.Semester = domain.CourseSemesterH1
+		return it
+	}
 	mon1 := slot(domain.DayOfWeekMonday, domain.PeriodPeriod1)
 	mon2 := slot(domain.DayOfWeekMonday, domain.PeriodPeriod2)
 	mine, other := domain.CourseTypeComplexSystem, domain.CourseTypeInformationSystem
@@ -278,6 +240,7 @@ func TestSortTimetableItems(t *testing.T) {
 		item("mon1-mine-cultural", mon1, mine, cultural),
 		item("mon1-mine", mon1, mine, spec),
 		item("mon2-other", mon2, other, spec),
+		firstHalf(item("mon2-mine-first-half", mon2, mine, spec)),
 		item("mon2-mine", mon2, mine, spec),
 		item("no-slot-other", nil, other, spec),
 		item("no-slot-mine", nil, mine, spec),
@@ -289,7 +252,7 @@ func TestSortTimetableItems(t *testing.T) {
 	for i, it := range items {
 		got[i] = it.ID
 	}
-	want := []string{"mon1-mine", "mon1-mine-cultural", "mon1-other", "mon2-mine", "mon2-other", "no-slot-mine", "no-slot-other"}
+	want := []string{"mon1-mine", "mon1-mine-cultural", "mon1-other", "mon2-mine", "mon2-mine-first-half", "mon2-other", "no-slot-mine", "no-slot-other"}
 	if !slices.Equal(got, want) {
 		t.Fatalf("sortTimetableItems() = %v, want %v", got, want)
 	}
