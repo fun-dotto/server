@@ -85,10 +85,10 @@ func main() {
 	}
 
 	// Services
-	subjectSvc := service.NewSubjectService(subjectRepo, syllabusRepo)
+	subjectSvc := service.NewSubjectService(subjectRepo, syllabusRepo, terms)
 	facultySvc := service.NewFacultyService(facultyRepo)
 	roomSvc := service.NewRoomService(roomRepo)
-	timetableItemSvc := service.NewTimetableItemService(timetableItemRepo)
+	timetableItemSvc := service.NewTimetableItemService(timetableItemRepo, terms)
 	courseRegistrationSvc := service.NewCourseRegistrationService(courseRegistrationRepo)
 	personalCalendarItemSvc := service.NewPersonalCalendarItemService(courseRegistrationRepo, timetableItemRepo, cancelledClassRepo, makeupClassRepo, roomChangeRepo, substituteDayMap, holidaySet, terms)
 	cancelledClassSvc := service.NewCancelledClassService(cancelledClassRepo)

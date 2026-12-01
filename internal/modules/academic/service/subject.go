@@ -3,8 +3,10 @@ package service
 import (
 	"cmp"
 	"context"
+	"log"
 	"math"
 	"slices"
+	"time"
 
 	"github.com/fun-dotto/server/internal/modules/academic/domain"
 )
@@ -22,10 +24,12 @@ type syllabusRepository interface {
 type SubjectService struct {
 	repo         subjectRepository
 	syllabusRepo syllabusRepository
+	terms        []domain.Term
+	now          func() time.Time
 }
 
-func NewSubjectService(repo subjectRepository, syllabusRepo syllabusRepository) *SubjectService {
-	return &SubjectService{repo: repo, syllabusRepo: syllabusRepo}
+func NewSubjectService(repo subjectRepository, syllabusRepo syllabusRepository, terms []domain.Term) *SubjectService {
+	return &SubjectService{repo: repo, syllabusRepo: syllabusRepo, terms: terms, now: time.Now}
 }
 
 func (s *SubjectService) List(ctx context.Context, filter domain.SubjectListFilter, sort *domain.SubjectListSort) ([]domain.Subject, error) {
@@ -34,7 +38,7 @@ func (s *SubjectService) List(ctx context.Context, filter domain.SubjectListFilt
 		return nil, err
 	}
 	if sort != nil {
-		sortSubjects(subjects, sort.UserCourse, sort.UserGrade)
+		sortSubjects(subjects, newSubjectSortKey(sort, s.terms, s.now()))
 	}
 	return subjects, nil
 }
@@ -61,26 +65,6 @@ var classificationOrder = map[domain.SubjectClassification]int{
 	domain.SubjectClassificationCultural:            2,
 }
 
-var courseOrder = map[domain.CourseType]int{
-	domain.CourseTypeInformationSystem: 0,
-	domain.CourseTypeInformationDesign: 1,
-	domain.CourseTypeAdvancedICT:       2,
-	domain.CourseTypeComplexSystem:     3,
-	domain.CourseTypeIntelligentSystem: 4,
-}
-
-var gradeOrder = map[domain.Grade]int{
-	domain.GradeB1: 0,
-	domain.GradeB2: 1,
-	domain.GradeB3: 2,
-	domain.GradeB4: 3,
-	domain.GradeM1: 4,
-	domain.GradeM2: 5,
-	domain.GradeD1: 6,
-	domain.GradeD2: 7,
-	domain.GradeD3: 8,
-}
-
 // classificationRank は科目区分のソートキーを返す。
 // 専門 → 研究指導 → 教養 の順。
 func classificationRank(s domain.Subject) int {
@@ -90,71 +74,83 @@ func classificationRank(s domain.Subject) int {
 	return math.MaxInt
 }
 
-// courseRank はソートキーを返す。
-// ユーザーのコースと一致する場合は -1（最優先）、
-// それ以外は enum 定義順、Requirements が空なら math.MaxInt（最後）。
-func courseRank(s domain.Subject, userCourse *domain.CourseType) int {
-	if len(s.Requirements) == 0 {
-		return math.MaxInt
-	}
-	best := math.MaxInt
-	for _, r := range s.Requirements {
-		if userCourse != nil && r.Course == *userCourse {
-			return -1
-		}
-		if rank, ok := courseOrder[r.Course]; ok && rank < best {
-			best = rank
-		}
-	}
-	return best
+// subjectSortKey は科目の並び替えに使うユーザーの属性と、今の学期の開講時期。
+type subjectSortKey struct {
+	userCourse       *domain.CourseType
+	userGrade        *domain.Grade
+	currentSemesters []domain.CourseSemester
 }
 
-// gradeRank はソートキーを返す。
-// ユーザーの学年と一致する場合は -1（最優先）、
-// それ以外は学年の昇順（B1=0, B2=1, ...）、EligibleAttributes が空なら math.MaxInt（最後）。
-func gradeRank(s domain.Subject, userGrade *domain.Grade) int {
-	if len(s.EligibleAttributes) == 0 {
-		return math.MaxInt
+func newSubjectSortKey(sort *domain.SubjectListSort, terms []domain.Term, now time.Time) subjectSortKey {
+	current := currentSemesters(terms, now)
+	if current == nil {
+		// 学事暦にない期間（来年度分の未登録など）は、今の学期による並び替えが効かない。
+		log.Printf("subject sort: current semester not found in terms: now=%s", now.Format(time.RFC3339))
 	}
-	best := math.MaxInt
-	for _, a := range s.EligibleAttributes {
-		if userGrade != nil && a.Grade == *userGrade {
-			return -1
-		}
-		if rank, ok := gradeOrder[a.Grade]; ok && rank < best {
-			best = rank
-		}
-	}
-	return best
+	return subjectSortKey{userCourse: sort.UserCourse, userGrade: sort.UserGrade, currentSemesters: current}
 }
 
-// compareSubjects は 科目区分 → コース → 学年 の順で比較する。
-func compareSubjects(a, b domain.Subject, userCourse *domain.CourseType, userGrade *domain.Grade) int {
-	if c := cmp.Compare(classificationRank(a), classificationRank(b)); c != 0 {
-		return c
+// matchCount はユーザーのコース・学年と一致した数（0〜2）を返す。
+func (k subjectSortKey) matchCount(s domain.Subject) int {
+	n := 0
+	if k.userCourse != nil && slices.ContainsFunc(s.Requirements, func(r domain.SubjectRequirement) bool { return r.Course == *k.userCourse }) {
+		n++
 	}
-	if c := cmp.Compare(courseRank(a, userCourse), courseRank(b, userCourse)); c != 0 {
-		return c
+	if k.userGrade != nil && slices.ContainsFunc(s.EligibleAttributes, func(a domain.SubjectTargetClass) bool { return a.Grade == *k.userGrade }) {
+		n++
 	}
-	return cmp.Compare(gradeRank(a, userGrade), gradeRank(b, userGrade))
+	return n
 }
 
-func sortSubjects(subjects []domain.Subject, userCourse *domain.CourseType, userGrade *domain.Grade) {
+func (k subjectSortKey) inCurrentSemester(s domain.Subject) bool {
+	return slices.Contains(k.currentSemesters, s.Semester)
+}
+
+// isRequired はユーザーのコースで必修かを返す。他のコースだけで必修の科目は選択として扱う。
+func (k subjectSortKey) isRequired(s domain.Subject) bool {
+	return k.userCourse != nil && slices.ContainsFunc(s.Requirements, func(r domain.SubjectRequirement) bool {
+		return r.Course == *k.userCourse && r.RequirementType == domain.SubjectRequirementTypeRequired
+	})
+}
+
+// compareSubjects は コース・学年の一致数 → 今の学期 → 必修 → 科目区分 の順で比較する。
+// 同順位の場合は 0 を返し、安定ソートで元の順序（syllabus_id 昇順）を保つ。
+func compareSubjects(a, b domain.Subject, key subjectSortKey) int {
+	return cmp.Or(
+		cmp.Compare(key.matchCount(b), key.matchCount(a)),
+		trueFirst(key.inCurrentSemester(a), key.inCurrentSemester(b)),
+		trueFirst(key.isRequired(a), key.isRequired(b)),
+		cmp.Compare(classificationRank(a), classificationRank(b)),
+	)
+}
+
+func trueFirst(a, b bool) int {
+	switch {
+	case a == b:
+		return 0
+	case a:
+		return -1
+	default:
+		return 1
+	}
+}
+
+func sortSubjects(subjects []domain.Subject, key subjectSortKey) {
 	slices.SortStableFunc(subjects, func(a, b domain.Subject) int {
-		return compareSubjects(a, b, userCourse, userGrade)
+		return compareSubjects(a, b, key)
 	})
 }
 
 // sortTimetableItems は同じコマ（曜日・時限）内の科目だけをユーザー属性順に並び替える。
 // コマ同士の順序はリポジトリが返した順（曜日 → 時限）のまま維持する。
-func sortTimetableItems(items []domain.TimetableItem, userCourse *domain.CourseType, userGrade *domain.Grade) {
+func sortTimetableItems(items []domain.TimetableItem, key subjectSortKey) {
 	for start := 0; start < len(items); {
 		end := start + 1
 		for end < len(items) && sameSlot(items[start].Slot, items[end].Slot) {
 			end++
 		}
 		slices.SortStableFunc(items[start:end], func(a, b domain.TimetableItem) int {
-			return compareSubjects(a.Subject, b.Subject, userCourse, userGrade)
+			return compareSubjects(a.Subject, b.Subject, key)
 		})
 		start = end
 	}

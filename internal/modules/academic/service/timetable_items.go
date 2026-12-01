@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"time"
 
 	"github.com/fun-dotto/server/internal/modules/academic/domain"
 )
@@ -13,11 +14,13 @@ type timetableItemRepository interface {
 }
 
 type TimetableItemService struct {
-	repo timetableItemRepository
+	repo  timetableItemRepository
+	terms []domain.Term
+	now   func() time.Time
 }
 
-func NewTimetableItemService(repo timetableItemRepository) *TimetableItemService {
-	return &TimetableItemService{repo: repo}
+func NewTimetableItemService(repo timetableItemRepository, terms []domain.Term) *TimetableItemService {
+	return &TimetableItemService{repo: repo, terms: terms, now: time.Now}
 }
 
 func (s *TimetableItemService) List(ctx context.Context, filter domain.TimetableItemListFilter, sort *domain.SubjectListSort) ([]domain.TimetableItem, error) {
@@ -26,7 +29,7 @@ func (s *TimetableItemService) List(ctx context.Context, filter domain.Timetable
 		return nil, err
 	}
 	if sort != nil {
-		sortTimetableItems(items, sort.UserCourse, sort.UserGrade)
+		sortTimetableItems(items, newSubjectSortKey(sort, s.terms, s.now()))
 	}
 	return items, nil
 }
