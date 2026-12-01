@@ -65,8 +65,7 @@ var userRequiredProcedures = map[string]bool{
 	appv1connect.UserServiceUpdateUserProcedure:                                true,
 }
 
-// userOptionalProcedures はログインしていなくても使え、ログイン中であればユーザーを参照する RPC。
-// ログイン状態で結果の並び順が変わるだけなので、ID トークンが不正でも未ログインとして処理を続ける。
+// userOptionalProcedures はログイン任意の RPC。ID トークンが不正でも未ログインとして続ける。
 var userOptionalProcedures = map[string]bool{
 	appv1connect.SubjectServiceListSubjectsProcedure:             true,
 	appv1connect.TimetableItemServiceListTimetableItemsProcedure: true,
@@ -77,14 +76,8 @@ func RequiresUser(procedure string) bool {
 	return userRequiredProcedures[procedure]
 }
 
-// acceptsUser は RPC がログイン任意で、ログイン中であればユーザーを参照するかを返す。
-func acceptsUser(procedure string) bool {
-	return userOptionalProcedures[procedure]
-}
-
 // NewInterceptor はすべての RPC で App Check トークンを検証し、
-// ユーザーを必要とする RPC では ID トークンを検証してユーザーを context に格納する Interceptor を返す。
-// ログイン任意の RPC では、ID トークンが有効な場合だけユーザーを context に格納する。
+// ユーザーを必要とする RPC と、ID トークンのあるログイン任意の RPC では、ユーザーを context に格納する Interceptor を返す。
 // 有効な Cloudflare Access の JWT、または許可されたサービスの Google ID トークンを持つリクエストは
 // App Check の検証を省略する。
 func NewInterceptor(appCheck AppCheckVerifier, cfAccess CFAccessVerifier, service ServiceVerifier, idToken IDTokenVerifier) connect.UnaryInterceptorFunc {
@@ -103,9 +96,11 @@ func NewInterceptor(appCheck AppCheckVerifier, cfAccess CFAccessVerifier, servic
 					return nil, err
 				}
 				ctx = WithUser(ctx, user)
-			case acceptsUser(procedure):
-				if user, ok := verifyOptionalUser(ctx, idToken, req.Header(), procedure); ok {
+			case userOptionalProcedures[procedure] && req.Header().Get(authorizationHeader) != "":
+				if user, err := verifyUser(ctx, idToken, req.Header()); err == nil {
 					ctx = WithUser(ctx, user)
+				} else {
+					slog.WarnContext(ctx, "optional id token is invalid; continuing as anonymous", "procedure", procedure)
 				}
 			}
 			return next(ctx, req)
@@ -165,27 +160,6 @@ func verifyUser(ctx context.Context, v IDTokenVerifier, h http.Header) (User, er
 		return User{}, unauthenticated("ID_TOKEN_INVALID", "ID token is invalid or expired")
 	}
 	return user, nil
-}
-
-// verifyOptionalUser は Authorization ヘッダーがあれば ID トークンを検証してユーザーを返す。
-// ヘッダーがない、またはトークンが不正な場合は false を返す。
-// ログにはトークンやユーザー ID を含めない（検証エラーにもトークン由来の値が入りうるため err も出さない）。
-func verifyOptionalUser(ctx context.Context, v IDTokenVerifier, h http.Header, procedure string) (User, bool) {
-	authorization := h.Get(authorizationHeader)
-	if authorization == "" {
-		return User{}, false
-	}
-	token, ok := strings.CutPrefix(authorization, "Bearer ")
-	if !ok || token == "" {
-		slog.WarnContext(ctx, "optional id token is malformed; continuing as anonymous", "procedure", procedure)
-		return User{}, false
-	}
-	user, err := v.VerifyIDToken(ctx, token)
-	if err != nil {
-		slog.WarnContext(ctx, "optional id token verification failed; continuing as anonymous", "procedure", procedure)
-		return User{}, false
-	}
-	return user, true
 }
 
 type userKey struct{}

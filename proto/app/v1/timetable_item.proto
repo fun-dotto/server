@@ -11,8 +11,7 @@ import "google/type/dayofweek.proto";
 // 時間割を提供する。
 service TimetableItemService {
   // 時間割の一覧を取得する。曜日・時限・授業コードの順に並べる。
-  // ログインは任意。ログイン中でユーザーが存在する場合は
-  // 同じ枠（曜日・時限）の中だけをユーザー属性順（科目区分、ユーザーのコース、ユーザーの学年の順に近いもの）に並べる。
+  // ログインは任意。ListSubjects と同じ条件で、同じ枠（曜日・時限）の中を並べ替える。
   rpc ListTimetableItems(ListTimetableItemsRequest) returns (ListTimetableItemsResponse);
 }
 

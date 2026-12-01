@@ -9,8 +9,9 @@ import "google/api/field_behavior.proto";
 // 科目を提供する。
 service SubjectService {
   // 科目を検索する。同一項目同士は OR、異なる項目同士は AND で絞り込む。
-  // ログインは任意。ログイン中でユーザーが存在する場合は
-  // ユーザー属性順（科目区分、ユーザーのコース、ユーザーの学年の順に近いもの）に並べる。それ以外は従来どおり授業コード順。
+  // ログインは任意。ログイン中でコースか学年が設定されている場合は
+  // コース・学年の一致数、今の学期、自分のコースで必修、科目区分（専門・教養・研究指導）の順に並べる。
+  // それ以外は今の学期、対象学年の低い順、必修、科目区分の順に並べる。同順位は授業コード順。
   rpc ListSubjects(ListSubjectsRequest) returns (ListSubjectsResponse);
   // 科目の詳細を取得する。
   rpc GetSubject(GetSubjectRequest) returns (GetSubjectResponse);

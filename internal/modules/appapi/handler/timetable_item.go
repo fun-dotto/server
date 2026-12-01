@@ -2,8 +2,6 @@ package handler
 
 import (
 	"context"
-	"log/slog"
-	"uuid"
 
 	"connectrpc.com/connect"
 
@@ -19,8 +17,9 @@ const timetableOrder = "CASE timetable_items.day_of_week " +
 	"timetable_items.period ASC, " + model.SubjectOrderByLessonID
 
 // findTimetableItems は年度・開講時期で時間割を取得する。year が nil の場合は年度で絞り込まない。
-func (h *Handler) findTimetableItems(ctx context.Context, year *int, semesters []string) ([]model.TimetableItem, error) {
-	query := preload(h.db.WithContext(ctx), append(subjectPreloads("Subject."), "Rooms.Room")...).
+func (h *Handler) findTimetableItems(ctx context.Context, year *int, semesters []string, extraPreloads ...string) ([]model.TimetableItem, error) {
+	preloads := append(subjectPreloads("Subject."), "Rooms.Room")
+	query := preload(h.db.WithContext(ctx), append(preloads, extraPreloads...)...).
 		Joins("JOIN subjects ON subjects.id = timetable_items.subject_id").
 		Where("subjects.semester IN ?", semesters)
 	if year != nil {
@@ -43,27 +42,20 @@ func requiredSemesters(values []appv1.SubjectSemester, v *rpcerror.Violations) [
 }
 
 // ListTimetableItems は時間割の一覧を返す。
-// ログイン中のユーザーが存在する場合は、同じ枠の中をユーザー属性順に並べる。
+// 同じ枠の中を ListSubjects と同じ順に並べる。
 func (h *Handler) ListTimetableItems(ctx context.Context, req *connect.Request[appv1.ListTimetableItemsRequest]) (*connect.Response[appv1.ListTimetableItemsResponse], error) {
 	var v rpcerror.Violations
 	semesters := requiredSemesters(req.Msg.GetSemesters(), &v)
 	if err := v.Err(errorDomain); err != nil {
 		return nil, err
 	}
-	sortKey, sortByUser := h.userSubjectSortKey(ctx)
+	sortKey := h.sortKey(ctx)
 	year := h.defaultYear(req.Msg.Year)
-	records, err := h.findTimetableItems(ctx, &year, semesters)
+	records, err := h.findTimetableItems(ctx, &year, semesters, "Subject.EligibleAttributes", "Subject.Requirements")
 	if err != nil {
 		return nil, internalError(ctx, "ListTimetableItems", err)
 	}
-	if sortByUser {
-		// 並び順が変わるだけなので、読み込みに失敗しても一覧は返し、従来の並び順にする。
-		if err := h.loadSubjectSortAttributes(ctx, records); err != nil {
-			slog.WarnContext(ctx, "failed to load subject attributes for sort; using default order", "error", err)
-		} else {
-			sortTimetableItems(records, sortKey)
-		}
-	}
+	sortTimetableItems(records, sortKey)
 	items := mapSlice(records, toProtoTimetableItem)
 	var rooms []*appv1.Room
 	for _, item := range items {
@@ -73,54 +65,6 @@ func (h *Handler) ListTimetableItems(ctx context.Context, req *connect.Request[a
 		return nil, internalError(ctx, "ListTimetableItems", err)
 	}
 	return connect.NewResponse(&appv1.ListTimetableItemsResponse{TimetableItems: items}), nil
-}
-
-// loadSubjectSortAttributes は並べ替えに使う科目の対象学年とコースを読み込む。
-// findTimetableItems は個人カレンダーと共用で、そちらでは不要なため、ここで必要なときだけ追加で読み込む。
-func (h *Handler) loadSubjectSortAttributes(ctx context.Context, items []model.TimetableItem) error {
-	idSet := make(map[uuid.UUID]struct{}, len(items))
-	for _, item := range items {
-		if item.Subject != nil {
-			idSet[item.Subject.ID] = struct{}{}
-		}
-	}
-	if len(idSet) == 0 {
-		return nil
-	}
-	ids := make([]string, 0, len(idSet))
-	for id := range idSet {
-		ids = append(ids, id.String())
-	}
-	db := h.db.WithContext(ctx)
-	var attrs []model.SubjectEligibleAttribute
-	if err := db.Where("subject_id IN ?", ids).Find(&attrs).Error; err != nil {
-		return err
-	}
-	var reqs []model.SubjectRequirement
-	if err := db.Where("subject_id IN ?", ids).Find(&reqs).Error; err != nil {
-		return err
-	}
-	attachSubjectSortAttributes(items, attrs, reqs)
-	return nil
-}
-
-// attachSubjectSortAttributes は対象学年とコースを各時間割の科目に設定する。
-// 同じ科目の項目が同じ *Subject を共有するかは GORM の実装次第なので、共有に頼らず項目ごとに設定する。
-func attachSubjectSortAttributes(items []model.TimetableItem, attrs []model.SubjectEligibleAttribute, reqs []model.SubjectRequirement) {
-	attrsBySubject := make(map[uuid.UUID][]model.SubjectEligibleAttribute)
-	for _, a := range attrs {
-		attrsBySubject[a.SubjectID] = append(attrsBySubject[a.SubjectID], a)
-	}
-	reqsBySubject := make(map[uuid.UUID][]model.SubjectRequirement)
-	for _, r := range reqs {
-		reqsBySubject[r.SubjectID] = append(reqsBySubject[r.SubjectID], r)
-	}
-	for _, item := range items {
-		if item.Subject != nil {
-			item.Subject.EligibleAttributes = attrsBySubject[item.Subject.ID]
-			item.Subject.Requirements = reqsBySubject[item.Subject.ID]
-		}
-	}
 }
 
 func toProtoTimetableItem(item model.TimetableItem) *appv1.TimetableItem {

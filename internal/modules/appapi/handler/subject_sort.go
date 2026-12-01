@@ -6,100 +6,119 @@ import (
 	"log/slog"
 	"math"
 	"slices"
+	"sync"
 
 	"github.com/fun-dotto/server/internal/modules/appapi/auth"
 	"github.com/fun-dotto/server/internal/shared/model"
 )
 
-// ユーザー属性順で使う順位表。値は convert.go の各 enumMap のキー（DB の文字列）。
-// 文字列の辞書順では学年（D1 < M1 など）が意図どおりに並ばないため、必ず順位表で比べる。
+// 科目区分と学年の順位表。値は convert.go の各 enumMap のキー（DB の文字列）。
 var (
-	classificationRanks = newRanks("Specialized", "ResearchInstruction", "Cultural")
-	courseRanks         = newRanks("InformationSystem", "InformationDesign", "AdvancedICT", "ComplexSystem", "IntelligentSystem")
-	gradeRanks          = newRanks("B1", "B2", "B3", "B4", "M1", "M2", "D1", "D2", "D3")
+	classificationRanks = ranks("Specialized", "Cultural", "ResearchInstruction")
+	gradeRanks          = ranks("B1", "B2", "B3", "B4", "M1", "M2", "D1", "D2", "D3")
 )
 
-const (
-	// rankMatched はユーザーの属性と一致した場合の順位で、順位表のどの値よりも前に来る。
-	rankMatched = -1
-	// rankUnranked は値がない、または順位表にない場合の順位で、最後に来る。
-	rankUnranked = math.MaxInt
-)
-
-func newRanks(values ...string) map[string]int {
-	ranks := make(map[string]int, len(values))
+func ranks(values ...string) map[string]int {
+	m := make(map[string]int, len(values))
 	for i, v := range values {
-		ranks[v] = i
+		m[v] = i
 	}
-	return ranks
+	return m
 }
 
+// rankOf は順位表での順位を返す。順位表にない値は最後にする。
 func rankOf(ranks map[string]int, value string) int {
 	if r, ok := ranks[value]; ok {
 		return r
 	}
-	return rankUnranked
+	return math.MaxInt
 }
 
-// subjectSortKey はユーザー属性順の並べ替えに使うユーザーの属性。絞り込み条件とは無関係。
-// nil は未設定を表し、その属性では一致判定をしない。
+// subjectSortKey は科目の並べ替えに使うユーザーのコース・学年と、今の学期に開講される開講時期。
 type subjectSortKey struct {
-	course *string
-	grade  *string
+	course    *string
+	grade     *string
+	semesters []string
 }
 
-// compare は科目区分・コース・学年の順で比べる。
-// 呼び出し側で EligibleAttributes と Requirements を読み込んでおくこと。
+// compare は、コースか学年があればユーザー属性順（一致数 → 今の学期 → 自分のコースで必修 → 科目区分）、
+// なければ一般向けの順（今の学期 → 対象学年の低い順 → どれかのコースで必修 → 科目区分）で比べる。
+// 同順位は 0 を返し、安定ソートで授業コード順を保つ。呼び出し側で EligibleAttributes と Requirements を読み込んでおくこと。
 func (k subjectSortKey) compare(a, b *model.Subject) int {
+	if k.course != nil || k.grade != nil {
+		return cmp.Or(
+			cmp.Compare(k.matchCount(b), k.matchCount(a)),
+			trueFirst(k.inSemester(a), k.inSemester(b)),
+			trueFirst(k.requiredForUser(a), k.requiredForUser(b)),
+			cmp.Compare(classificationRank(a), classificationRank(b)),
+		)
+	}
 	return cmp.Or(
+		trueFirst(k.inSemester(a), k.inSemester(b)),
+		cmp.Compare(lowestGradeRank(a), lowestGradeRank(b)),
+		trueFirst(isRequired(a, nil), isRequired(b, nil)),
 		cmp.Compare(classificationRank(a), classificationRank(b)),
-		cmp.Compare(k.courseRank(a), k.courseRank(b)),
-		cmp.Compare(k.gradeRank(a), k.gradeRank(b)),
 	)
 }
 
-func classificationRank(s *model.Subject) int {
-	if s == nil {
-		return rankUnranked
+func trueFirst(a, b bool) int {
+	switch {
+	case a == b:
+		return 0
+	case a:
+		return -1
+	default:
+		return 1
 	}
+}
+
+// matchCount はユーザーのコース・学年と一致した数（0〜2）を返す。
+func (k subjectSortKey) matchCount(s *model.Subject) int {
+	n := 0
+	if k.course != nil && slices.ContainsFunc(s.Requirements, func(r model.SubjectRequirement) bool { return r.Course == *k.course }) {
+		n++
+	}
+	if k.grade != nil && slices.ContainsFunc(s.EligibleAttributes, func(a model.SubjectEligibleAttribute) bool { return a.Grade == *k.grade }) {
+		n++
+	}
+	return n
+}
+
+func (k subjectSortKey) inSemester(s *model.Subject) bool {
+	return slices.Contains(k.semesters, s.Semester)
+}
+
+// requiredForUser はユーザーのコースで必修かを返す。コースが未設定なら必修の科目はない。
+func (k subjectSortKey) requiredForUser(s *model.Subject) bool {
+	return k.course != nil && isRequired(s, k.course)
+}
+
+// isRequired は course のコースで必修かを返す。course が nil ならどれかのコースで必修かを返す。
+func isRequired(s *model.Subject, course *string) bool {
+	return slices.ContainsFunc(s.Requirements, func(r model.SubjectRequirement) bool {
+		return r.RequirementType == "Required" && (course == nil || r.Course == *course)
+	})
+}
+
+// lowestGradeRank は対象学年のうち最も低い学年の順位を返す。対象学年がなければ最後にする。
+func lowestGradeRank(s *model.Subject) int {
+	lowest := math.MaxInt
+	for _, a := range s.EligibleAttributes {
+		lowest = min(lowest, rankOf(gradeRanks, a.Grade))
+	}
+	return lowest
+}
+
+func classificationRank(s *model.Subject) int {
 	return rankOf(classificationRanks, s.Classification)
 }
 
-func (k subjectSortKey) courseRank(s *model.Subject) int {
-	if s == nil {
-		return rankUnranked
-	}
-	return attributeRank(courseRanks, k.course, s.Requirements, func(r model.SubjectRequirement) string { return r.Course })
-}
-
-func (k subjectSortKey) gradeRank(s *model.Subject) int {
-	if s == nil {
-		return rankUnranked
-	}
-	return attributeRank(gradeRanks, k.grade, s.EligibleAttributes, func(a model.SubjectEligibleAttribute) string { return a.Grade })
-}
-
-// attributeRank は科目の属性のうちユーザーの属性と一致するものがあれば rankMatched、
-// なければ属性の最小順位を返す。
-func attributeRank[T any](ranks map[string]int, user *string, attrs []T, value func(T) string) int {
-	best := rankUnranked
-	for _, a := range attrs {
-		v := value(a)
-		if user != nil && v == *user {
-			return rankMatched
-		}
-		best = min(best, rankOf(ranks, v))
-	}
-	return best
-}
-
-// sortSubjects は科目をユーザー属性順に並べる。同順位の科目は元の順序（DB の並び）を保つ。
+// sortSubjects は科目を並べ替える。同順位の科目は元の順序（授業コード順）を保つ。
 func sortSubjects(subjects []model.Subject, key subjectSortKey) {
 	slices.SortStableFunc(subjects, func(a, b model.Subject) int { return key.compare(&a, &b) })
 }
 
-// sortTimetableItems は同じ枠（曜日・時限）が連続する範囲の中だけで科目をユーザー属性順に並べ、枠の順序は変えない。
-// 曜日または時限がない項目（集中講義など）同士は 1 つの枠として扱う。
+// sortTimetableItems は同じ枠（曜日・時限）が連続する範囲の中だけで科目を並べ替え、枠の順序は変えない。
 func sortTimetableItems(items []model.TimetableItem, key subjectSortKey) {
 	for start := 0; start < len(items); {
 		end := start + 1
@@ -112,28 +131,32 @@ func sortTimetableItems(items []model.TimetableItem, key subjectSortKey) {
 }
 
 func sameTimetableSlot(a, b model.TimetableItem) bool {
-	aSlotless := a.DayOfWeek == nil || a.Period == nil
-	bSlotless := b.DayOfWeek == nil || b.Period == nil
-	if aSlotless || bSlotless {
-		return aSlotless && bSlotless
-	}
-	return *a.DayOfWeek == *b.DayOfWeek && *a.Period == *b.Period
+	return ptrOr(a.DayOfWeek) == ptrOr(b.DayOfWeek) && ptrOr(a.Period) == ptrOr(b.Period)
 }
 
-// userSubjectSortKey はユーザー属性順で並べる場合にソート用の属性を返す。
-// 未ログイン、users にユーザーがいない場合は false を返し、従来の並び順のままにする。
-// 並び順が変わるだけの機能なので、users の取得に失敗しても検索は失敗させず、ログを出して従来の並び順にする。
-func (h *Handler) userSubjectSortKey(ctx context.Context) (subjectSortKey, bool) {
+// logMissingSemesterOnce は、学事暦にない期間（来年度分の未登録など）で今の学期を判定できないことをプロセスで 1 回だけ記録する。
+var logMissingSemesterOnce sync.Once
+
+// sortKey は科目の並べ替えの条件を返す。
+// 未ログイン、ユーザーがいない、users の取得に失敗した場合は、コース・学年なし（一般向けの順）にする。
+func (h *Handler) sortKey(ctx context.Context) subjectSortKey {
+	key := subjectSortKey{semesters: h.calendar.CurrentSemesters(h.now())}
+	if key.semesters == nil {
+		logMissingSemesterOnce.Do(func() {
+			slog.WarnContext(ctx, "current semester not found in academic calendar; semester is ignored in subject sort")
+		})
+	}
 	user, ok := auth.UserFromContext(ctx)
 	if !ok {
-		return subjectSortKey{}, false
+		return key
 	}
 	var record model.User
 	if err := h.db.WithContext(ctx).First(&record, "id = ?", user.ID).Error; err != nil {
 		if !isNotFound(err) {
 			slog.WarnContext(ctx, "failed to load user for subject sort; using default order", "error", err)
 		}
-		return subjectSortKey{}, false
+		return key
 	}
-	return subjectSortKey{course: record.Course, grade: record.Grade}, true
+	key.course, key.grade = record.Course, record.Grade
+	return key
 }

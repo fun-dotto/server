@@ -189,17 +189,6 @@ func TestInterceptorUserOptional(t *testing.T) {
 	}
 }
 
-func TestUserOptionalProcedures(t *testing.T) {
-	for _, p := range []string{
-		appv1connect.SubjectServiceListSubjectsProcedure,
-		appv1connect.TimetableItemServiceListTimetableItemsProcedure,
-	} {
-		if !acceptsUser(p) || RequiresUser(p) {
-			t.Errorf("%s はログイン任意のはず", p)
-		}
-	}
-}
-
 func TestInterceptorAppIDNotAllowed(t *testing.T) {
 	appCheck := AppCheckTokenVerifierFunc(func(token string) error {
 		if token == "unallowed-app" {
