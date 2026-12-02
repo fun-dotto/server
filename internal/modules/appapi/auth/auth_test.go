@@ -67,12 +67,26 @@ func (articleHandler) ListArticles(ctx context.Context, _ *connect.Request[appv1
 	return connect.NewResponse(&appv1.ListArticlesResponse{}), nil
 }
 
+// subjectHandler はログイン中のユーザー ID を Subject.Id に入れて返す（未ログインなら空）。
+type subjectHandler struct {
+	appv1connect.UnimplementedSubjectServiceHandler
+}
+
+func (subjectHandler) ListSubjects(ctx context.Context, _ *connect.Request[appv1.ListSubjectsRequest]) (*connect.Response[appv1.ListSubjectsResponse], error) {
+	res := &appv1.ListSubjectsResponse{}
+	if u, ok := UserFromContext(ctx); ok {
+		res.Subjects = []*appv1.Subject{{Id: u.ID}}
+	}
+	return connect.NewResponse(res), nil
+}
+
 func newServer(t *testing.T) *httptest.Server {
 	t.Helper()
 	opts := connect.WithInterceptors(NewInterceptor(appCheck, fakeCFAccess{}, fakeService{}, fakeIDToken{}))
 	mux := http.NewServeMux()
 	mux.Handle(appv1connect.NewUserServiceHandler(userHandler{}, opts))
 	mux.Handle(appv1connect.NewArticleServiceHandler(articleHandler{}, opts))
+	mux.Handle(appv1connect.NewSubjectServiceHandler(subjectHandler{}, opts))
 	srv := httptest.NewServer(mux)
 	t.Cleanup(srv.Close)
 	return srv
@@ -134,6 +148,42 @@ func TestInterceptor(t *testing.T) {
 			}
 			if got := connect.CodeOf(err); got != tt.wantCode {
 				t.Fatalf("code = %v, want %v (err: %v)", got, tt.wantCode, err)
+			}
+		})
+	}
+}
+
+func TestInterceptorUserOptional(t *testing.T) {
+	srv := newServer(t)
+	subjects := appv1connect.NewSubjectServiceClient(http.DefaultClient, srv.URL)
+
+	tests := []struct {
+		name       string
+		idToken    string
+		wantUserID string
+	}{
+		{"ID トークンがなければ未ログインで通る", "", ""},
+		{"正しい ID トークンならユーザーが context に入る", "Bearer valid-id", "user1"},
+		{"不正な ID トークンでもエラーにせず未ログインで通る", "Bearer invalid", ""},
+		{"Bearer 形式でない Authorization でも未ログインで通る", "Basic valid-id", ""},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			req := connect.NewRequest(&appv1.ListSubjectsRequest{})
+			req.Header().Set(appCheckHeader, "valid-app")
+			if tt.idToken != "" {
+				req.Header().Set(authorizationHeader, tt.idToken)
+			}
+			res, err := subjects.ListSubjects(context.Background(), req)
+			if err != nil {
+				t.Fatalf("unexpected error: %v", err)
+			}
+			var got string
+			if s := res.Msg.GetSubjects(); len(s) > 0 {
+				got = s[0].GetId()
+			}
+			if got != tt.wantUserID {
+				t.Fatalf("user id = %q, want %q", got, tt.wantUserID)
 			}
 		})
 	}

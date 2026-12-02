@@ -44,6 +44,9 @@ const (
 // SubjectServiceClient is a client for the app.v1.SubjectService service.
 type SubjectServiceClient interface {
 	// 科目を検索する。同一項目同士は OR、異なる項目同士は AND で絞り込む。
+	// ログインは任意。ログイン中でコースか学年が設定されている場合は
+	// コース・学年の一致数、今の学期、自分のコースで必修、科目区分（専門・教養・研究指導）の順に並べる。
+	// それ以外は今の学期、対象学年の低い順、必修、科目区分の順に並べる。同順位は授業コード順。
 	ListSubjects(context.Context, *connect.Request[v1.ListSubjectsRequest]) (*connect.Response[v1.ListSubjectsResponse], error)
 	// 科目の詳細を取得する。
 	GetSubject(context.Context, *connect.Request[v1.GetSubjectRequest]) (*connect.Response[v1.GetSubjectResponse], error)
@@ -94,6 +97,9 @@ func (c *subjectServiceClient) GetSubject(ctx context.Context, req *connect.Requ
 // SubjectServiceHandler is an implementation of the app.v1.SubjectService service.
 type SubjectServiceHandler interface {
 	// 科目を検索する。同一項目同士は OR、異なる項目同士は AND で絞り込む。
+	// ログインは任意。ログイン中でコースか学年が設定されている場合は
+	// コース・学年の一致数、今の学期、自分のコースで必修、科目区分（専門・教養・研究指導）の順に並べる。
+	// それ以外は今の学期、対象学年の低い順、必修、科目区分の順に並べる。同順位は授業コード順。
 	ListSubjects(context.Context, *connect.Request[v1.ListSubjectsRequest]) (*connect.Response[v1.ListSubjectsResponse], error)
 	// 科目の詳細を取得する。
 	GetSubject(context.Context, *connect.Request[v1.GetSubjectRequest]) (*connect.Response[v1.GetSubjectResponse], error)

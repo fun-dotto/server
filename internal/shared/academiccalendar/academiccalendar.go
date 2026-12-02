@@ -134,3 +134,35 @@ func CurrentAcademicYear(now time.Time) int {
 	}
 	return n.Year() - 1
 }
+
+var (
+	firstHalf  = []string{"H1", "Q1", "Q2", "AllYear"}
+	secondHalf = []string{"H2", "Q3", "Q4", "AllYear"}
+	// halves は前期・後期を判定できる開講時期と、その学期に開講される開講時期。通年・集中講義では判定しない。
+	halves = map[string][]string{
+		"H1": firstHalf, "Q1": firstHalf, "Q2": firstHalf,
+		"H2": secondHalf, "Q3": secondHalf, "Q4": secondHalf,
+	}
+)
+
+// CurrentSemesters は now（日本時間）の学期に開講される開講時期を返す。休み中は次の学期とする。
+// 学事暦から判定できない場合は nil を返す。
+func (c Calendar) CurrentSemesters(now time.Time) []string {
+	today := now.In(jst).Format(time.DateOnly)
+	var next *Term
+	for i, t := range c.Terms {
+		if _, ok := halves[t.Semester]; !ok {
+			continue
+		}
+		if t.Contains(today) {
+			return halves[t.Semester]
+		}
+		if t.Start > today && (next == nil || t.Start < next.Start) {
+			next = &c.Terms[i]
+		}
+	}
+	if next == nil {
+		return nil
+	}
+	return halves[next.Semester]
+}
