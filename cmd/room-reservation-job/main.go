@@ -11,16 +11,16 @@ import (
 	"net/url"
 	"strings"
 	"time"
-
 	"uuid"
 
 	secretmanager "cloud.google.com/go/secretmanager/apiv1"
 	"cloud.google.com/go/secretmanager/apiv1/secretmanagerpb"
 	"github.com/PuerkitoBio/goquery"
-	"github.com/fun-dotto/server/internal/shared/db"
-	"github.com/fun-dotto/server/internal/shared/model"
 	"github.com/joho/godotenv"
 	"gorm.io/gorm"
+
+	"github.com/fun-dotto/server/internal/shared/db"
+	"github.com/fun-dotto/server/internal/shared/model"
 )
 
 const (
@@ -78,7 +78,7 @@ func accessSecret(ctx context.Context, name string) (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("シークレット取得失敗 (%s): %w", name, err)
 	}
-	return string(result.Payload.Data), nil
+	return string(result.GetPayload().GetData()), nil
 }
 
 func loginSession(ctx context.Context) (*http.Client, error) {
@@ -97,7 +97,11 @@ func loginSession(ctx context.Context) (*http.Client, error) {
 	}
 	client := &http.Client{Jar: jar, Timeout: 30 * time.Second}
 
-	resp, err := client.Get(loginURL)
+	getReq, err := http.NewRequestWithContext(ctx, http.MethodGet, loginURL, nil)
+	if err != nil {
+		return nil, fmt.Errorf("ログインページリクエスト作成失敗: %w", err)
+	}
+	resp, err := client.Do(getReq)
 	if err != nil {
 		return nil, fmt.Errorf("ログインページ取得失敗: %w", err)
 	}
@@ -130,7 +134,7 @@ func loginSession(ctx context.Context) (*http.Client, error) {
 		}
 	}
 
-	req, err := http.NewRequest(http.MethodPost, loginURL, strings.NewReader(payload.Encode()))
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, loginURL, strings.NewReader(payload.Encode()))
 	if err != nil {
 		return nil, fmt.Errorf("リクエスト作成失敗: %w", err)
 	}
@@ -141,7 +145,9 @@ func loginSession(ctx context.Context) (*http.Client, error) {
 		return nil, fmt.Errorf("ログインPOST失敗: %w", err)
 	}
 	defer resp2.Body.Close()
-	io.Copy(io.Discard, resp2.Body)
+	if _, err := io.Copy(io.Discard, resp2.Body); err != nil {
+		return nil, fmt.Errorf("ログインレスポンス読み込み失敗: %w", err)
+	}
 
 	if resp2.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("ログインエラー: status=%d", resp2.StatusCode)
@@ -151,8 +157,8 @@ func loginSession(ctx context.Context) (*http.Client, error) {
 	return client, nil
 }
 
-func fetchBookings(client *http.Client, t string) ([]bookingItem, error) {
-	req, err := http.NewRequest(http.MethodGet, booksAPIURL, nil)
+func fetchBookings(ctx context.Context, client *http.Client, t string) ([]bookingItem, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, booksAPIURL, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -278,7 +284,7 @@ func main() {
 
 	var allItems []bookingItem
 	for _, t := range []string{"tt", "fr", "sl"} {
-		items, err := fetchBookings(client, t)
+		items, err := fetchBookings(ctx, client, t)
 		if err != nil {
 			log.Fatalf("予約取得失敗: %v", err)
 		}
