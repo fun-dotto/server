@@ -4,7 +4,7 @@ go 1.27.4
 
 require (
 	ariga.io/atlas-provider-gorm v0.6.1
-	cloud.google.com/go/cloudsqlconn v1.27.1
+	cloud.google.com/go/cloudsqlconn v1.27.2
 	cloud.google.com/go/compute/metadata v0.10.0
 	connectrpc.com/connect v1.21.1
 	firebase.google.com/go/v4 v4.19.0
@@ -15,9 +15,9 @@ require (
 	github.com/shopspring/decimal v1.6.0
 	golang.org/x/tools v0.53.0
 	google.golang.org/api v0.317.0
-	google.golang.org/genproto v0.0.0-20261118221215-c8830f628b3f
-	google.golang.org/genproto/googleapis/api v0.0.0-20261118221215-c8830f628b3f
-	google.golang.org/genproto/googleapis/rpc v0.0.0-20261118221215-c8830f628b3f
+	google.golang.org/genproto v0.0.0-20261201194521-28d205f37f71
+	google.golang.org/genproto/googleapis/api v0.0.0-20261201194521-28d205f37f71
+	google.golang.org/genproto/googleapis/rpc v0.0.0-20261201194521-28d205f37f71
 	google.golang.org/protobuf v1.36.12
 	gorm.io/driver/postgres v1.6.3
 	gorm.io/gorm v1.31.2
@@ -28,13 +28,13 @@ require (
 	bitbucket.org/creachadair/stringset v0.0.12 // indirect
 	cel.dev/expr v0.25.3 // indirect
 	cloud.google.com/go v0.123.0 // indirect
-	cloud.google.com/go/auth v0.24.4 // indirect
+	cloud.google.com/go/auth v0.24.5 // indirect
 	cloud.google.com/go/auth/oauth2adapt v0.3.1 // indirect
 	cloud.google.com/go/firestore v1.21.0 // indirect
 	cloud.google.com/go/iam v1.15.1 // indirect
 	cloud.google.com/go/longrunning v1.5.0 // indirect
 	cloud.google.com/go/monitoring v1.32.1 // indirect
-	cloud.google.com/go/spanner v1.96.1 // indirect
+	cloud.google.com/go/spanner v1.96.2 // indirect
 	cloud.google.com/go/sql v0.7.0 // indirect
 	cloud.google.com/go/storage v1.56.0 // indirect
 	filippo.io/edwards25519 v1.2.0 // indirect
@@ -53,7 +53,7 @@ require (
 	github.com/gertd/go-pluralize v0.2.1 // indirect
 	github.com/go-logr/logr v1.4.4 // indirect
 	github.com/go-logr/stdr v1.2.2 // indirect
-	github.com/go-sql-driver/mysql v1.10.2 // indirect
+	github.com/go-sql-driver/mysql v1.11.0 // indirect
 	github.com/golang-jwt/jwt/v4 v4.5.2 // indirect
 	github.com/golang-sql/civil v0.0.0-20220223132316-b832511892a9 // indirect
 	github.com/golang-sql/sqlexp v0.1.0 // indirect
@@ -62,7 +62,7 @@ require (
 	github.com/google/s2a-go v0.1.11 // indirect
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/googleapis/api-linter/v2 v2.4.1 // indirect
-	github.com/googleapis/enterprise-certificate-proxy v0.3.25 // indirect
+	github.com/googleapis/enterprise-certificate-proxy v0.3.26 // indirect
 	github.com/googleapis/gax-go/v2 v2.27.0 // indirect
 	github.com/googleapis/go-gorm-spanner v1.8.6 // indirect
 	github.com/googleapis/go-sql-spanner v1.17.0 // indirect
