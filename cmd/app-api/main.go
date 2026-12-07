@@ -112,9 +112,9 @@ func main() {
 	mux.Handle(appv1connect.NewTimetableItemServiceHandler(h, opts))
 	mux.Handle(appv1connect.NewUserServiceHandler(h, opts))
 	mux.Handle(appv1connect.NewFcmTokenServiceHandler(h, opts))
-	// バスの運行情報・学食のメニューは未実装（UNIMPLEMENTED を返す）。
-	mux.Handle(appv1connect.NewBusTripServiceHandler(appv1connect.UnimplementedBusTripServiceHandler{}, opts))
-	mux.Handle(appv1connect.NewBusTimetableStopServiceHandler(appv1connect.UnimplementedBusTimetableStopServiceHandler{}, opts))
+	mux.Handle(appv1connect.NewBusTripServiceHandler(h, opts))
+	mux.Handle(appv1connect.NewBusTimetableStopServiceHandler(h, opts))
+	// 学食のメニューは未実装（UNIMPLEMENTED を返す）。
 	mux.Handle(appv1connect.NewMenuItemServiceHandler(appv1connect.UnimplementedMenuItemServiceHandler{}, opts))
 
 	if err := server.Run(logging.Middleware(mux), server.Addr()); err != nil {

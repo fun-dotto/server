@@ -33,6 +33,8 @@ type ArticleLister interface {
 
 var (
 	_ appv1connect.ArticleServiceHandler              = (*Handler)(nil)
+	_ appv1connect.BusTimetableStopServiceHandler     = (*Handler)(nil)
+	_ appv1connect.BusTripServiceHandler              = (*Handler)(nil)
 	_ appv1connect.CancelledClassServiceHandler       = (*Handler)(nil)
 	_ appv1connect.CourseRegistrationServiceHandler   = (*Handler)(nil)
 	_ appv1connect.FcmTokenServiceHandler             = (*Handler)(nil)
