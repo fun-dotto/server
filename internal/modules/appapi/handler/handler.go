@@ -1,6 +1,6 @@
 // Package handler は App API（app.v1）の Connect ハンドラーを実装する。
-// 他の API には依存せず、DB（internal/shared/model）を直接操作する。
-// 記事のみ microCMS から取得する。
+// 原則として DB（internal/shared/model）を直接操作する。
+// バス運行は appapi/bus、記事は microCMS を使う。
 package handler
 
 import (
@@ -12,6 +12,9 @@ import (
 	appv1 "github.com/fun-dotto/server/gen/app/v1"
 	"github.com/fun-dotto/server/gen/app/v1/appv1connect"
 	"github.com/fun-dotto/server/internal/modules/appapi/auth"
+	"github.com/fun-dotto/server/internal/modules/appapi/bus/domain"
+	busrepository "github.com/fun-dotto/server/internal/modules/appapi/bus/repository"
+	busservice "github.com/fun-dotto/server/internal/modules/appapi/bus/service"
 	"github.com/fun-dotto/server/internal/shared/academiccalendar"
 	"github.com/fun-dotto/server/internal/shared/microcms"
 	"github.com/fun-dotto/server/internal/shared/model"
@@ -23,12 +26,19 @@ type Handler struct {
 	calendar       academiccalendar.Calendar
 	articles       ArticleLister
 	articleBaseURL string
+	bus            BusQuerier
 	now            func() time.Time
 }
 
 // ArticleLister は公開中の記事を取得する。
 type ArticleLister interface {
 	ListArticles(ctx context.Context, order microcms.SortOrder) ([]microcms.Article, error)
+}
+
+// BusQuerier はバスの運行情報を取得する。
+type BusQuerier interface {
+	ListTripDetails(ctx context.Context, date time.Time) ([]domain.TripDetail, error)
+	ListTimetableStops(ctx context.Context, tripID string) ([]domain.StopTimeWithStop, error)
 }
 
 var (
@@ -49,7 +59,11 @@ var (
 
 // New は Handler を返す。articleBaseURL は記事ページの URL のベース（https://fun-dotto.com など）。
 func New(db *gorm.DB, calendar academiccalendar.Calendar, articles ArticleLister, articleBaseURL string) *Handler {
-	return &Handler{db: db, calendar: calendar, articles: articles, articleBaseURL: articleBaseURL, now: time.Now}
+	h := &Handler{db: db, calendar: calendar, articles: articles, articleBaseURL: articleBaseURL, now: time.Now}
+	if db != nil {
+		h.bus = busservice.New(busrepository.NewTripRepository(db))
+	}
+	return h
 }
 
 // currentUserID は認証済みのユーザー ID を返す。
