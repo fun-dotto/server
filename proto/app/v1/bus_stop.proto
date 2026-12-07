@@ -4,10 +4,25 @@ package app.v1;
 
 import "google/api/field_behavior.proto";
 
+// バス停を提供する。
+service BusStopService {
+  // バス停の一覧を取得する。
+  rpc ListBusStops(ListBusStopsRequest) returns (ListBusStopsResponse);
+}
+
 // バス停。
 message BusStop {
   // ID。
   string id = 1 [(google.api.field_behavior) = OUTPUT_ONLY];
   // バス停名。
   string name = 2 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// ListBusStops の Request。
+message ListBusStopsRequest {}
+
+// ListBusStops の Response。
+message ListBusStopsResponse {
+  // バス停の一覧。
+  repeated BusStop bus_stops = 1;
 }
