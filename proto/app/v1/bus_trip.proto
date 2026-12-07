@@ -37,6 +37,10 @@ message BusTrip {
 message ListBusTripsRequest {
   // 運行情報を取得する日付。
   google.type.Date date = 1 [(google.api.field_behavior) = REQUIRED];
+  // 起点となるバス停の ID。反対側の終点は常に大学になる。
+  string stop_id = 2 [(google.api.field_behavior) = REQUIRED];
+  // 往路・復路。
+  BusTripDirection direction = 3 [(google.api.field_behavior) = REQUIRED];
 }
 
 // ListBusTrips の Response。
@@ -53,4 +57,14 @@ enum BusTripAlert {
   BUS_TRIP_ALERT_NONE = 1;
   // 運休。
   BUS_TRIP_ALERT_CANCELLATION = 2;
+}
+
+// 往路・復路。
+enum BusTripDirection {
+  // 未指定。
+  BUS_TRIP_DIRECTION_UNSPECIFIED = 0;
+  // 往路（起点のバス停から大学へ）。
+  BUS_TRIP_DIRECTION_TO_UNIVERSITY = 1;
+  // 復路（大学から起点のバス停へ）。
+  BUS_TRIP_DIRECTION_FROM_UNIVERSITY = 2;
 }
