@@ -28,15 +28,16 @@ func requirementTypeFor(user *model.User, subject *model.Subject) string {
 
 // 「入力していない」と「なしを選んだ」は区別できないので、どちらも未入力とする。ただし次は未入力にしない。
 //   - 1 年生のコース: コース配属は 2 年次のため
+//   - 院生のコース: 院の科目の区分は科目区分で決まり、領域によって変わらないため
 //   - 院生のクラス: 院生はクラスに振り分けられないため
 func hasMissingProfile(u *model.User) bool {
 	if u.Grade == nil {
 		return true
 	}
-	if u.Course == nil && *u.Grade != gradeB1 {
-		return true
+	if !undergraduateGrades[*u.Grade] {
+		return false
 	}
-	return u.Class == nil && undergraduateGrades[*u.Grade]
+	return u.Class == nil || (u.Course == nil && *u.Grade != gradeB1)
 }
 
 // 対象学年・クラスが空の科目は対象外とする。取り込みで対象が抜けた科目に、誤って区分を付けないため。
@@ -70,7 +71,7 @@ func requirementTypeOfCourse(reqs []model.SubjectRequirement, course string) str
 	return result
 }
 
-// コースが未配属の 1 年生には、どのコースでも同じ区分の科目にだけ区分を付ける。
+// コースが未設定の 1 年生・院生には、どのコースでも同じ区分の科目にだけ区分を付ける。
 func commonRequirementType(reqs []model.SubjectRequirement) string {
 	result := requirementTypeOfCourse(reqs, allCourses[0])
 	for _, course := range allCourses[1:] {

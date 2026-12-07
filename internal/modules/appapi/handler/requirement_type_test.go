@@ -80,6 +80,7 @@ func TestRequirementTypeFor(t *testing.T) {
 			Requirements:       []model.SubjectRequirement{requirement("InformationSystem", required)},
 		}, unspecified},
 		{"院生はクラスが未入力でも判定する", testUser("M1", "InformationSystem", ""), graduate, optional},
+		{"院生はコースが未入力でも判定する", testUser("M1", "", ""), graduate, optional},
 
 		// 対象学年・クラス
 		{"学年が対象外", testUser("B2", "ComplexSystem", "I"), commonRequiredB1, unspecified},
