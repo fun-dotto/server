@@ -78,6 +78,59 @@ func (BusTripAlert) EnumDescriptor() ([]byte, []int) {
 	return file_app_v1_bus_trip_proto_rawDescGZIP(), []int{0}
 }
 
+// 往路・復路。
+type BusTripDirection int32
+
+const (
+	// 未指定。
+	BusTripDirection_BUS_TRIP_DIRECTION_UNSPECIFIED BusTripDirection = 0
+	// 往路（起点のバス停から大学へ）。
+	BusTripDirection_BUS_TRIP_DIRECTION_TO_UNIVERSITY BusTripDirection = 1
+	// 復路（大学から起点のバス停へ）。
+	BusTripDirection_BUS_TRIP_DIRECTION_FROM_UNIVERSITY BusTripDirection = 2
+)
+
+// Enum value maps for BusTripDirection.
+var (
+	BusTripDirection_name = map[int32]string{
+		0: "BUS_TRIP_DIRECTION_UNSPECIFIED",
+		1: "BUS_TRIP_DIRECTION_TO_UNIVERSITY",
+		2: "BUS_TRIP_DIRECTION_FROM_UNIVERSITY",
+	}
+	BusTripDirection_value = map[string]int32{
+		"BUS_TRIP_DIRECTION_UNSPECIFIED":     0,
+		"BUS_TRIP_DIRECTION_TO_UNIVERSITY":   1,
+		"BUS_TRIP_DIRECTION_FROM_UNIVERSITY": 2,
+	}
+)
+
+func (x BusTripDirection) Enum() *BusTripDirection {
+	p := new(BusTripDirection)
+	*p = x
+	return p
+}
+
+func (x BusTripDirection) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (BusTripDirection) Descriptor() protoreflect.EnumDescriptor {
+	return file_app_v1_bus_trip_proto_enumTypes[1].Descriptor()
+}
+
+func (BusTripDirection) Type() protoreflect.EnumType {
+	return &file_app_v1_bus_trip_proto_enumTypes[1]
+}
+
+func (x BusTripDirection) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use BusTripDirection.Descriptor instead.
+func (BusTripDirection) EnumDescriptor() ([]byte, []int) {
+	return file_app_v1_bus_trip_proto_rawDescGZIP(), []int{1}
+}
+
 // バスの運行情報。
 type BusTrip struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -182,7 +235,11 @@ func (x *BusTrip) GetAlert() BusTripAlert {
 type ListBusTripsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// 運行情報を取得する日付。
-	Date          *date.Date `protobuf:"bytes,1,opt,name=date,proto3" json:"date,omitempty"`
+	Date *date.Date `protobuf:"bytes,1,opt,name=date,proto3" json:"date,omitempty"`
+	// 起点となるバス停の ID。反対側の終点は常に大学になる。
+	StopId string `protobuf:"bytes,2,opt,name=stop_id,json=stopId,proto3" json:"stop_id,omitempty"`
+	// 往路・復路。
+	Direction     BusTripDirection `protobuf:"varint,3,opt,name=direction,proto3,enum=app.v1.BusTripDirection" json:"direction,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -222,6 +279,20 @@ func (x *ListBusTripsRequest) GetDate() *date.Date {
 		return x.Date
 	}
 	return nil
+}
+
+func (x *ListBusTripsRequest) GetStopId() string {
+	if x != nil {
+		return x.StopId
+	}
+	return ""
+}
+
+func (x *ListBusTripsRequest) GetDirection() BusTripDirection {
+	if x != nil {
+		return x.Direction
+	}
+	return BusTripDirection_BUS_TRIP_DIRECTION_UNSPECIFIED
 }
 
 // ListBusTrips の Response。
@@ -282,15 +353,21 @@ const file_app_v1_bus_trip_proto_rawDesc = "" +
 	"\x05route\x18\x04 \x01(\v2\x10.app.v1.BusRouteB\x03\xe0A\x03R\x05route\x12*\n" +
 	"\x05stops\x18\x05 \x03(\v2\x0f.app.v1.BusStopB\x03\xe0A\x03R\x05stops\x124\n" +
 	"\x05delay\x18\x06 \x01(\v2\x19.google.protobuf.DurationB\x03\xe0A\x03R\x05delay\x12/\n" +
-	"\x05alert\x18\a \x01(\x0e2\x14.app.v1.BusTripAlertB\x03\xe0A\x03R\x05alert\"A\n" +
+	"\x05alert\x18\a \x01(\x0e2\x14.app.v1.BusTripAlertB\x03\xe0A\x03R\x05alert\"\x9c\x01\n" +
 	"\x13ListBusTripsRequest\x12*\n" +
-	"\x04date\x18\x01 \x01(\v2\x11.google.type.DateB\x03\xe0A\x02R\x04date\"D\n" +
+	"\x04date\x18\x01 \x01(\v2\x11.google.type.DateB\x03\xe0A\x02R\x04date\x12\x1c\n" +
+	"\astop_id\x18\x02 \x01(\tB\x03\xe0A\x02R\x06stopId\x12;\n" +
+	"\tdirection\x18\x03 \x01(\x0e2\x18.app.v1.BusTripDirectionB\x03\xe0A\x02R\tdirection\"D\n" +
 	"\x14ListBusTripsResponse\x12,\n" +
 	"\tbus_trips\x18\x01 \x03(\v2\x0f.app.v1.BusTripR\bbusTrips*h\n" +
 	"\fBusTripAlert\x12\x1e\n" +
 	"\x1aBUS_TRIP_ALERT_UNSPECIFIED\x10\x00\x12\x17\n" +
 	"\x13BUS_TRIP_ALERT_NONE\x10\x01\x12\x1f\n" +
-	"\x1bBUS_TRIP_ALERT_CANCELLATION\x10\x022[\n" +
+	"\x1bBUS_TRIP_ALERT_CANCELLATION\x10\x02*\x84\x01\n" +
+	"\x10BusTripDirection\x12\"\n" +
+	"\x1eBUS_TRIP_DIRECTION_UNSPECIFIED\x10\x00\x12$\n" +
+	" BUS_TRIP_DIRECTION_TO_UNIVERSITY\x10\x01\x12&\n" +
+	"\"BUS_TRIP_DIRECTION_FROM_UNIVERSITY\x10\x022[\n" +
 	"\x0eBusTripService\x12I\n" +
 	"\fListBusTrips\x12\x1b.app.v1.ListBusTripsRequest\x1a\x1c.app.v1.ListBusTripsResponseB\x81\x01\n" +
 	"\n" +
@@ -308,35 +385,37 @@ func file_app_v1_bus_trip_proto_rawDescGZIP() []byte {
 	return file_app_v1_bus_trip_proto_rawDescData
 }
 
-var file_app_v1_bus_trip_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
+var file_app_v1_bus_trip_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
 var file_app_v1_bus_trip_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
 var file_app_v1_bus_trip_proto_goTypes = []any{
 	(BusTripAlert)(0),             // 0: app.v1.BusTripAlert
-	(*BusTrip)(nil),               // 1: app.v1.BusTrip
-	(*ListBusTripsRequest)(nil),   // 2: app.v1.ListBusTripsRequest
-	(*ListBusTripsResponse)(nil),  // 3: app.v1.ListBusTripsResponse
-	(*timestamppb.Timestamp)(nil), // 4: google.protobuf.Timestamp
-	(*BusRoute)(nil),              // 5: app.v1.BusRoute
-	(*BusStop)(nil),               // 6: app.v1.BusStop
-	(*durationpb.Duration)(nil),   // 7: google.protobuf.Duration
-	(*date.Date)(nil),             // 8: google.type.Date
+	(BusTripDirection)(0),         // 1: app.v1.BusTripDirection
+	(*BusTrip)(nil),               // 2: app.v1.BusTrip
+	(*ListBusTripsRequest)(nil),   // 3: app.v1.ListBusTripsRequest
+	(*ListBusTripsResponse)(nil),  // 4: app.v1.ListBusTripsResponse
+	(*timestamppb.Timestamp)(nil), // 5: google.protobuf.Timestamp
+	(*BusRoute)(nil),              // 6: app.v1.BusRoute
+	(*BusStop)(nil),               // 7: app.v1.BusStop
+	(*durationpb.Duration)(nil),   // 8: google.protobuf.Duration
+	(*date.Date)(nil),             // 9: google.type.Date
 }
 var file_app_v1_bus_trip_proto_depIdxs = []int32{
-	4, // 0: app.v1.BusTrip.departure_time:type_name -> google.protobuf.Timestamp
-	4, // 1: app.v1.BusTrip.arrival_time:type_name -> google.protobuf.Timestamp
-	5, // 2: app.v1.BusTrip.route:type_name -> app.v1.BusRoute
-	6, // 3: app.v1.BusTrip.stops:type_name -> app.v1.BusStop
-	7, // 4: app.v1.BusTrip.delay:type_name -> google.protobuf.Duration
-	0, // 5: app.v1.BusTrip.alert:type_name -> app.v1.BusTripAlert
-	8, // 6: app.v1.ListBusTripsRequest.date:type_name -> google.type.Date
-	1, // 7: app.v1.ListBusTripsResponse.bus_trips:type_name -> app.v1.BusTrip
-	2, // 8: app.v1.BusTripService.ListBusTrips:input_type -> app.v1.ListBusTripsRequest
-	3, // 9: app.v1.BusTripService.ListBusTrips:output_type -> app.v1.ListBusTripsResponse
-	9, // [9:10] is the sub-list for method output_type
-	8, // [8:9] is the sub-list for method input_type
-	8, // [8:8] is the sub-list for extension type_name
-	8, // [8:8] is the sub-list for extension extendee
-	0, // [0:8] is the sub-list for field type_name
+	5,  // 0: app.v1.BusTrip.departure_time:type_name -> google.protobuf.Timestamp
+	5,  // 1: app.v1.BusTrip.arrival_time:type_name -> google.protobuf.Timestamp
+	6,  // 2: app.v1.BusTrip.route:type_name -> app.v1.BusRoute
+	7,  // 3: app.v1.BusTrip.stops:type_name -> app.v1.BusStop
+	8,  // 4: app.v1.BusTrip.delay:type_name -> google.protobuf.Duration
+	0,  // 5: app.v1.BusTrip.alert:type_name -> app.v1.BusTripAlert
+	9,  // 6: app.v1.ListBusTripsRequest.date:type_name -> google.type.Date
+	1,  // 7: app.v1.ListBusTripsRequest.direction:type_name -> app.v1.BusTripDirection
+	2,  // 8: app.v1.ListBusTripsResponse.bus_trips:type_name -> app.v1.BusTrip
+	3,  // 9: app.v1.BusTripService.ListBusTrips:input_type -> app.v1.ListBusTripsRequest
+	4,  // 10: app.v1.BusTripService.ListBusTrips:output_type -> app.v1.ListBusTripsResponse
+	10, // [10:11] is the sub-list for method output_type
+	9,  // [9:10] is the sub-list for method input_type
+	9,  // [9:9] is the sub-list for extension type_name
+	9,  // [9:9] is the sub-list for extension extendee
+	0,  // [0:9] is the sub-list for field type_name
 }
 
 func init() { file_app_v1_bus_trip_proto_init() }
@@ -351,7 +430,7 @@ func file_app_v1_bus_trip_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_app_v1_bus_trip_proto_rawDesc), len(file_app_v1_bus_trip_proto_rawDesc)),
-			NumEnums:      1,
+			NumEnums:      2,
 			NumMessages:   3,
 			NumExtensions: 0,
 			NumServices:   1,
