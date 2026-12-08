@@ -78,6 +78,43 @@ func (r *TripRepository) ListTripsByServiceIDsPassingStops(ctx context.Context, 
 		Find(&records).Error; err != nil {
 		return nil, err
 	}
+	return tripsToDomain(records), nil
+}
+
+// ListTripsByServiceIDsPassingStopAndCampus は起点停留所とキャンパス停留所の両方を通る便を返す。
+func (r *TripRepository) ListTripsByServiceIDsPassingStopAndCampus(ctx context.Context, serviceIDs []string, stopID string, campusStopIDs []string) ([]domain.Trip, error) {
+	if len(serviceIDs) == 0 || stopID == "" || len(campusStopIDs) == 0 {
+		return []domain.Trip{}, nil
+	}
+	var records []model.Trip
+	if err := r.db.WithContext(ctx).
+		Select("DISTINCT trips.*").
+		Joins("JOIN stop_times AS origin_stops ON origin_stops.trip_id = trips.trip_id AND origin_stops.stop_id = ?", stopID).
+		Joins("JOIN stop_times AS campus_stops ON campus_stops.trip_id = trips.trip_id AND campus_stops.stop_id IN ?", campusStopIDs).
+		Where("trips.service_id IN ?", serviceIDs).
+		Find(&records).Error; err != nil {
+		return nil, err
+	}
+	return tripsToDomain(records), nil
+}
+
+// ListStops はバス停一覧を stop_id 順で返す（キャンパス停留所は除外）。
+func (r *TripRepository) ListStops(ctx context.Context) ([]domain.Stop, error) {
+	var records []model.Stop
+	if err := r.db.WithContext(ctx).Order("stop_id ASC").Find(&records).Error; err != nil {
+		return nil, err
+	}
+	out := make([]domain.Stop, 0, len(records))
+	for _, rec := range records {
+		if _, isCampus := domain.CampusStopIDSet[rec.StopID]; isCampus {
+			continue
+		}
+		out = append(out, domain.Stop{StopID: rec.StopID, StopName: rec.StopName})
+	}
+	return out, nil
+}
+
+func tripsToDomain(records []model.Trip) []domain.Trip {
 	out := make([]domain.Trip, len(records))
 	for i, rec := range records {
 		out[i] = domain.Trip{
@@ -86,7 +123,7 @@ func (r *TripRepository) ListTripsByServiceIDsPassingStops(ctx context.Context, 
 			ServiceID: rec.ServiceID,
 		}
 	}
-	return out, nil
+	return out
 }
 
 // GetRoutesByIDs は路線 ID の map を返す。
