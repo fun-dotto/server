@@ -77,6 +77,89 @@ func (x *BusStop) GetName() string {
 	return ""
 }
 
+// ListBusStops の Request。
+type ListBusStopsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListBusStopsRequest) Reset() {
+	*x = ListBusStopsRequest{}
+	mi := &file_app_v1_bus_stop_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListBusStopsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListBusStopsRequest) ProtoMessage() {}
+
+func (x *ListBusStopsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_app_v1_bus_stop_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListBusStopsRequest.ProtoReflect.Descriptor instead.
+func (*ListBusStopsRequest) Descriptor() ([]byte, []int) {
+	return file_app_v1_bus_stop_proto_rawDescGZIP(), []int{1}
+}
+
+// ListBusStops の Response。
+type ListBusStopsResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// バス停の一覧。
+	BusStops      []*BusStop `protobuf:"bytes,1,rep,name=bus_stops,json=busStops,proto3" json:"bus_stops,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListBusStopsResponse) Reset() {
+	*x = ListBusStopsResponse{}
+	mi := &file_app_v1_bus_stop_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListBusStopsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListBusStopsResponse) ProtoMessage() {}
+
+func (x *ListBusStopsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_app_v1_bus_stop_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListBusStopsResponse.ProtoReflect.Descriptor instead.
+func (*ListBusStopsResponse) Descriptor() ([]byte, []int) {
+	return file_app_v1_bus_stop_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *ListBusStopsResponse) GetBusStops() []*BusStop {
+	if x != nil {
+		return x.BusStops
+	}
+	return nil
+}
+
 var File_app_v1_bus_stop_proto protoreflect.FileDescriptor
 
 const file_app_v1_bus_stop_proto_rawDesc = "" +
@@ -84,7 +167,12 @@ const file_app_v1_bus_stop_proto_rawDesc = "" +
 	"\x15app/v1/bus_stop.proto\x12\x06app.v1\x1a\x1fgoogle/api/field_behavior.proto\"7\n" +
 	"\aBusStop\x12\x13\n" +
 	"\x02id\x18\x01 \x01(\tB\x03\xe0A\x03R\x02id\x12\x17\n" +
-	"\x04name\x18\x02 \x01(\tB\x03\xe0A\x03R\x04nameB\x81\x01\n" +
+	"\x04name\x18\x02 \x01(\tB\x03\xe0A\x03R\x04name\"\x15\n" +
+	"\x13ListBusStopsRequest\"D\n" +
+	"\x14ListBusStopsResponse\x12,\n" +
+	"\tbus_stops\x18\x01 \x03(\v2\x0f.app.v1.BusStopR\bbusStops2[\n" +
+	"\x0eBusStopService\x12I\n" +
+	"\fListBusStops\x12\x1b.app.v1.ListBusStopsRequest\x1a\x1c.app.v1.ListBusStopsResponseB\x81\x01\n" +
 	"\n" +
 	"com.app.v1B\fBusStopProtoP\x01Z,github.com/fun-dotto/server/gen/app/v1;appv1\xa2\x02\x03AXX\xaa\x02\x06App.V1\xca\x02\x06App\\V1\xe2\x02\x12App\\V1\\GPBMetadata\xea\x02\aApp::V1b\x06proto3"
 
@@ -100,16 +188,21 @@ func file_app_v1_bus_stop_proto_rawDescGZIP() []byte {
 	return file_app_v1_bus_stop_proto_rawDescData
 }
 
-var file_app_v1_bus_stop_proto_msgTypes = make([]protoimpl.MessageInfo, 1)
+var file_app_v1_bus_stop_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
 var file_app_v1_bus_stop_proto_goTypes = []any{
-	(*BusStop)(nil), // 0: app.v1.BusStop
+	(*BusStop)(nil),              // 0: app.v1.BusStop
+	(*ListBusStopsRequest)(nil),  // 1: app.v1.ListBusStopsRequest
+	(*ListBusStopsResponse)(nil), // 2: app.v1.ListBusStopsResponse
 }
 var file_app_v1_bus_stop_proto_depIdxs = []int32{
-	0, // [0:0] is the sub-list for method output_type
-	0, // [0:0] is the sub-list for method input_type
-	0, // [0:0] is the sub-list for extension type_name
-	0, // [0:0] is the sub-list for extension extendee
-	0, // [0:0] is the sub-list for field type_name
+	0, // 0: app.v1.ListBusStopsResponse.bus_stops:type_name -> app.v1.BusStop
+	1, // 1: app.v1.BusStopService.ListBusStops:input_type -> app.v1.ListBusStopsRequest
+	2, // 2: app.v1.BusStopService.ListBusStops:output_type -> app.v1.ListBusStopsResponse
+	2, // [2:3] is the sub-list for method output_type
+	1, // [1:2] is the sub-list for method input_type
+	1, // [1:1] is the sub-list for extension type_name
+	1, // [1:1] is the sub-list for extension extendee
+	0, // [0:1] is the sub-list for field type_name
 }
 
 func init() { file_app_v1_bus_stop_proto_init() }
@@ -123,9 +216,9 @@ func file_app_v1_bus_stop_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_app_v1_bus_stop_proto_rawDesc), len(file_app_v1_bus_stop_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   1,
+			NumMessages:   3,
 			NumExtensions: 0,
-			NumServices:   0,
+			NumServices:   1,
 		},
 		GoTypes:           file_app_v1_bus_stop_proto_goTypes,
 		DependencyIndexes: file_app_v1_bus_stop_proto_depIdxs,
