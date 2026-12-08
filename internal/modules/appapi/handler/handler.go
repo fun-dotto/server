@@ -37,12 +37,14 @@ type ArticleLister interface {
 
 // BusQuerier はバスの運行情報を取得する。
 type BusQuerier interface {
-	ListTripDetails(ctx context.Context, date time.Time) ([]domain.TripDetail, error)
+	ListTripDetails(ctx context.Context, date time.Time, stopID string, direction domain.TripDirection) ([]domain.TripDetail, error)
+	ListStops(ctx context.Context) ([]domain.Stop, error)
 	ListTimetableStops(ctx context.Context, tripID string) ([]domain.StopTimeWithStop, error)
 }
 
 var (
 	_ appv1connect.ArticleServiceHandler              = (*Handler)(nil)
+	_ appv1connect.BusStopServiceHandler              = (*Handler)(nil)
 	_ appv1connect.BusTimetableStopServiceHandler     = (*Handler)(nil)
 	_ appv1connect.BusTripServiceHandler              = (*Handler)(nil)
 	_ appv1connect.CancelledClassServiceHandler       = (*Handler)(nil)

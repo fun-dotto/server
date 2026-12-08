@@ -17,7 +17,21 @@ func TestListBusTripsValidation(t *testing.T) {
 	wantCode(t, err, connect.CodeInvalidArgument)
 
 	_, err = h.ListBusTrips(context.Background(), connect.NewRequest(&appv1.ListBusTripsRequest{
-		Date: &date.Date{Year: 2026, Month: 2, Day: 30},
+		Date:      &date.Date{Year: 2026, Month: 2, Day: 30},
+		StopId:    "stop-1",
+		Direction: appv1.BusTripDirection_BUS_TRIP_DIRECTION_TO_UNIVERSITY,
+	}))
+	wantCode(t, err, connect.CodeInvalidArgument)
+
+	_, err = h.ListBusTrips(context.Background(), connect.NewRequest(&appv1.ListBusTripsRequest{
+		Date:   &date.Date{Year: 2026, Month: 4, Day: 1},
+		StopId: "stop-1",
+	}))
+	wantCode(t, err, connect.CodeInvalidArgument)
+
+	_, err = h.ListBusTrips(context.Background(), connect.NewRequest(&appv1.ListBusTripsRequest{
+		Date:      &date.Date{Year: 2026, Month: 4, Day: 1},
+		Direction: appv1.BusTripDirection_BUS_TRIP_DIRECTION_TO_UNIVERSITY,
 	}))
 	wantCode(t, err, connect.CodeInvalidArgument)
 }

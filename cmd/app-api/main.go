@@ -113,6 +113,7 @@ func main() {
 	mux.Handle(appv1connect.NewUserServiceHandler(h, opts))
 	mux.Handle(appv1connect.NewFcmTokenServiceHandler(h, opts))
 	mux.Handle(appv1connect.NewBusTripServiceHandler(h, opts))
+	mux.Handle(appv1connect.NewBusStopServiceHandler(h, opts))
 	mux.Handle(appv1connect.NewBusTimetableStopServiceHandler(h, opts))
 	// 学食のメニューは未実装（UNIMPLEMENTED を返す）。
 	mux.Handle(appv1connect.NewMenuItemServiceHandler(appv1connect.UnimplementedMenuItemServiceHandler{}, opts))

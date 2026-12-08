@@ -16,12 +16,20 @@ import (
 	"github.com/fun-dotto/server/internal/shared/rpcerror"
 )
 
-// ListBusTrips は指定日にキャンパス停留所を通るバスの運行情報を返す。
+// ListBusTrips は指定日・起点・方向のバス運行情報を返す。
 func (h *Handler) ListBusTrips(ctx context.Context, req *connect.Request[appv1.ListBusTripsRequest]) (*connect.Response[appv1.ListBusTripsResponse], error) {
 	var v rpcerror.Violations
 	date, ok := fromProtoDate(req.Msg.GetDate())
 	if !ok {
 		v.Add("date", "must be a valid date")
+	}
+	stopID := strings.TrimSpace(req.Msg.GetStopId())
+	if stopID == "" {
+		v.Add("stop_id", "is required")
+	}
+	direction, ok := fromProtoBusTripDirection(req.Msg.GetDirection())
+	if !ok {
+		v.Add("direction", "must be TO_UNIVERSITY or FROM_UNIVERSITY")
 	}
 	if err := v.Err(errorDomain); err != nil {
 		return nil, err
@@ -30,7 +38,7 @@ func (h *Handler) ListBusTrips(ctx context.Context, req *connect.Request[appv1.L
 		return nil, internalError(ctx, "ListBusTrips", fmt.Errorf("bus service is not configured"))
 	}
 
-	details, err := h.bus.ListTripDetails(ctx, date)
+	details, err := h.bus.ListTripDetails(ctx, date, stopID, direction)
 	if err != nil {
 		return nil, internalError(ctx, "ListBusTrips", err)
 	}
@@ -44,6 +52,20 @@ func (h *Handler) ListBusTrips(ctx context.Context, req *connect.Request[appv1.L
 		busTrips = append(busTrips, busTrip)
 	}
 	return connect.NewResponse(&appv1.ListBusTripsResponse{BusTrips: busTrips}), nil
+}
+
+// ListBusStops は起点候補のバス停一覧を返す。
+func (h *Handler) ListBusStops(ctx context.Context, _ *connect.Request[appv1.ListBusStopsRequest]) (*connect.Response[appv1.ListBusStopsResponse], error) {
+	if h.bus == nil {
+		return nil, internalError(ctx, "ListBusStops", fmt.Errorf("bus service is not configured"))
+	}
+	stops, err := h.bus.ListStops(ctx)
+	if err != nil {
+		return nil, internalError(ctx, "ListBusStops", err)
+	}
+	return connect.NewResponse(&appv1.ListBusStopsResponse{
+		BusStops: mapSlice(stops, toProtoBusStop),
+	}), nil
 }
 
 // ListBusTimetableStops は運行ごとの停車情報を返す。
@@ -112,4 +134,15 @@ func toProtoBusTrip(date time.Time, detail domain.TripDetail) (*appv1.BusTrip, e
 
 func toProtoBusStop(s domain.Stop) *appv1.BusStop {
 	return &appv1.BusStop{Id: s.StopID, Name: s.StopName}
+}
+
+func fromProtoBusTripDirection(d appv1.BusTripDirection) (domain.TripDirection, bool) {
+	switch d {
+	case appv1.BusTripDirection_BUS_TRIP_DIRECTION_TO_UNIVERSITY:
+		return domain.TripDirectionToUniversity, true
+	case appv1.BusTripDirection_BUS_TRIP_DIRECTION_FROM_UNIVERSITY:
+		return domain.TripDirectionFromUniversity, true
+	default:
+		return 0, false
+	}
 }
