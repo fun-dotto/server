@@ -13,9 +13,10 @@ import (
 type TripRepository interface {
 	ListCalendarsCovering(ctx context.Context, date time.Time) ([]domain.Calendar, error)
 	ListCalendarDates(ctx context.Context, date time.Time) ([]domain.CalendarDate, error)
-	ListTripsByServiceIDsPassingStops(ctx context.Context, serviceIDs, stopIDs []string) ([]domain.Trip, error)
+	ListTripsByServiceIDsPassingStopAndCampus(ctx context.Context, serviceIDs []string, stopID string, campusStopIDs []string) ([]domain.Trip, error)
 	GetRoutesByIDs(ctx context.Context, routeIDs []string) (map[string]domain.Route, error)
 	ListStopTimesByTripIDs(ctx context.Context, tripIDs []string) (map[string][]domain.StopTimeWithStop, error)
+	ListStops(ctx context.Context) ([]domain.Stop, error)
 }
 
 // Service はバスの運行情報を組み立てる。
@@ -28,8 +29,8 @@ func New(trips TripRepository) *Service {
 	return &Service{trips: trips}
 }
 
-// ListTripDetails は指定日にキャンパス停留所を通る便の詳細を返す。
-func (s *Service) ListTripDetails(ctx context.Context, date time.Time) ([]domain.TripDetail, error) {
+// ListTripDetails は指定日・起点・方向の便詳細を返す。
+func (s *Service) ListTripDetails(ctx context.Context, date time.Time, stopID string, direction domain.TripDirection) ([]domain.TripDetail, error) {
 	calendars, err := s.trips.ListCalendarsCovering(ctx, date)
 	if err != nil {
 		return nil, err
@@ -43,7 +44,7 @@ func (s *Service) ListTripDetails(ctx context.Context, date time.Time) ([]domain
 		return []domain.TripDetail{}, nil
 	}
 
-	trips, err := s.trips.ListTripsByServiceIDsPassingStops(ctx, serviceIDs, domain.CampusStopIDs)
+	trips, err := s.trips.ListTripsByServiceIDsPassingStopAndCampus(ctx, serviceIDs, stopID, domain.CampusStopIDs)
 	if err != nil {
 		return nil, err
 	}
@@ -73,13 +74,14 @@ func (s *Service) ListTripDetails(ctx context.Context, date time.Time) ([]domain
 			return nil, fmt.Errorf("route not found: %s", trip.RouteID)
 		}
 		sts := stopTimesByTrip[trip.TripID]
-		if len(sts) == 0 {
+		segment := domain.SegmentStopTimes(sts, stopID, direction)
+		if len(segment) == 0 {
 			continue
 		}
 		details = append(details, domain.TripDetail{
 			Trip:      trip,
 			Route:     route,
-			StopTimes: sts,
+			StopTimes: segment,
 		})
 	}
 
@@ -95,6 +97,11 @@ func (s *Service) ListTripDetails(ctx context.Context, date time.Time) ([]domain
 		return di.Before(dj)
 	})
 	return details, nil
+}
+
+// ListStops は起点候補となるバス停一覧を返す。
+func (s *Service) ListStops(ctx context.Context) ([]domain.Stop, error) {
+	return s.trips.ListStops(ctx)
 }
 
 // ListTimetableStops は指定便の停車情報を返す。
