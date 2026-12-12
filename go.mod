@@ -15,10 +15,10 @@ require (
 	github.com/joho/godotenv v1.5.1
 	github.com/shopspring/decimal v1.6.0
 	golang.org/x/tools v0.54.0
-	google.golang.org/api v0.317.0
+	google.golang.org/api v0.318.0
 	google.golang.org/genproto v0.0.0-20261201194521-28d205f37f71
 	google.golang.org/genproto/googleapis/api v0.0.0-20261201194521-28d205f37f71
-	google.golang.org/genproto/googleapis/rpc v0.0.0-20261201194521-28d205f37f71
+	google.golang.org/genproto/googleapis/rpc v0.0.0-20261202194610-22e8acf14972
 	google.golang.org/protobuf v1.36.12
 	gorm.io/driver/postgres v1.6.3
 	gorm.io/gorm v1.31.2
@@ -64,7 +64,7 @@ require (
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/googleapis/api-linter/v2 v2.4.1 // indirect
 	github.com/googleapis/enterprise-certificate-proxy v0.3.26 // indirect
-	github.com/googleapis/gax-go/v2 v2.27.0 // indirect
+	github.com/googleapis/gax-go/v2 v2.27.1 // indirect
 	github.com/googleapis/go-gorm-spanner v1.8.6 // indirect
 	github.com/googleapis/go-sql-spanner v1.17.0 // indirect
 	github.com/hashicorp/golang-lru/v2 v2.0.7 // indirect
