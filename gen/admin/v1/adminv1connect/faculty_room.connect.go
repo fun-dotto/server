@@ -5,200 +5,213 @@
 package adminv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/fun-dotto/server/gen/admin/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// FacultyRoomServiceName is the fully-qualified name of the FacultyRoomService service.
 	FacultyRoomServiceName = "admin.v1.FacultyRoomService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// FacultyRoomServiceListFacultyRoomsProcedure is the fully-qualified name of the
-	// FacultyRoomService's ListFacultyRooms RPC.
+	// FacultyRoomServiceListFacultyRoomsProcedure is the procedure name of the FacultyRoomService's
+	// ListFacultyRooms RPC.
 	FacultyRoomServiceListFacultyRoomsProcedure = "/admin.v1.FacultyRoomService/ListFacultyRooms"
-	// FacultyRoomServiceGetFacultyRoomProcedure is the fully-qualified name of the FacultyRoomService's
+	// FacultyRoomServiceGetFacultyRoomProcedure is the procedure name of the FacultyRoomService's
 	// GetFacultyRoom RPC.
 	FacultyRoomServiceGetFacultyRoomProcedure = "/admin.v1.FacultyRoomService/GetFacultyRoom"
-	// FacultyRoomServiceCreateFacultyRoomProcedure is the fully-qualified name of the
-	// FacultyRoomService's CreateFacultyRoom RPC.
+	// FacultyRoomServiceCreateFacultyRoomProcedure is the procedure name of the FacultyRoomService's
+	// CreateFacultyRoom RPC.
 	FacultyRoomServiceCreateFacultyRoomProcedure = "/admin.v1.FacultyRoomService/CreateFacultyRoom"
-	// FacultyRoomServiceDeleteFacultyRoomProcedure is the fully-qualified name of the
-	// FacultyRoomService's DeleteFacultyRoom RPC.
+	// FacultyRoomServiceDeleteFacultyRoomProcedure is the procedure name of the FacultyRoomService's
+	// DeleteFacultyRoom RPC.
 	FacultyRoomServiceDeleteFacultyRoomProcedure = "/admin.v1.FacultyRoomService/DeleteFacultyRoom"
+)
+
+var (
+	facultyRoomServiceListFacultyRoomsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_faculty_room_proto.Services().ByName("FacultyRoomService").Methods().ByName("ListFacultyRooms"),
+			Procedure:  FacultyRoomServiceListFacultyRoomsProcedure,
+		}
+	})
+	facultyRoomServiceGetFacultyRoomSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_faculty_room_proto.Services().ByName("FacultyRoomService").Methods().ByName("GetFacultyRoom"),
+			Procedure:  FacultyRoomServiceGetFacultyRoomProcedure,
+		}
+	})
+	facultyRoomServiceCreateFacultyRoomSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_faculty_room_proto.Services().ByName("FacultyRoomService").Methods().ByName("CreateFacultyRoom"),
+			Procedure:  FacultyRoomServiceCreateFacultyRoomProcedure,
+		}
+	})
+	facultyRoomServiceDeleteFacultyRoomSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_faculty_room_proto.Services().ByName("FacultyRoomService").Methods().ByName("DeleteFacultyRoom"),
+			Procedure:  FacultyRoomServiceDeleteFacultyRoomProcedure,
+		}
+	})
 )
 
 // FacultyRoomServiceClient is a client for the admin.v1.FacultyRoomService service.
 type FacultyRoomServiceClient interface {
 	// 教員室の一覧を取得する。
-	ListFacultyRooms(context.Context, *connect.Request[v1.ListFacultyRoomsRequest]) (*connect.Response[v1.ListFacultyRoomsResponse], error)
+	ListFacultyRooms(context.Context, *v1.ListFacultyRoomsRequest) (*v1.ListFacultyRoomsResponse, error)
 	// 教員室を取得する。
-	GetFacultyRoom(context.Context, *connect.Request[v1.GetFacultyRoomRequest]) (*connect.Response[v1.GetFacultyRoomResponse], error)
+	GetFacultyRoom(context.Context, *v1.GetFacultyRoomRequest) (*v1.GetFacultyRoomResponse, error)
 	// 教員室を作成する。
-	CreateFacultyRoom(context.Context, *connect.Request[v1.CreateFacultyRoomRequest]) (*connect.Response[v1.CreateFacultyRoomResponse], error)
+	CreateFacultyRoom(context.Context, *v1.CreateFacultyRoomRequest) (*v1.CreateFacultyRoomResponse, error)
 	// 教員室を削除する。
-	DeleteFacultyRoom(context.Context, *connect.Request[v1.DeleteFacultyRoomRequest]) (*connect.Response[v1.DeleteFacultyRoomResponse], error)
+	DeleteFacultyRoom(context.Context, *v1.DeleteFacultyRoomRequest) (*v1.DeleteFacultyRoomResponse, error)
 }
 
-// NewFacultyRoomServiceClient constructs a client for the admin.v1.FacultyRoomService service. By
-// default, it uses the Connect protocol with the binary Protobuf Codec, asks for gzipped responses,
-// and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the
-// connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewFacultyRoomServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) FacultyRoomServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	facultyRoomServiceMethods := v1.File_admin_v1_faculty_room_proto.Services().ByName("FacultyRoomService").Methods()
-	return &facultyRoomServiceClient{
-		listFacultyRooms: connect.NewClient[v1.ListFacultyRoomsRequest, v1.ListFacultyRoomsResponse](
-			httpClient,
-			baseURL+FacultyRoomServiceListFacultyRoomsProcedure,
-			connect.WithSchema(facultyRoomServiceMethods.ByName("ListFacultyRooms")),
-			connect.WithClientOptions(opts...),
-		),
-		getFacultyRoom: connect.NewClient[v1.GetFacultyRoomRequest, v1.GetFacultyRoomResponse](
-			httpClient,
-			baseURL+FacultyRoomServiceGetFacultyRoomProcedure,
-			connect.WithSchema(facultyRoomServiceMethods.ByName("GetFacultyRoom")),
-			connect.WithClientOptions(opts...),
-		),
-		createFacultyRoom: connect.NewClient[v1.CreateFacultyRoomRequest, v1.CreateFacultyRoomResponse](
-			httpClient,
-			baseURL+FacultyRoomServiceCreateFacultyRoomProcedure,
-			connect.WithSchema(facultyRoomServiceMethods.ByName("CreateFacultyRoom")),
-			connect.WithClientOptions(opts...),
-		),
-		deleteFacultyRoom: connect.NewClient[v1.DeleteFacultyRoomRequest, v1.DeleteFacultyRoomResponse](
-			httpClient,
-			baseURL+FacultyRoomServiceDeleteFacultyRoomProcedure,
-			connect.WithSchema(facultyRoomServiceMethods.ByName("DeleteFacultyRoom")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// facultyRoomServiceClient implements FacultyRoomServiceClient.
-type facultyRoomServiceClient struct {
-	listFacultyRooms  *connect.Client[v1.ListFacultyRoomsRequest, v1.ListFacultyRoomsResponse]
-	getFacultyRoom    *connect.Client[v1.GetFacultyRoomRequest, v1.GetFacultyRoomResponse]
-	createFacultyRoom *connect.Client[v1.CreateFacultyRoomRequest, v1.CreateFacultyRoomResponse]
-	deleteFacultyRoom *connect.Client[v1.DeleteFacultyRoomRequest, v1.DeleteFacultyRoomResponse]
-}
-
-// ListFacultyRooms calls admin.v1.FacultyRoomService.ListFacultyRooms.
-func (c *facultyRoomServiceClient) ListFacultyRooms(ctx context.Context, req *connect.Request[v1.ListFacultyRoomsRequest]) (*connect.Response[v1.ListFacultyRoomsResponse], error) {
-	return c.listFacultyRooms.CallUnary(ctx, req)
-}
-
-// GetFacultyRoom calls admin.v1.FacultyRoomService.GetFacultyRoom.
-func (c *facultyRoomServiceClient) GetFacultyRoom(ctx context.Context, req *connect.Request[v1.GetFacultyRoomRequest]) (*connect.Response[v1.GetFacultyRoomResponse], error) {
-	return c.getFacultyRoom.CallUnary(ctx, req)
-}
-
-// CreateFacultyRoom calls admin.v1.FacultyRoomService.CreateFacultyRoom.
-func (c *facultyRoomServiceClient) CreateFacultyRoom(ctx context.Context, req *connect.Request[v1.CreateFacultyRoomRequest]) (*connect.Response[v1.CreateFacultyRoomResponse], error) {
-	return c.createFacultyRoom.CallUnary(ctx, req)
-}
-
-// DeleteFacultyRoom calls admin.v1.FacultyRoomService.DeleteFacultyRoom.
-func (c *facultyRoomServiceClient) DeleteFacultyRoom(ctx context.Context, req *connect.Request[v1.DeleteFacultyRoomRequest]) (*connect.Response[v1.DeleteFacultyRoomResponse], error) {
-	return c.deleteFacultyRoom.CallUnary(ctx, req)
+// NewFacultyRoomServiceClient constructs a client for the admin.v1.FacultyRoomService service.
+// Multiple service clients may share a single connect.Client.
+func NewFacultyRoomServiceClient(client *connect.Client) FacultyRoomServiceClient {
+	return &facultyRoomServiceClient{client: client}
 }
 
 // FacultyRoomServiceHandler is an implementation of the admin.v1.FacultyRoomService service.
 type FacultyRoomServiceHandler interface {
 	// 教員室の一覧を取得する。
-	ListFacultyRooms(context.Context, *connect.Request[v1.ListFacultyRoomsRequest]) (*connect.Response[v1.ListFacultyRoomsResponse], error)
+	ListFacultyRooms(context.Context, *v1.ListFacultyRoomsRequest) (*v1.ListFacultyRoomsResponse, error)
 	// 教員室を取得する。
-	GetFacultyRoom(context.Context, *connect.Request[v1.GetFacultyRoomRequest]) (*connect.Response[v1.GetFacultyRoomResponse], error)
+	GetFacultyRoom(context.Context, *v1.GetFacultyRoomRequest) (*v1.GetFacultyRoomResponse, error)
 	// 教員室を作成する。
-	CreateFacultyRoom(context.Context, *connect.Request[v1.CreateFacultyRoomRequest]) (*connect.Response[v1.CreateFacultyRoomResponse], error)
+	CreateFacultyRoom(context.Context, *v1.CreateFacultyRoomRequest) (*v1.CreateFacultyRoomResponse, error)
 	// 教員室を削除する。
-	DeleteFacultyRoom(context.Context, *connect.Request[v1.DeleteFacultyRoomRequest]) (*connect.Response[v1.DeleteFacultyRoomResponse], error)
+	DeleteFacultyRoom(context.Context, *v1.DeleteFacultyRoomRequest) (*v1.DeleteFacultyRoomResponse, error)
 }
 
-// NewFacultyRoomServiceHandler builds an HTTP handler from the service implementation. It returns
-// the path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewFacultyRoomServiceHandler(svc FacultyRoomServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	facultyRoomServiceMethods := v1.File_admin_v1_faculty_room_proto.Services().ByName("FacultyRoomService").Methods()
-	facultyRoomServiceListFacultyRoomsHandler := connect.NewUnaryHandler(
-		FacultyRoomServiceListFacultyRoomsProcedure,
-		svc.ListFacultyRooms,
-		connect.WithSchema(facultyRoomServiceMethods.ByName("ListFacultyRooms")),
-		connect.WithHandlerOptions(opts...),
+// RegisterFacultyRoomServiceHandler registers svc as the admin.v1.FacultyRoomService implementation
+// on server.
+func RegisterFacultyRoomServiceHandler(server *connect.Server, svc FacultyRoomServiceHandler) {
+	adapter := facultyRoomServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: facultyRoomServiceListFacultyRoomsSpec(), Handler: adapter.listFacultyRooms},
+		connect.Method{Spec: facultyRoomServiceGetFacultyRoomSpec(), Handler: adapter.getFacultyRoom},
+		connect.Method{Spec: facultyRoomServiceCreateFacultyRoomSpec(), Handler: adapter.createFacultyRoom},
+		connect.Method{Spec: facultyRoomServiceDeleteFacultyRoomSpec(), Handler: adapter.deleteFacultyRoom},
 	)
-	facultyRoomServiceGetFacultyRoomHandler := connect.NewUnaryHandler(
-		FacultyRoomServiceGetFacultyRoomProcedure,
-		svc.GetFacultyRoom,
-		connect.WithSchema(facultyRoomServiceMethods.ByName("GetFacultyRoom")),
-		connect.WithHandlerOptions(opts...),
-	)
-	facultyRoomServiceCreateFacultyRoomHandler := connect.NewUnaryHandler(
-		FacultyRoomServiceCreateFacultyRoomProcedure,
-		svc.CreateFacultyRoom,
-		connect.WithSchema(facultyRoomServiceMethods.ByName("CreateFacultyRoom")),
-		connect.WithHandlerOptions(opts...),
-	)
-	facultyRoomServiceDeleteFacultyRoomHandler := connect.NewUnaryHandler(
-		FacultyRoomServiceDeleteFacultyRoomProcedure,
-		svc.DeleteFacultyRoom,
-		connect.WithSchema(facultyRoomServiceMethods.ByName("DeleteFacultyRoom")),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/admin.v1.FacultyRoomService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case FacultyRoomServiceListFacultyRoomsProcedure:
-			facultyRoomServiceListFacultyRoomsHandler.ServeHTTP(w, r)
-		case FacultyRoomServiceGetFacultyRoomProcedure:
-			facultyRoomServiceGetFacultyRoomHandler.ServeHTTP(w, r)
-		case FacultyRoomServiceCreateFacultyRoomProcedure:
-			facultyRoomServiceCreateFacultyRoomHandler.ServeHTTP(w, r)
-		case FacultyRoomServiceDeleteFacultyRoomProcedure:
-			facultyRoomServiceDeleteFacultyRoomHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedFacultyRoomServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedFacultyRoomServiceHandler struct{}
 
-func (UnimplementedFacultyRoomServiceHandler) ListFacultyRooms(context.Context, *connect.Request[v1.ListFacultyRoomsRequest]) (*connect.Response[v1.ListFacultyRoomsResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.FacultyRoomService.ListFacultyRooms is not implemented"))
+func (UnimplementedFacultyRoomServiceHandler) ListFacultyRooms(context.Context, *v1.ListFacultyRoomsRequest) (*v1.ListFacultyRoomsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.FacultyRoomService.ListFacultyRooms is not implemented")
 }
 
-func (UnimplementedFacultyRoomServiceHandler) GetFacultyRoom(context.Context, *connect.Request[v1.GetFacultyRoomRequest]) (*connect.Response[v1.GetFacultyRoomResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.FacultyRoomService.GetFacultyRoom is not implemented"))
+func (UnimplementedFacultyRoomServiceHandler) GetFacultyRoom(context.Context, *v1.GetFacultyRoomRequest) (*v1.GetFacultyRoomResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.FacultyRoomService.GetFacultyRoom is not implemented")
 }
 
-func (UnimplementedFacultyRoomServiceHandler) CreateFacultyRoom(context.Context, *connect.Request[v1.CreateFacultyRoomRequest]) (*connect.Response[v1.CreateFacultyRoomResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.FacultyRoomService.CreateFacultyRoom is not implemented"))
+func (UnimplementedFacultyRoomServiceHandler) CreateFacultyRoom(context.Context, *v1.CreateFacultyRoomRequest) (*v1.CreateFacultyRoomResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.FacultyRoomService.CreateFacultyRoom is not implemented")
 }
 
-func (UnimplementedFacultyRoomServiceHandler) DeleteFacultyRoom(context.Context, *connect.Request[v1.DeleteFacultyRoomRequest]) (*connect.Response[v1.DeleteFacultyRoomResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.FacultyRoomService.DeleteFacultyRoom is not implemented"))
+func (UnimplementedFacultyRoomServiceHandler) DeleteFacultyRoom(context.Context, *v1.DeleteFacultyRoomRequest) (*v1.DeleteFacultyRoomResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.FacultyRoomService.DeleteFacultyRoom is not implemented")
+}
+
+type facultyRoomServiceClient struct {
+	client *connect.Client
+}
+
+func (c *facultyRoomServiceClient) ListFacultyRooms(ctx context.Context, req *v1.ListFacultyRoomsRequest) (*v1.ListFacultyRoomsResponse, error) {
+	var res v1.ListFacultyRoomsResponse
+	if err := c.client.CallUnary(ctx, facultyRoomServiceListFacultyRoomsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *facultyRoomServiceClient) GetFacultyRoom(ctx context.Context, req *v1.GetFacultyRoomRequest) (*v1.GetFacultyRoomResponse, error) {
+	var res v1.GetFacultyRoomResponse
+	if err := c.client.CallUnary(ctx, facultyRoomServiceGetFacultyRoomSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *facultyRoomServiceClient) CreateFacultyRoom(ctx context.Context, req *v1.CreateFacultyRoomRequest) (*v1.CreateFacultyRoomResponse, error) {
+	var res v1.CreateFacultyRoomResponse
+	if err := c.client.CallUnary(ctx, facultyRoomServiceCreateFacultyRoomSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *facultyRoomServiceClient) DeleteFacultyRoom(ctx context.Context, req *v1.DeleteFacultyRoomRequest) (*v1.DeleteFacultyRoomResponse, error) {
+	var res v1.DeleteFacultyRoomResponse
+	if err := c.client.CallUnary(ctx, facultyRoomServiceDeleteFacultyRoomSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type facultyRoomServiceHandler struct{ svc FacultyRoomServiceHandler }
+
+func (h facultyRoomServiceHandler) listFacultyRooms(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListFacultyRoomsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListFacultyRooms(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h facultyRoomServiceHandler) getFacultyRoom(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetFacultyRoomRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetFacultyRoom(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h facultyRoomServiceHandler) createFacultyRoom(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CreateFacultyRoomRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CreateFacultyRoom(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h facultyRoomServiceHandler) deleteFacultyRoom(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeleteFacultyRoomRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteFacultyRoom(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

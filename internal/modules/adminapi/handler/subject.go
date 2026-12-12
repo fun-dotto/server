@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"slices"
 
-	"connectrpc.com/connect"
 	"gorm.io/gorm"
 
 	adminv1 "github.com/fun-dotto/server/gen/admin/v1"
@@ -214,8 +213,8 @@ func subjectToProto(m model.Subject) *adminv1.Subject {
 	return s
 }
 
-func (h *SubjectHandler) ListSubjects(ctx context.Context, req *connect.Request[adminv1.ListSubjectsRequest]) (*connect.Response[adminv1.ListSubjectsResponse], error) {
-	items, next, err := h.c.list(ctx, req.Msg.GetPageSize(), req.Msg.GetPageToken())
+func (h *SubjectHandler) ListSubjects(ctx context.Context, req *adminv1.ListSubjectsRequest) (*adminv1.ListSubjectsResponse, error) {
+	items, next, err := h.c.list(ctx, req.GetPageSize(), req.GetPageToken())
 	if err != nil {
 		return nil, err
 	}
@@ -223,11 +222,11 @@ func (h *SubjectHandler) ListSubjects(ctx context.Context, req *connect.Request[
 	for _, m := range items {
 		res.Subjects = append(res.Subjects, subjectToProto(m))
 	}
-	return connect.NewResponse(res), nil
+	return res, nil
 }
 
-func (h *SubjectHandler) GetSubject(ctx context.Context, req *connect.Request[adminv1.GetSubjectRequest]) (*connect.Response[adminv1.GetSubjectResponse], error) {
-	id, err := parseIDField("id", req.Msg.GetId())
+func (h *SubjectHandler) GetSubject(ctx context.Context, req *adminv1.GetSubjectRequest) (*adminv1.GetSubjectResponse, error) {
+	id, err := parseIDField("id", req.GetId())
 	if err != nil {
 		return nil, err
 	}
@@ -235,11 +234,11 @@ func (h *SubjectHandler) GetSubject(ctx context.Context, req *connect.Request[ad
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.GetSubjectResponse{Subject: subjectToProto(m)}), nil
+	return &adminv1.GetSubjectResponse{Subject: subjectToProto(m)}, nil
 }
 
-func (h *SubjectHandler) CreateSubject(ctx context.Context, req *connect.Request[adminv1.CreateSubjectRequest]) (*connect.Response[adminv1.CreateSubjectResponse], error) {
-	m, err := subjectFromProto(req.Msg, nil)
+func (h *SubjectHandler) CreateSubject(ctx context.Context, req *adminv1.CreateSubjectRequest) (*adminv1.CreateSubjectResponse, error) {
+	m, err := subjectFromProto(req, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -247,19 +246,19 @@ func (h *SubjectHandler) CreateSubject(ctx context.Context, req *connect.Request
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.CreateSubjectResponse{Subject: subjectToProto(created)}), nil
+	return &adminv1.CreateSubjectResponse{Subject: subjectToProto(created)}, nil
 }
 
-func (h *SubjectHandler) UpdateSubject(ctx context.Context, req *connect.Request[adminv1.UpdateSubjectRequest]) (*connect.Response[adminv1.UpdateSubjectResponse], error) {
-	id, err := parseIDField("id", req.Msg.GetId())
+func (h *SubjectHandler) UpdateSubject(ctx context.Context, req *adminv1.UpdateSubjectRequest) (*adminv1.UpdateSubjectResponse, error) {
+	id, err := parseIDField("id", req.GetId())
 	if err != nil {
 		return nil, err
 	}
-	s, err := updateFields(req.Msg, req.Msg.GetUpdateMask(), "id")
+	s, err := updateFields(req, req.GetUpdateMask(), "id")
 	if err != nil {
 		return nil, err
 	}
-	m, err := subjectFromProto(req.Msg, s)
+	m, err := subjectFromProto(req, s)
 	if err != nil {
 		return nil, err
 	}
@@ -267,16 +266,16 @@ func (h *SubjectHandler) UpdateSubject(ctx context.Context, req *connect.Request
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.UpdateSubjectResponse{Subject: subjectToProto(updated)}), nil
+	return &adminv1.UpdateSubjectResponse{Subject: subjectToProto(updated)}, nil
 }
 
-func (h *SubjectHandler) DeleteSubject(ctx context.Context, req *connect.Request[adminv1.DeleteSubjectRequest]) (*connect.Response[adminv1.DeleteSubjectResponse], error) {
-	id, err := parseIDField("id", req.Msg.GetId())
+func (h *SubjectHandler) DeleteSubject(ctx context.Context, req *adminv1.DeleteSubjectRequest) (*adminv1.DeleteSubjectResponse, error) {
+	id, err := parseIDField("id", req.GetId())
 	if err != nil {
 		return nil, err
 	}
 	if err := h.c.delete(ctx, []keyField{{"id", id}}); err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.DeleteSubjectResponse{}), nil
+	return &adminv1.DeleteSubjectResponse{}, nil
 }

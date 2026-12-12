@@ -4,7 +4,6 @@ import (
 	"context"
 	"uuid"
 
-	"connectrpc.com/connect"
 	"gorm.io/gorm"
 
 	adminv1 "github.com/fun-dotto/server/gen/admin/v1"
@@ -57,8 +56,8 @@ func facultyRoomToProto(m model.FacultyRoom) *adminv1.FacultyRoom {
 	}
 }
 
-func (h *FacultyRoomHandler) ListFacultyRooms(ctx context.Context, req *connect.Request[adminv1.ListFacultyRoomsRequest]) (*connect.Response[adminv1.ListFacultyRoomsResponse], error) {
-	items, next, err := h.c.list(ctx, req.Msg.GetPageSize(), req.Msg.GetPageToken())
+func (h *FacultyRoomHandler) ListFacultyRooms(ctx context.Context, req *adminv1.ListFacultyRoomsRequest) (*adminv1.ListFacultyRoomsResponse, error) {
+	items, next, err := h.c.list(ctx, req.GetPageSize(), req.GetPageToken())
 	if err != nil {
 		return nil, err
 	}
@@ -66,19 +65,19 @@ func (h *FacultyRoomHandler) ListFacultyRooms(ctx context.Context, req *connect.
 	for _, m := range items {
 		res.FacultyRooms = append(res.FacultyRooms, facultyRoomToProto(m))
 	}
-	return connect.NewResponse(res), nil
+	return res, nil
 }
 
-func (h *FacultyRoomHandler) GetFacultyRoom(ctx context.Context, req *connect.Request[adminv1.GetFacultyRoomRequest]) (*connect.Response[adminv1.GetFacultyRoomResponse], error) {
-	facultyID, err := parseIDField("faculty_id", req.Msg.GetFacultyId())
+func (h *FacultyRoomHandler) GetFacultyRoom(ctx context.Context, req *adminv1.GetFacultyRoomRequest) (*adminv1.GetFacultyRoomResponse, error) {
+	facultyID, err := parseIDField("faculty_id", req.GetFacultyId())
 	if err != nil {
 		return nil, err
 	}
-	roomID, err := parseIDField("room_id", req.Msg.GetRoomId())
+	roomID, err := parseIDField("room_id", req.GetRoomId())
 	if err != nil {
 		return nil, err
 	}
-	year, err := requireKeyInt("year", req.Msg.GetYear(), 1)
+	year, err := requireKeyInt("year", req.GetYear(), 1)
 	if err != nil {
 		return nil, err
 	}
@@ -86,11 +85,11 @@ func (h *FacultyRoomHandler) GetFacultyRoom(ctx context.Context, req *connect.Re
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.GetFacultyRoomResponse{FacultyRoom: facultyRoomToProto(m)}), nil
+	return &adminv1.GetFacultyRoomResponse{FacultyRoom: facultyRoomToProto(m)}, nil
 }
 
-func (h *FacultyRoomHandler) CreateFacultyRoom(ctx context.Context, req *connect.Request[adminv1.CreateFacultyRoomRequest]) (*connect.Response[adminv1.CreateFacultyRoomResponse], error) {
-	m, err := facultyRoomFromProto(req.Msg, nil)
+func (h *FacultyRoomHandler) CreateFacultyRoom(ctx context.Context, req *adminv1.CreateFacultyRoomRequest) (*adminv1.CreateFacultyRoomResponse, error) {
+	m, err := facultyRoomFromProto(req, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -99,24 +98,24 @@ func (h *FacultyRoomHandler) CreateFacultyRoom(ctx context.Context, req *connect
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.CreateFacultyRoomResponse{FacultyRoom: facultyRoomToProto(created)}), nil
+	return &adminv1.CreateFacultyRoomResponse{FacultyRoom: facultyRoomToProto(created)}, nil
 }
 
-func (h *FacultyRoomHandler) DeleteFacultyRoom(ctx context.Context, req *connect.Request[adminv1.DeleteFacultyRoomRequest]) (*connect.Response[adminv1.DeleteFacultyRoomResponse], error) {
-	facultyID, err := parseIDField("faculty_id", req.Msg.GetFacultyId())
+func (h *FacultyRoomHandler) DeleteFacultyRoom(ctx context.Context, req *adminv1.DeleteFacultyRoomRequest) (*adminv1.DeleteFacultyRoomResponse, error) {
+	facultyID, err := parseIDField("faculty_id", req.GetFacultyId())
 	if err != nil {
 		return nil, err
 	}
-	roomID, err := parseIDField("room_id", req.Msg.GetRoomId())
+	roomID, err := parseIDField("room_id", req.GetRoomId())
 	if err != nil {
 		return nil, err
 	}
-	year, err := requireKeyInt("year", req.Msg.GetYear(), 1)
+	year, err := requireKeyInt("year", req.GetYear(), 1)
 	if err != nil {
 		return nil, err
 	}
 	if err := h.c.delete(ctx, []keyField{{"faculty_id", facultyID}, {"room_id", roomID}, {"year", year}}); err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.DeleteFacultyRoomResponse{}), nil
+	return &adminv1.DeleteFacultyRoomResponse{}, nil
 }

@@ -5,231 +5,252 @@
 package adminv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/fun-dotto/server/gen/admin/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// TimetableItemServiceName is the fully-qualified name of the TimetableItemService service.
 	TimetableItemServiceName = "admin.v1.TimetableItemService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// TimetableItemServiceListTimetableItemsProcedure is the fully-qualified name of the
+	// TimetableItemServiceListTimetableItemsProcedure is the procedure name of the
 	// TimetableItemService's ListTimetableItems RPC.
 	TimetableItemServiceListTimetableItemsProcedure = "/admin.v1.TimetableItemService/ListTimetableItems"
-	// TimetableItemServiceGetTimetableItemProcedure is the fully-qualified name of the
-	// TimetableItemService's GetTimetableItem RPC.
+	// TimetableItemServiceGetTimetableItemProcedure is the procedure name of the TimetableItemService's
+	// GetTimetableItem RPC.
 	TimetableItemServiceGetTimetableItemProcedure = "/admin.v1.TimetableItemService/GetTimetableItem"
-	// TimetableItemServiceCreateTimetableItemProcedure is the fully-qualified name of the
+	// TimetableItemServiceCreateTimetableItemProcedure is the procedure name of the
 	// TimetableItemService's CreateTimetableItem RPC.
 	TimetableItemServiceCreateTimetableItemProcedure = "/admin.v1.TimetableItemService/CreateTimetableItem"
-	// TimetableItemServiceUpdateTimetableItemProcedure is the fully-qualified name of the
+	// TimetableItemServiceUpdateTimetableItemProcedure is the procedure name of the
 	// TimetableItemService's UpdateTimetableItem RPC.
 	TimetableItemServiceUpdateTimetableItemProcedure = "/admin.v1.TimetableItemService/UpdateTimetableItem"
-	// TimetableItemServiceDeleteTimetableItemProcedure is the fully-qualified name of the
+	// TimetableItemServiceDeleteTimetableItemProcedure is the procedure name of the
 	// TimetableItemService's DeleteTimetableItem RPC.
 	TimetableItemServiceDeleteTimetableItemProcedure = "/admin.v1.TimetableItemService/DeleteTimetableItem"
+)
+
+var (
+	timetableItemServiceListTimetableItemsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_timetable_item_proto.Services().ByName("TimetableItemService").Methods().ByName("ListTimetableItems"),
+			Procedure:  TimetableItemServiceListTimetableItemsProcedure,
+		}
+	})
+	timetableItemServiceGetTimetableItemSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_timetable_item_proto.Services().ByName("TimetableItemService").Methods().ByName("GetTimetableItem"),
+			Procedure:  TimetableItemServiceGetTimetableItemProcedure,
+		}
+	})
+	timetableItemServiceCreateTimetableItemSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_timetable_item_proto.Services().ByName("TimetableItemService").Methods().ByName("CreateTimetableItem"),
+			Procedure:  TimetableItemServiceCreateTimetableItemProcedure,
+		}
+	})
+	timetableItemServiceUpdateTimetableItemSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_timetable_item_proto.Services().ByName("TimetableItemService").Methods().ByName("UpdateTimetableItem"),
+			Procedure:  TimetableItemServiceUpdateTimetableItemProcedure,
+		}
+	})
+	timetableItemServiceDeleteTimetableItemSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_timetable_item_proto.Services().ByName("TimetableItemService").Methods().ByName("DeleteTimetableItem"),
+			Procedure:  TimetableItemServiceDeleteTimetableItemProcedure,
+		}
+	})
 )
 
 // TimetableItemServiceClient is a client for the admin.v1.TimetableItemService service.
 type TimetableItemServiceClient interface {
 	// 時間割の一覧を取得する。
-	ListTimetableItems(context.Context, *connect.Request[v1.ListTimetableItemsRequest]) (*connect.Response[v1.ListTimetableItemsResponse], error)
+	ListTimetableItems(context.Context, *v1.ListTimetableItemsRequest) (*v1.ListTimetableItemsResponse, error)
 	// 時間割を取得する。
-	GetTimetableItem(context.Context, *connect.Request[v1.GetTimetableItemRequest]) (*connect.Response[v1.GetTimetableItemResponse], error)
+	GetTimetableItem(context.Context, *v1.GetTimetableItemRequest) (*v1.GetTimetableItemResponse, error)
 	// 時間割を作成する。
-	CreateTimetableItem(context.Context, *connect.Request[v1.CreateTimetableItemRequest]) (*connect.Response[v1.CreateTimetableItemResponse], error)
+	CreateTimetableItem(context.Context, *v1.CreateTimetableItemRequest) (*v1.CreateTimetableItemResponse, error)
 	// 時間割を更新する。
-	UpdateTimetableItem(context.Context, *connect.Request[v1.UpdateTimetableItemRequest]) (*connect.Response[v1.UpdateTimetableItemResponse], error)
+	UpdateTimetableItem(context.Context, *v1.UpdateTimetableItemRequest) (*v1.UpdateTimetableItemResponse, error)
 	// 時間割を削除する。
-	DeleteTimetableItem(context.Context, *connect.Request[v1.DeleteTimetableItemRequest]) (*connect.Response[v1.DeleteTimetableItemResponse], error)
+	DeleteTimetableItem(context.Context, *v1.DeleteTimetableItemRequest) (*v1.DeleteTimetableItemResponse, error)
 }
 
 // NewTimetableItemServiceClient constructs a client for the admin.v1.TimetableItemService service.
-// By default, it uses the Connect protocol with the binary Protobuf Codec, asks for gzipped
-// responses, and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the
-// connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewTimetableItemServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) TimetableItemServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	timetableItemServiceMethods := v1.File_admin_v1_timetable_item_proto.Services().ByName("TimetableItemService").Methods()
-	return &timetableItemServiceClient{
-		listTimetableItems: connect.NewClient[v1.ListTimetableItemsRequest, v1.ListTimetableItemsResponse](
-			httpClient,
-			baseURL+TimetableItemServiceListTimetableItemsProcedure,
-			connect.WithSchema(timetableItemServiceMethods.ByName("ListTimetableItems")),
-			connect.WithClientOptions(opts...),
-		),
-		getTimetableItem: connect.NewClient[v1.GetTimetableItemRequest, v1.GetTimetableItemResponse](
-			httpClient,
-			baseURL+TimetableItemServiceGetTimetableItemProcedure,
-			connect.WithSchema(timetableItemServiceMethods.ByName("GetTimetableItem")),
-			connect.WithClientOptions(opts...),
-		),
-		createTimetableItem: connect.NewClient[v1.CreateTimetableItemRequest, v1.CreateTimetableItemResponse](
-			httpClient,
-			baseURL+TimetableItemServiceCreateTimetableItemProcedure,
-			connect.WithSchema(timetableItemServiceMethods.ByName("CreateTimetableItem")),
-			connect.WithClientOptions(opts...),
-		),
-		updateTimetableItem: connect.NewClient[v1.UpdateTimetableItemRequest, v1.UpdateTimetableItemResponse](
-			httpClient,
-			baseURL+TimetableItemServiceUpdateTimetableItemProcedure,
-			connect.WithSchema(timetableItemServiceMethods.ByName("UpdateTimetableItem")),
-			connect.WithClientOptions(opts...),
-		),
-		deleteTimetableItem: connect.NewClient[v1.DeleteTimetableItemRequest, v1.DeleteTimetableItemResponse](
-			httpClient,
-			baseURL+TimetableItemServiceDeleteTimetableItemProcedure,
-			connect.WithSchema(timetableItemServiceMethods.ByName("DeleteTimetableItem")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// timetableItemServiceClient implements TimetableItemServiceClient.
-type timetableItemServiceClient struct {
-	listTimetableItems  *connect.Client[v1.ListTimetableItemsRequest, v1.ListTimetableItemsResponse]
-	getTimetableItem    *connect.Client[v1.GetTimetableItemRequest, v1.GetTimetableItemResponse]
-	createTimetableItem *connect.Client[v1.CreateTimetableItemRequest, v1.CreateTimetableItemResponse]
-	updateTimetableItem *connect.Client[v1.UpdateTimetableItemRequest, v1.UpdateTimetableItemResponse]
-	deleteTimetableItem *connect.Client[v1.DeleteTimetableItemRequest, v1.DeleteTimetableItemResponse]
-}
-
-// ListTimetableItems calls admin.v1.TimetableItemService.ListTimetableItems.
-func (c *timetableItemServiceClient) ListTimetableItems(ctx context.Context, req *connect.Request[v1.ListTimetableItemsRequest]) (*connect.Response[v1.ListTimetableItemsResponse], error) {
-	return c.listTimetableItems.CallUnary(ctx, req)
-}
-
-// GetTimetableItem calls admin.v1.TimetableItemService.GetTimetableItem.
-func (c *timetableItemServiceClient) GetTimetableItem(ctx context.Context, req *connect.Request[v1.GetTimetableItemRequest]) (*connect.Response[v1.GetTimetableItemResponse], error) {
-	return c.getTimetableItem.CallUnary(ctx, req)
-}
-
-// CreateTimetableItem calls admin.v1.TimetableItemService.CreateTimetableItem.
-func (c *timetableItemServiceClient) CreateTimetableItem(ctx context.Context, req *connect.Request[v1.CreateTimetableItemRequest]) (*connect.Response[v1.CreateTimetableItemResponse], error) {
-	return c.createTimetableItem.CallUnary(ctx, req)
-}
-
-// UpdateTimetableItem calls admin.v1.TimetableItemService.UpdateTimetableItem.
-func (c *timetableItemServiceClient) UpdateTimetableItem(ctx context.Context, req *connect.Request[v1.UpdateTimetableItemRequest]) (*connect.Response[v1.UpdateTimetableItemResponse], error) {
-	return c.updateTimetableItem.CallUnary(ctx, req)
-}
-
-// DeleteTimetableItem calls admin.v1.TimetableItemService.DeleteTimetableItem.
-func (c *timetableItemServiceClient) DeleteTimetableItem(ctx context.Context, req *connect.Request[v1.DeleteTimetableItemRequest]) (*connect.Response[v1.DeleteTimetableItemResponse], error) {
-	return c.deleteTimetableItem.CallUnary(ctx, req)
+// Multiple service clients may share a single connect.Client.
+func NewTimetableItemServiceClient(client *connect.Client) TimetableItemServiceClient {
+	return &timetableItemServiceClient{client: client}
 }
 
 // TimetableItemServiceHandler is an implementation of the admin.v1.TimetableItemService service.
 type TimetableItemServiceHandler interface {
 	// 時間割の一覧を取得する。
-	ListTimetableItems(context.Context, *connect.Request[v1.ListTimetableItemsRequest]) (*connect.Response[v1.ListTimetableItemsResponse], error)
+	ListTimetableItems(context.Context, *v1.ListTimetableItemsRequest) (*v1.ListTimetableItemsResponse, error)
 	// 時間割を取得する。
-	GetTimetableItem(context.Context, *connect.Request[v1.GetTimetableItemRequest]) (*connect.Response[v1.GetTimetableItemResponse], error)
+	GetTimetableItem(context.Context, *v1.GetTimetableItemRequest) (*v1.GetTimetableItemResponse, error)
 	// 時間割を作成する。
-	CreateTimetableItem(context.Context, *connect.Request[v1.CreateTimetableItemRequest]) (*connect.Response[v1.CreateTimetableItemResponse], error)
+	CreateTimetableItem(context.Context, *v1.CreateTimetableItemRequest) (*v1.CreateTimetableItemResponse, error)
 	// 時間割を更新する。
-	UpdateTimetableItem(context.Context, *connect.Request[v1.UpdateTimetableItemRequest]) (*connect.Response[v1.UpdateTimetableItemResponse], error)
+	UpdateTimetableItem(context.Context, *v1.UpdateTimetableItemRequest) (*v1.UpdateTimetableItemResponse, error)
 	// 時間割を削除する。
-	DeleteTimetableItem(context.Context, *connect.Request[v1.DeleteTimetableItemRequest]) (*connect.Response[v1.DeleteTimetableItemResponse], error)
+	DeleteTimetableItem(context.Context, *v1.DeleteTimetableItemRequest) (*v1.DeleteTimetableItemResponse, error)
 }
 
-// NewTimetableItemServiceHandler builds an HTTP handler from the service implementation. It returns
-// the path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewTimetableItemServiceHandler(svc TimetableItemServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	timetableItemServiceMethods := v1.File_admin_v1_timetable_item_proto.Services().ByName("TimetableItemService").Methods()
-	timetableItemServiceListTimetableItemsHandler := connect.NewUnaryHandler(
-		TimetableItemServiceListTimetableItemsProcedure,
-		svc.ListTimetableItems,
-		connect.WithSchema(timetableItemServiceMethods.ByName("ListTimetableItems")),
-		connect.WithHandlerOptions(opts...),
+// RegisterTimetableItemServiceHandler registers svc as the admin.v1.TimetableItemService
+// implementation on server.
+func RegisterTimetableItemServiceHandler(server *connect.Server, svc TimetableItemServiceHandler) {
+	adapter := timetableItemServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: timetableItemServiceListTimetableItemsSpec(), Handler: adapter.listTimetableItems},
+		connect.Method{Spec: timetableItemServiceGetTimetableItemSpec(), Handler: adapter.getTimetableItem},
+		connect.Method{Spec: timetableItemServiceCreateTimetableItemSpec(), Handler: adapter.createTimetableItem},
+		connect.Method{Spec: timetableItemServiceUpdateTimetableItemSpec(), Handler: adapter.updateTimetableItem},
+		connect.Method{Spec: timetableItemServiceDeleteTimetableItemSpec(), Handler: adapter.deleteTimetableItem},
 	)
-	timetableItemServiceGetTimetableItemHandler := connect.NewUnaryHandler(
-		TimetableItemServiceGetTimetableItemProcedure,
-		svc.GetTimetableItem,
-		connect.WithSchema(timetableItemServiceMethods.ByName("GetTimetableItem")),
-		connect.WithHandlerOptions(opts...),
-	)
-	timetableItemServiceCreateTimetableItemHandler := connect.NewUnaryHandler(
-		TimetableItemServiceCreateTimetableItemProcedure,
-		svc.CreateTimetableItem,
-		connect.WithSchema(timetableItemServiceMethods.ByName("CreateTimetableItem")),
-		connect.WithHandlerOptions(opts...),
-	)
-	timetableItemServiceUpdateTimetableItemHandler := connect.NewUnaryHandler(
-		TimetableItemServiceUpdateTimetableItemProcedure,
-		svc.UpdateTimetableItem,
-		connect.WithSchema(timetableItemServiceMethods.ByName("UpdateTimetableItem")),
-		connect.WithHandlerOptions(opts...),
-	)
-	timetableItemServiceDeleteTimetableItemHandler := connect.NewUnaryHandler(
-		TimetableItemServiceDeleteTimetableItemProcedure,
-		svc.DeleteTimetableItem,
-		connect.WithSchema(timetableItemServiceMethods.ByName("DeleteTimetableItem")),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/admin.v1.TimetableItemService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case TimetableItemServiceListTimetableItemsProcedure:
-			timetableItemServiceListTimetableItemsHandler.ServeHTTP(w, r)
-		case TimetableItemServiceGetTimetableItemProcedure:
-			timetableItemServiceGetTimetableItemHandler.ServeHTTP(w, r)
-		case TimetableItemServiceCreateTimetableItemProcedure:
-			timetableItemServiceCreateTimetableItemHandler.ServeHTTP(w, r)
-		case TimetableItemServiceUpdateTimetableItemProcedure:
-			timetableItemServiceUpdateTimetableItemHandler.ServeHTTP(w, r)
-		case TimetableItemServiceDeleteTimetableItemProcedure:
-			timetableItemServiceDeleteTimetableItemHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedTimetableItemServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedTimetableItemServiceHandler struct{}
 
-func (UnimplementedTimetableItemServiceHandler) ListTimetableItems(context.Context, *connect.Request[v1.ListTimetableItemsRequest]) (*connect.Response[v1.ListTimetableItemsResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.TimetableItemService.ListTimetableItems is not implemented"))
+func (UnimplementedTimetableItemServiceHandler) ListTimetableItems(context.Context, *v1.ListTimetableItemsRequest) (*v1.ListTimetableItemsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.TimetableItemService.ListTimetableItems is not implemented")
 }
 
-func (UnimplementedTimetableItemServiceHandler) GetTimetableItem(context.Context, *connect.Request[v1.GetTimetableItemRequest]) (*connect.Response[v1.GetTimetableItemResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.TimetableItemService.GetTimetableItem is not implemented"))
+func (UnimplementedTimetableItemServiceHandler) GetTimetableItem(context.Context, *v1.GetTimetableItemRequest) (*v1.GetTimetableItemResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.TimetableItemService.GetTimetableItem is not implemented")
 }
 
-func (UnimplementedTimetableItemServiceHandler) CreateTimetableItem(context.Context, *connect.Request[v1.CreateTimetableItemRequest]) (*connect.Response[v1.CreateTimetableItemResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.TimetableItemService.CreateTimetableItem is not implemented"))
+func (UnimplementedTimetableItemServiceHandler) CreateTimetableItem(context.Context, *v1.CreateTimetableItemRequest) (*v1.CreateTimetableItemResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.TimetableItemService.CreateTimetableItem is not implemented")
 }
 
-func (UnimplementedTimetableItemServiceHandler) UpdateTimetableItem(context.Context, *connect.Request[v1.UpdateTimetableItemRequest]) (*connect.Response[v1.UpdateTimetableItemResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.TimetableItemService.UpdateTimetableItem is not implemented"))
+func (UnimplementedTimetableItemServiceHandler) UpdateTimetableItem(context.Context, *v1.UpdateTimetableItemRequest) (*v1.UpdateTimetableItemResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.TimetableItemService.UpdateTimetableItem is not implemented")
 }
 
-func (UnimplementedTimetableItemServiceHandler) DeleteTimetableItem(context.Context, *connect.Request[v1.DeleteTimetableItemRequest]) (*connect.Response[v1.DeleteTimetableItemResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.TimetableItemService.DeleteTimetableItem is not implemented"))
+func (UnimplementedTimetableItemServiceHandler) DeleteTimetableItem(context.Context, *v1.DeleteTimetableItemRequest) (*v1.DeleteTimetableItemResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.TimetableItemService.DeleteTimetableItem is not implemented")
+}
+
+type timetableItemServiceClient struct {
+	client *connect.Client
+}
+
+func (c *timetableItemServiceClient) ListTimetableItems(ctx context.Context, req *v1.ListTimetableItemsRequest) (*v1.ListTimetableItemsResponse, error) {
+	var res v1.ListTimetableItemsResponse
+	if err := c.client.CallUnary(ctx, timetableItemServiceListTimetableItemsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *timetableItemServiceClient) GetTimetableItem(ctx context.Context, req *v1.GetTimetableItemRequest) (*v1.GetTimetableItemResponse, error) {
+	var res v1.GetTimetableItemResponse
+	if err := c.client.CallUnary(ctx, timetableItemServiceGetTimetableItemSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *timetableItemServiceClient) CreateTimetableItem(ctx context.Context, req *v1.CreateTimetableItemRequest) (*v1.CreateTimetableItemResponse, error) {
+	var res v1.CreateTimetableItemResponse
+	if err := c.client.CallUnary(ctx, timetableItemServiceCreateTimetableItemSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *timetableItemServiceClient) UpdateTimetableItem(ctx context.Context, req *v1.UpdateTimetableItemRequest) (*v1.UpdateTimetableItemResponse, error) {
+	var res v1.UpdateTimetableItemResponse
+	if err := c.client.CallUnary(ctx, timetableItemServiceUpdateTimetableItemSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *timetableItemServiceClient) DeleteTimetableItem(ctx context.Context, req *v1.DeleteTimetableItemRequest) (*v1.DeleteTimetableItemResponse, error) {
+	var res v1.DeleteTimetableItemResponse
+	if err := c.client.CallUnary(ctx, timetableItemServiceDeleteTimetableItemSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type timetableItemServiceHandler struct{ svc TimetableItemServiceHandler }
+
+func (h timetableItemServiceHandler) listTimetableItems(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListTimetableItemsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListTimetableItems(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h timetableItemServiceHandler) getTimetableItem(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetTimetableItemRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetTimetableItem(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h timetableItemServiceHandler) createTimetableItem(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CreateTimetableItemRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CreateTimetableItem(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h timetableItemServiceHandler) updateTimetableItem(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UpdateTimetableItemRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UpdateTimetableItem(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h timetableItemServiceHandler) deleteTimetableItem(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeleteTimetableItemRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteTimetableItem(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

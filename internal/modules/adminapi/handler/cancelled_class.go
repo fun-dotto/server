@@ -3,7 +3,6 @@ package handler
 import (
 	"context"
 
-	"connectrpc.com/connect"
 	"google.golang.org/genproto/googleapis/type/date"
 	"google.golang.org/protobuf/proto"
 	"gorm.io/gorm"
@@ -63,8 +62,8 @@ func cancelledClassToProto(m model.CancelledClass) *adminv1.CancelledClass {
 	}
 }
 
-func (h *CancelledClassHandler) ListCancelledClasses(ctx context.Context, req *connect.Request[adminv1.ListCancelledClassesRequest]) (*connect.Response[adminv1.ListCancelledClassesResponse], error) {
-	items, next, err := h.c.list(ctx, req.Msg.GetPageSize(), req.Msg.GetPageToken())
+func (h *CancelledClassHandler) ListCancelledClasses(ctx context.Context, req *adminv1.ListCancelledClassesRequest) (*adminv1.ListCancelledClassesResponse, error) {
+	items, next, err := h.c.list(ctx, req.GetPageSize(), req.GetPageToken())
 	if err != nil {
 		return nil, err
 	}
@@ -72,11 +71,11 @@ func (h *CancelledClassHandler) ListCancelledClasses(ctx context.Context, req *c
 	for _, m := range items {
 		res.CancelledClasses = append(res.CancelledClasses, cancelledClassToProto(m))
 	}
-	return connect.NewResponse(res), nil
+	return res, nil
 }
 
-func (h *CancelledClassHandler) GetCancelledClass(ctx context.Context, req *connect.Request[adminv1.GetCancelledClassRequest]) (*connect.Response[adminv1.GetCancelledClassResponse], error) {
-	id, err := parseIDField("id", req.Msg.GetId())
+func (h *CancelledClassHandler) GetCancelledClass(ctx context.Context, req *adminv1.GetCancelledClassRequest) (*adminv1.GetCancelledClassResponse, error) {
+	id, err := parseIDField("id", req.GetId())
 	if err != nil {
 		return nil, err
 	}
@@ -84,11 +83,11 @@ func (h *CancelledClassHandler) GetCancelledClass(ctx context.Context, req *conn
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.GetCancelledClassResponse{CancelledClass: cancelledClassToProto(m)}), nil
+	return &adminv1.GetCancelledClassResponse{CancelledClass: cancelledClassToProto(m)}, nil
 }
 
-func (h *CancelledClassHandler) CreateCancelledClass(ctx context.Context, req *connect.Request[adminv1.CreateCancelledClassRequest]) (*connect.Response[adminv1.CreateCancelledClassResponse], error) {
-	m, err := cancelledClassFromProto(req.Msg, nil)
+func (h *CancelledClassHandler) CreateCancelledClass(ctx context.Context, req *adminv1.CreateCancelledClassRequest) (*adminv1.CreateCancelledClassResponse, error) {
+	m, err := cancelledClassFromProto(req, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -96,19 +95,19 @@ func (h *CancelledClassHandler) CreateCancelledClass(ctx context.Context, req *c
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.CreateCancelledClassResponse{CancelledClass: cancelledClassToProto(created)}), nil
+	return &adminv1.CreateCancelledClassResponse{CancelledClass: cancelledClassToProto(created)}, nil
 }
 
-func (h *CancelledClassHandler) UpdateCancelledClass(ctx context.Context, req *connect.Request[adminv1.UpdateCancelledClassRequest]) (*connect.Response[adminv1.UpdateCancelledClassResponse], error) {
-	id, err := parseIDField("id", req.Msg.GetId())
+func (h *CancelledClassHandler) UpdateCancelledClass(ctx context.Context, req *adminv1.UpdateCancelledClassRequest) (*adminv1.UpdateCancelledClassResponse, error) {
+	id, err := parseIDField("id", req.GetId())
 	if err != nil {
 		return nil, err
 	}
-	s, err := updateFields(req.Msg, req.Msg.GetUpdateMask(), "id")
+	s, err := updateFields(req, req.GetUpdateMask(), "id")
 	if err != nil {
 		return nil, err
 	}
-	m, err := cancelledClassFromProto(req.Msg, s)
+	m, err := cancelledClassFromProto(req, s)
 	if err != nil {
 		return nil, err
 	}
@@ -116,16 +115,16 @@ func (h *CancelledClassHandler) UpdateCancelledClass(ctx context.Context, req *c
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.UpdateCancelledClassResponse{CancelledClass: cancelledClassToProto(updated)}), nil
+	return &adminv1.UpdateCancelledClassResponse{CancelledClass: cancelledClassToProto(updated)}, nil
 }
 
-func (h *CancelledClassHandler) DeleteCancelledClass(ctx context.Context, req *connect.Request[adminv1.DeleteCancelledClassRequest]) (*connect.Response[adminv1.DeleteCancelledClassResponse], error) {
-	id, err := parseIDField("id", req.Msg.GetId())
+func (h *CancelledClassHandler) DeleteCancelledClass(ctx context.Context, req *adminv1.DeleteCancelledClassRequest) (*adminv1.DeleteCancelledClassResponse, error) {
+	id, err := parseIDField("id", req.GetId())
 	if err != nil {
 		return nil, err
 	}
 	if err := h.c.delete(ctx, []keyField{{"id", id}}); err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.DeleteCancelledClassResponse{}), nil
+	return &adminv1.DeleteCancelledClassResponse{}, nil
 }

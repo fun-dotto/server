@@ -3,7 +3,6 @@ package handler
 import (
 	"context"
 
-	"connectrpc.com/connect"
 	"google.golang.org/protobuf/proto"
 	"gorm.io/gorm"
 
@@ -60,8 +59,8 @@ func fareRuleToProto(m model.FareRule) *adminv1.FareRule {
 	}
 }
 
-func (h *FareRuleHandler) ListFareRules(ctx context.Context, req *connect.Request[adminv1.ListFareRulesRequest]) (*connect.Response[adminv1.ListFareRulesResponse], error) {
-	items, next, err := h.c.list(ctx, req.Msg.GetPageSize(), req.Msg.GetPageToken())
+func (h *FareRuleHandler) ListFareRules(ctx context.Context, req *adminv1.ListFareRulesRequest) (*adminv1.ListFareRulesResponse, error) {
+	items, next, err := h.c.list(ctx, req.GetPageSize(), req.GetPageToken())
 	if err != nil {
 		return nil, err
 	}
@@ -69,11 +68,11 @@ func (h *FareRuleHandler) ListFareRules(ctx context.Context, req *connect.Reques
 	for _, m := range items {
 		res.FareRules = append(res.FareRules, fareRuleToProto(m))
 	}
-	return connect.NewResponse(res), nil
+	return res, nil
 }
 
-func (h *FareRuleHandler) GetFareRule(ctx context.Context, req *connect.Request[adminv1.GetFareRuleRequest]) (*connect.Response[adminv1.GetFareRuleResponse], error) {
-	id, err := parseIDField("id", req.Msg.GetId())
+func (h *FareRuleHandler) GetFareRule(ctx context.Context, req *adminv1.GetFareRuleRequest) (*adminv1.GetFareRuleResponse, error) {
+	id, err := parseIDField("id", req.GetId())
 	if err != nil {
 		return nil, err
 	}
@@ -81,11 +80,11 @@ func (h *FareRuleHandler) GetFareRule(ctx context.Context, req *connect.Request[
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.GetFareRuleResponse{FareRule: fareRuleToProto(m)}), nil
+	return &adminv1.GetFareRuleResponse{FareRule: fareRuleToProto(m)}, nil
 }
 
-func (h *FareRuleHandler) CreateFareRule(ctx context.Context, req *connect.Request[adminv1.CreateFareRuleRequest]) (*connect.Response[adminv1.CreateFareRuleResponse], error) {
-	m, err := fareRuleFromProto(req.Msg, nil)
+func (h *FareRuleHandler) CreateFareRule(ctx context.Context, req *adminv1.CreateFareRuleRequest) (*adminv1.CreateFareRuleResponse, error) {
+	m, err := fareRuleFromProto(req, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -93,19 +92,19 @@ func (h *FareRuleHandler) CreateFareRule(ctx context.Context, req *connect.Reque
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.CreateFareRuleResponse{FareRule: fareRuleToProto(created)}), nil
+	return &adminv1.CreateFareRuleResponse{FareRule: fareRuleToProto(created)}, nil
 }
 
-func (h *FareRuleHandler) UpdateFareRule(ctx context.Context, req *connect.Request[adminv1.UpdateFareRuleRequest]) (*connect.Response[adminv1.UpdateFareRuleResponse], error) {
-	id, err := parseIDField("id", req.Msg.GetId())
+func (h *FareRuleHandler) UpdateFareRule(ctx context.Context, req *adminv1.UpdateFareRuleRequest) (*adminv1.UpdateFareRuleResponse, error) {
+	id, err := parseIDField("id", req.GetId())
 	if err != nil {
 		return nil, err
 	}
-	s, err := updateFields(req.Msg, req.Msg.GetUpdateMask(), "id")
+	s, err := updateFields(req, req.GetUpdateMask(), "id")
 	if err != nil {
 		return nil, err
 	}
-	m, err := fareRuleFromProto(req.Msg, s)
+	m, err := fareRuleFromProto(req, s)
 	if err != nil {
 		return nil, err
 	}
@@ -113,16 +112,16 @@ func (h *FareRuleHandler) UpdateFareRule(ctx context.Context, req *connect.Reque
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.UpdateFareRuleResponse{FareRule: fareRuleToProto(updated)}), nil
+	return &adminv1.UpdateFareRuleResponse{FareRule: fareRuleToProto(updated)}, nil
 }
 
-func (h *FareRuleHandler) DeleteFareRule(ctx context.Context, req *connect.Request[adminv1.DeleteFareRuleRequest]) (*connect.Response[adminv1.DeleteFareRuleResponse], error) {
-	id, err := parseIDField("id", req.Msg.GetId())
+func (h *FareRuleHandler) DeleteFareRule(ctx context.Context, req *adminv1.DeleteFareRuleRequest) (*adminv1.DeleteFareRuleResponse, error) {
+	id, err := parseIDField("id", req.GetId())
 	if err != nil {
 		return nil, err
 	}
 	if err := h.c.delete(ctx, []keyField{{"id", id}}); err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.DeleteFareRuleResponse{}), nil
+	return &adminv1.DeleteFareRuleResponse{}, nil
 }

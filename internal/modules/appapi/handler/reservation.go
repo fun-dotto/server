@@ -3,16 +3,14 @@ package handler
 import (
 	"context"
 
-	"connectrpc.com/connect"
-
 	appv1 "github.com/fun-dotto/server/gen/app/v1"
 	"github.com/fun-dotto/server/internal/shared/model"
 	"github.com/fun-dotto/server/internal/shared/rpcerror"
 )
 
 // ListReservations は教室の予約の一覧を返す。検索対象期間に一部でも重複する予約を返す。
-func (h *Handler) ListReservations(ctx context.Context, req *connect.Request[appv1.ListReservationsRequest]) (*connect.Response[appv1.ListReservationsResponse], error) {
-	m := req.Msg
+func (h *Handler) ListReservations(ctx context.Context, req *appv1.ListReservationsRequest) (*appv1.ListReservationsResponse, error) {
+	m := req
 	var v rpcerror.Violations
 	roomIDs := parseUUIDs(m.GetRoomIds(), "room_ids", &v)
 	query := h.db.WithContext(ctx).Preload("Room")
@@ -51,5 +49,5 @@ func (h *Handler) ListReservations(ctx context.Context, req *connect.Request[app
 	if err := h.attachRoomFaculties(ctx, rooms...); err != nil {
 		return nil, internalError(ctx, "ListReservations", err)
 	}
-	return connect.NewResponse(&appv1.ListReservationsResponse{Reservations: reservations}), nil
+	return &appv1.ListReservationsResponse{Reservations: reservations}, nil
 }

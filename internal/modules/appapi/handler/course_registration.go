@@ -5,7 +5,7 @@ import (
 	"strings"
 	"uuid"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	"github.com/jackc/pgerrcode"
 
@@ -42,13 +42,13 @@ func toProtoCourseRegistration(r model.CourseRegistration) *appv1.CourseRegistra
 }
 
 // ListCourseRegistrations はログイン中のユーザーの履修情報の一覧を返す。
-func (h *Handler) ListCourseRegistrations(ctx context.Context, req *connect.Request[appv1.ListCourseRegistrationsRequest]) (*connect.Response[appv1.ListCourseRegistrationsResponse], error) {
+func (h *Handler) ListCourseRegistrations(ctx context.Context, req *appv1.ListCourseRegistrationsRequest) (*appv1.ListCourseRegistrationsResponse, error) {
 	userID, err := currentUserID(ctx)
 	if err != nil {
 		return nil, err
 	}
 	var v rpcerror.Violations
-	semesters := requiredSemesters(req.Msg.GetSemesters(), &v)
+	semesters := requiredSemesters(req.GetSemesters(), &v)
 	if err := v.Err(errorDomain); err != nil {
 		return nil, err
 	}
@@ -56,24 +56,24 @@ func (h *Handler) ListCourseRegistrations(ctx context.Context, req *connect.Requ
 	if err := preload(h.db.WithContext(ctx), subjectPreloads("Subject.")...).
 		Joins("JOIN subjects ON subjects.id = course_registrations.subject_id").
 		Where("course_registrations.user_id = ?", userID).
-		Where("subjects.year = ?", h.defaultYear(req.Msg.Year)).
+		Where("subjects.year = ?", h.defaultYear(req.Year)).
 		Where("subjects.semester IN ?", semesters).
 		Order(model.SubjectOrderByLessonID).
 		Find(&records).Error; err != nil {
 		return nil, internalError(ctx, "ListCourseRegistrations", err)
 	}
-	return connect.NewResponse(&appv1.ListCourseRegistrationsResponse{
+	return &appv1.ListCourseRegistrationsResponse{
 		CourseRegistrations: mapSlice(records, toProtoCourseRegistration),
-	}), nil
+	}, nil
 }
 
 // CreateCourseRegistration はログイン中のユーザーの履修情報を作成する。
-func (h *Handler) CreateCourseRegistration(ctx context.Context, req *connect.Request[appv1.CreateCourseRegistrationRequest]) (*connect.Response[appv1.CreateCourseRegistrationResponse], error) {
+func (h *Handler) CreateCourseRegistration(ctx context.Context, req *appv1.CreateCourseRegistrationRequest) (*appv1.CreateCourseRegistrationResponse, error) {
 	userID, err := currentUserID(ctx)
 	if err != nil {
 		return nil, err
 	}
-	subjectID, err := uuid.Parse(req.Msg.GetSubjectId())
+	subjectID, err := uuid.Parse(req.GetSubjectId())
 	if err != nil {
 		return nil, invalidArgument("subject_id", "must be a valid subject ID")
 	}
@@ -111,19 +111,19 @@ func (h *Handler) CreateCourseRegistration(ctx context.Context, req *connect.Req
 		First(&created, "user_id = ? AND subject_id = ?", userID, subjectID.String()).Error; err != nil {
 		return nil, internalError(ctx, "CreateCourseRegistration", err)
 	}
-	return connect.NewResponse(&appv1.CreateCourseRegistrationResponse{
+	return &appv1.CreateCourseRegistrationResponse{
 		CourseRegistration: toProtoCourseRegistration(created),
-	}), nil
+	}, nil
 }
 
 // DeleteCourseRegistration はログイン中のユーザーの履修情報を削除する。
 // ログイン中のユーザーの履修情報でない場合は PERMISSION_DENIED を返す。
-func (h *Handler) DeleteCourseRegistration(ctx context.Context, req *connect.Request[appv1.DeleteCourseRegistrationRequest]) (*connect.Response[appv1.DeleteCourseRegistrationResponse], error) {
+func (h *Handler) DeleteCourseRegistration(ctx context.Context, req *appv1.DeleteCourseRegistrationRequest) (*appv1.DeleteCourseRegistrationResponse, error) {
 	userID, err := currentUserID(ctx)
 	if err != nil {
 		return nil, err
 	}
-	id := req.Msg.GetId()
+	id := req.GetId()
 	if id == "" {
 		return nil, invalidArgument("id", "is required")
 	}
@@ -141,5 +141,5 @@ func (h *Handler) DeleteCourseRegistration(ctx context.Context, req *connect.Req
 	if result.RowsAffected == 0 {
 		return nil, notFound("course_registration", metadata)
 	}
-	return connect.NewResponse(&appv1.DeleteCourseRegistrationResponse{}), nil
+	return &appv1.DeleteCourseRegistrationResponse{}, nil
 }

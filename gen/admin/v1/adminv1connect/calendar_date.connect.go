@@ -5,231 +5,252 @@
 package adminv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/fun-dotto/server/gen/admin/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// CalendarDateServiceName is the fully-qualified name of the CalendarDateService service.
 	CalendarDateServiceName = "admin.v1.CalendarDateService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// CalendarDateServiceListCalendarDatesProcedure is the fully-qualified name of the
-	// CalendarDateService's ListCalendarDates RPC.
+	// CalendarDateServiceListCalendarDatesProcedure is the procedure name of the CalendarDateService's
+	// ListCalendarDates RPC.
 	CalendarDateServiceListCalendarDatesProcedure = "/admin.v1.CalendarDateService/ListCalendarDates"
-	// CalendarDateServiceGetCalendarDateProcedure is the fully-qualified name of the
-	// CalendarDateService's GetCalendarDate RPC.
+	// CalendarDateServiceGetCalendarDateProcedure is the procedure name of the CalendarDateService's
+	// GetCalendarDate RPC.
 	CalendarDateServiceGetCalendarDateProcedure = "/admin.v1.CalendarDateService/GetCalendarDate"
-	// CalendarDateServiceCreateCalendarDateProcedure is the fully-qualified name of the
-	// CalendarDateService's CreateCalendarDate RPC.
+	// CalendarDateServiceCreateCalendarDateProcedure is the procedure name of the CalendarDateService's
+	// CreateCalendarDate RPC.
 	CalendarDateServiceCreateCalendarDateProcedure = "/admin.v1.CalendarDateService/CreateCalendarDate"
-	// CalendarDateServiceUpdateCalendarDateProcedure is the fully-qualified name of the
-	// CalendarDateService's UpdateCalendarDate RPC.
+	// CalendarDateServiceUpdateCalendarDateProcedure is the procedure name of the CalendarDateService's
+	// UpdateCalendarDate RPC.
 	CalendarDateServiceUpdateCalendarDateProcedure = "/admin.v1.CalendarDateService/UpdateCalendarDate"
-	// CalendarDateServiceDeleteCalendarDateProcedure is the fully-qualified name of the
-	// CalendarDateService's DeleteCalendarDate RPC.
+	// CalendarDateServiceDeleteCalendarDateProcedure is the procedure name of the CalendarDateService's
+	// DeleteCalendarDate RPC.
 	CalendarDateServiceDeleteCalendarDateProcedure = "/admin.v1.CalendarDateService/DeleteCalendarDate"
+)
+
+var (
+	calendarDateServiceListCalendarDatesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_calendar_date_proto.Services().ByName("CalendarDateService").Methods().ByName("ListCalendarDates"),
+			Procedure:  CalendarDateServiceListCalendarDatesProcedure,
+		}
+	})
+	calendarDateServiceGetCalendarDateSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_calendar_date_proto.Services().ByName("CalendarDateService").Methods().ByName("GetCalendarDate"),
+			Procedure:  CalendarDateServiceGetCalendarDateProcedure,
+		}
+	})
+	calendarDateServiceCreateCalendarDateSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_calendar_date_proto.Services().ByName("CalendarDateService").Methods().ByName("CreateCalendarDate"),
+			Procedure:  CalendarDateServiceCreateCalendarDateProcedure,
+		}
+	})
+	calendarDateServiceUpdateCalendarDateSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_calendar_date_proto.Services().ByName("CalendarDateService").Methods().ByName("UpdateCalendarDate"),
+			Procedure:  CalendarDateServiceUpdateCalendarDateProcedure,
+		}
+	})
+	calendarDateServiceDeleteCalendarDateSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_calendar_date_proto.Services().ByName("CalendarDateService").Methods().ByName("DeleteCalendarDate"),
+			Procedure:  CalendarDateServiceDeleteCalendarDateProcedure,
+		}
+	})
 )
 
 // CalendarDateServiceClient is a client for the admin.v1.CalendarDateService service.
 type CalendarDateServiceClient interface {
 	// 運行日情報（GTFS の calendar_dates）の一覧を取得する。
-	ListCalendarDates(context.Context, *connect.Request[v1.ListCalendarDatesRequest]) (*connect.Response[v1.ListCalendarDatesResponse], error)
+	ListCalendarDates(context.Context, *v1.ListCalendarDatesRequest) (*v1.ListCalendarDatesResponse, error)
 	// 運行日情報（GTFS の calendar_dates）を取得する。
-	GetCalendarDate(context.Context, *connect.Request[v1.GetCalendarDateRequest]) (*connect.Response[v1.GetCalendarDateResponse], error)
+	GetCalendarDate(context.Context, *v1.GetCalendarDateRequest) (*v1.GetCalendarDateResponse, error)
 	// 運行日情報（GTFS の calendar_dates）を作成する。
-	CreateCalendarDate(context.Context, *connect.Request[v1.CreateCalendarDateRequest]) (*connect.Response[v1.CreateCalendarDateResponse], error)
+	CreateCalendarDate(context.Context, *v1.CreateCalendarDateRequest) (*v1.CreateCalendarDateResponse, error)
 	// 運行日情報（GTFS の calendar_dates）を更新する。
-	UpdateCalendarDate(context.Context, *connect.Request[v1.UpdateCalendarDateRequest]) (*connect.Response[v1.UpdateCalendarDateResponse], error)
+	UpdateCalendarDate(context.Context, *v1.UpdateCalendarDateRequest) (*v1.UpdateCalendarDateResponse, error)
 	// 運行日情報（GTFS の calendar_dates）を削除する。
-	DeleteCalendarDate(context.Context, *connect.Request[v1.DeleteCalendarDateRequest]) (*connect.Response[v1.DeleteCalendarDateResponse], error)
+	DeleteCalendarDate(context.Context, *v1.DeleteCalendarDateRequest) (*v1.DeleteCalendarDateResponse, error)
 }
 
-// NewCalendarDateServiceClient constructs a client for the admin.v1.CalendarDateService service. By
-// default, it uses the Connect protocol with the binary Protobuf Codec, asks for gzipped responses,
-// and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the
-// connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewCalendarDateServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) CalendarDateServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	calendarDateServiceMethods := v1.File_admin_v1_calendar_date_proto.Services().ByName("CalendarDateService").Methods()
-	return &calendarDateServiceClient{
-		listCalendarDates: connect.NewClient[v1.ListCalendarDatesRequest, v1.ListCalendarDatesResponse](
-			httpClient,
-			baseURL+CalendarDateServiceListCalendarDatesProcedure,
-			connect.WithSchema(calendarDateServiceMethods.ByName("ListCalendarDates")),
-			connect.WithClientOptions(opts...),
-		),
-		getCalendarDate: connect.NewClient[v1.GetCalendarDateRequest, v1.GetCalendarDateResponse](
-			httpClient,
-			baseURL+CalendarDateServiceGetCalendarDateProcedure,
-			connect.WithSchema(calendarDateServiceMethods.ByName("GetCalendarDate")),
-			connect.WithClientOptions(opts...),
-		),
-		createCalendarDate: connect.NewClient[v1.CreateCalendarDateRequest, v1.CreateCalendarDateResponse](
-			httpClient,
-			baseURL+CalendarDateServiceCreateCalendarDateProcedure,
-			connect.WithSchema(calendarDateServiceMethods.ByName("CreateCalendarDate")),
-			connect.WithClientOptions(opts...),
-		),
-		updateCalendarDate: connect.NewClient[v1.UpdateCalendarDateRequest, v1.UpdateCalendarDateResponse](
-			httpClient,
-			baseURL+CalendarDateServiceUpdateCalendarDateProcedure,
-			connect.WithSchema(calendarDateServiceMethods.ByName("UpdateCalendarDate")),
-			connect.WithClientOptions(opts...),
-		),
-		deleteCalendarDate: connect.NewClient[v1.DeleteCalendarDateRequest, v1.DeleteCalendarDateResponse](
-			httpClient,
-			baseURL+CalendarDateServiceDeleteCalendarDateProcedure,
-			connect.WithSchema(calendarDateServiceMethods.ByName("DeleteCalendarDate")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// calendarDateServiceClient implements CalendarDateServiceClient.
-type calendarDateServiceClient struct {
-	listCalendarDates  *connect.Client[v1.ListCalendarDatesRequest, v1.ListCalendarDatesResponse]
-	getCalendarDate    *connect.Client[v1.GetCalendarDateRequest, v1.GetCalendarDateResponse]
-	createCalendarDate *connect.Client[v1.CreateCalendarDateRequest, v1.CreateCalendarDateResponse]
-	updateCalendarDate *connect.Client[v1.UpdateCalendarDateRequest, v1.UpdateCalendarDateResponse]
-	deleteCalendarDate *connect.Client[v1.DeleteCalendarDateRequest, v1.DeleteCalendarDateResponse]
-}
-
-// ListCalendarDates calls admin.v1.CalendarDateService.ListCalendarDates.
-func (c *calendarDateServiceClient) ListCalendarDates(ctx context.Context, req *connect.Request[v1.ListCalendarDatesRequest]) (*connect.Response[v1.ListCalendarDatesResponse], error) {
-	return c.listCalendarDates.CallUnary(ctx, req)
-}
-
-// GetCalendarDate calls admin.v1.CalendarDateService.GetCalendarDate.
-func (c *calendarDateServiceClient) GetCalendarDate(ctx context.Context, req *connect.Request[v1.GetCalendarDateRequest]) (*connect.Response[v1.GetCalendarDateResponse], error) {
-	return c.getCalendarDate.CallUnary(ctx, req)
-}
-
-// CreateCalendarDate calls admin.v1.CalendarDateService.CreateCalendarDate.
-func (c *calendarDateServiceClient) CreateCalendarDate(ctx context.Context, req *connect.Request[v1.CreateCalendarDateRequest]) (*connect.Response[v1.CreateCalendarDateResponse], error) {
-	return c.createCalendarDate.CallUnary(ctx, req)
-}
-
-// UpdateCalendarDate calls admin.v1.CalendarDateService.UpdateCalendarDate.
-func (c *calendarDateServiceClient) UpdateCalendarDate(ctx context.Context, req *connect.Request[v1.UpdateCalendarDateRequest]) (*connect.Response[v1.UpdateCalendarDateResponse], error) {
-	return c.updateCalendarDate.CallUnary(ctx, req)
-}
-
-// DeleteCalendarDate calls admin.v1.CalendarDateService.DeleteCalendarDate.
-func (c *calendarDateServiceClient) DeleteCalendarDate(ctx context.Context, req *connect.Request[v1.DeleteCalendarDateRequest]) (*connect.Response[v1.DeleteCalendarDateResponse], error) {
-	return c.deleteCalendarDate.CallUnary(ctx, req)
+// NewCalendarDateServiceClient constructs a client for the admin.v1.CalendarDateService service.
+// Multiple service clients may share a single connect.Client.
+func NewCalendarDateServiceClient(client *connect.Client) CalendarDateServiceClient {
+	return &calendarDateServiceClient{client: client}
 }
 
 // CalendarDateServiceHandler is an implementation of the admin.v1.CalendarDateService service.
 type CalendarDateServiceHandler interface {
 	// 運行日情報（GTFS の calendar_dates）の一覧を取得する。
-	ListCalendarDates(context.Context, *connect.Request[v1.ListCalendarDatesRequest]) (*connect.Response[v1.ListCalendarDatesResponse], error)
+	ListCalendarDates(context.Context, *v1.ListCalendarDatesRequest) (*v1.ListCalendarDatesResponse, error)
 	// 運行日情報（GTFS の calendar_dates）を取得する。
-	GetCalendarDate(context.Context, *connect.Request[v1.GetCalendarDateRequest]) (*connect.Response[v1.GetCalendarDateResponse], error)
+	GetCalendarDate(context.Context, *v1.GetCalendarDateRequest) (*v1.GetCalendarDateResponse, error)
 	// 運行日情報（GTFS の calendar_dates）を作成する。
-	CreateCalendarDate(context.Context, *connect.Request[v1.CreateCalendarDateRequest]) (*connect.Response[v1.CreateCalendarDateResponse], error)
+	CreateCalendarDate(context.Context, *v1.CreateCalendarDateRequest) (*v1.CreateCalendarDateResponse, error)
 	// 運行日情報（GTFS の calendar_dates）を更新する。
-	UpdateCalendarDate(context.Context, *connect.Request[v1.UpdateCalendarDateRequest]) (*connect.Response[v1.UpdateCalendarDateResponse], error)
+	UpdateCalendarDate(context.Context, *v1.UpdateCalendarDateRequest) (*v1.UpdateCalendarDateResponse, error)
 	// 運行日情報（GTFS の calendar_dates）を削除する。
-	DeleteCalendarDate(context.Context, *connect.Request[v1.DeleteCalendarDateRequest]) (*connect.Response[v1.DeleteCalendarDateResponse], error)
+	DeleteCalendarDate(context.Context, *v1.DeleteCalendarDateRequest) (*v1.DeleteCalendarDateResponse, error)
 }
 
-// NewCalendarDateServiceHandler builds an HTTP handler from the service implementation. It returns
-// the path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewCalendarDateServiceHandler(svc CalendarDateServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	calendarDateServiceMethods := v1.File_admin_v1_calendar_date_proto.Services().ByName("CalendarDateService").Methods()
-	calendarDateServiceListCalendarDatesHandler := connect.NewUnaryHandler(
-		CalendarDateServiceListCalendarDatesProcedure,
-		svc.ListCalendarDates,
-		connect.WithSchema(calendarDateServiceMethods.ByName("ListCalendarDates")),
-		connect.WithHandlerOptions(opts...),
+// RegisterCalendarDateServiceHandler registers svc as the admin.v1.CalendarDateService
+// implementation on server.
+func RegisterCalendarDateServiceHandler(server *connect.Server, svc CalendarDateServiceHandler) {
+	adapter := calendarDateServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: calendarDateServiceListCalendarDatesSpec(), Handler: adapter.listCalendarDates},
+		connect.Method{Spec: calendarDateServiceGetCalendarDateSpec(), Handler: adapter.getCalendarDate},
+		connect.Method{Spec: calendarDateServiceCreateCalendarDateSpec(), Handler: adapter.createCalendarDate},
+		connect.Method{Spec: calendarDateServiceUpdateCalendarDateSpec(), Handler: adapter.updateCalendarDate},
+		connect.Method{Spec: calendarDateServiceDeleteCalendarDateSpec(), Handler: adapter.deleteCalendarDate},
 	)
-	calendarDateServiceGetCalendarDateHandler := connect.NewUnaryHandler(
-		CalendarDateServiceGetCalendarDateProcedure,
-		svc.GetCalendarDate,
-		connect.WithSchema(calendarDateServiceMethods.ByName("GetCalendarDate")),
-		connect.WithHandlerOptions(opts...),
-	)
-	calendarDateServiceCreateCalendarDateHandler := connect.NewUnaryHandler(
-		CalendarDateServiceCreateCalendarDateProcedure,
-		svc.CreateCalendarDate,
-		connect.WithSchema(calendarDateServiceMethods.ByName("CreateCalendarDate")),
-		connect.WithHandlerOptions(opts...),
-	)
-	calendarDateServiceUpdateCalendarDateHandler := connect.NewUnaryHandler(
-		CalendarDateServiceUpdateCalendarDateProcedure,
-		svc.UpdateCalendarDate,
-		connect.WithSchema(calendarDateServiceMethods.ByName("UpdateCalendarDate")),
-		connect.WithHandlerOptions(opts...),
-	)
-	calendarDateServiceDeleteCalendarDateHandler := connect.NewUnaryHandler(
-		CalendarDateServiceDeleteCalendarDateProcedure,
-		svc.DeleteCalendarDate,
-		connect.WithSchema(calendarDateServiceMethods.ByName("DeleteCalendarDate")),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/admin.v1.CalendarDateService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case CalendarDateServiceListCalendarDatesProcedure:
-			calendarDateServiceListCalendarDatesHandler.ServeHTTP(w, r)
-		case CalendarDateServiceGetCalendarDateProcedure:
-			calendarDateServiceGetCalendarDateHandler.ServeHTTP(w, r)
-		case CalendarDateServiceCreateCalendarDateProcedure:
-			calendarDateServiceCreateCalendarDateHandler.ServeHTTP(w, r)
-		case CalendarDateServiceUpdateCalendarDateProcedure:
-			calendarDateServiceUpdateCalendarDateHandler.ServeHTTP(w, r)
-		case CalendarDateServiceDeleteCalendarDateProcedure:
-			calendarDateServiceDeleteCalendarDateHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedCalendarDateServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedCalendarDateServiceHandler struct{}
 
-func (UnimplementedCalendarDateServiceHandler) ListCalendarDates(context.Context, *connect.Request[v1.ListCalendarDatesRequest]) (*connect.Response[v1.ListCalendarDatesResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.CalendarDateService.ListCalendarDates is not implemented"))
+func (UnimplementedCalendarDateServiceHandler) ListCalendarDates(context.Context, *v1.ListCalendarDatesRequest) (*v1.ListCalendarDatesResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.CalendarDateService.ListCalendarDates is not implemented")
 }
 
-func (UnimplementedCalendarDateServiceHandler) GetCalendarDate(context.Context, *connect.Request[v1.GetCalendarDateRequest]) (*connect.Response[v1.GetCalendarDateResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.CalendarDateService.GetCalendarDate is not implemented"))
+func (UnimplementedCalendarDateServiceHandler) GetCalendarDate(context.Context, *v1.GetCalendarDateRequest) (*v1.GetCalendarDateResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.CalendarDateService.GetCalendarDate is not implemented")
 }
 
-func (UnimplementedCalendarDateServiceHandler) CreateCalendarDate(context.Context, *connect.Request[v1.CreateCalendarDateRequest]) (*connect.Response[v1.CreateCalendarDateResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.CalendarDateService.CreateCalendarDate is not implemented"))
+func (UnimplementedCalendarDateServiceHandler) CreateCalendarDate(context.Context, *v1.CreateCalendarDateRequest) (*v1.CreateCalendarDateResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.CalendarDateService.CreateCalendarDate is not implemented")
 }
 
-func (UnimplementedCalendarDateServiceHandler) UpdateCalendarDate(context.Context, *connect.Request[v1.UpdateCalendarDateRequest]) (*connect.Response[v1.UpdateCalendarDateResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.CalendarDateService.UpdateCalendarDate is not implemented"))
+func (UnimplementedCalendarDateServiceHandler) UpdateCalendarDate(context.Context, *v1.UpdateCalendarDateRequest) (*v1.UpdateCalendarDateResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.CalendarDateService.UpdateCalendarDate is not implemented")
 }
 
-func (UnimplementedCalendarDateServiceHandler) DeleteCalendarDate(context.Context, *connect.Request[v1.DeleteCalendarDateRequest]) (*connect.Response[v1.DeleteCalendarDateResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.CalendarDateService.DeleteCalendarDate is not implemented"))
+func (UnimplementedCalendarDateServiceHandler) DeleteCalendarDate(context.Context, *v1.DeleteCalendarDateRequest) (*v1.DeleteCalendarDateResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.CalendarDateService.DeleteCalendarDate is not implemented")
+}
+
+type calendarDateServiceClient struct {
+	client *connect.Client
+}
+
+func (c *calendarDateServiceClient) ListCalendarDates(ctx context.Context, req *v1.ListCalendarDatesRequest) (*v1.ListCalendarDatesResponse, error) {
+	var res v1.ListCalendarDatesResponse
+	if err := c.client.CallUnary(ctx, calendarDateServiceListCalendarDatesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *calendarDateServiceClient) GetCalendarDate(ctx context.Context, req *v1.GetCalendarDateRequest) (*v1.GetCalendarDateResponse, error) {
+	var res v1.GetCalendarDateResponse
+	if err := c.client.CallUnary(ctx, calendarDateServiceGetCalendarDateSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *calendarDateServiceClient) CreateCalendarDate(ctx context.Context, req *v1.CreateCalendarDateRequest) (*v1.CreateCalendarDateResponse, error) {
+	var res v1.CreateCalendarDateResponse
+	if err := c.client.CallUnary(ctx, calendarDateServiceCreateCalendarDateSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *calendarDateServiceClient) UpdateCalendarDate(ctx context.Context, req *v1.UpdateCalendarDateRequest) (*v1.UpdateCalendarDateResponse, error) {
+	var res v1.UpdateCalendarDateResponse
+	if err := c.client.CallUnary(ctx, calendarDateServiceUpdateCalendarDateSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *calendarDateServiceClient) DeleteCalendarDate(ctx context.Context, req *v1.DeleteCalendarDateRequest) (*v1.DeleteCalendarDateResponse, error) {
+	var res v1.DeleteCalendarDateResponse
+	if err := c.client.CallUnary(ctx, calendarDateServiceDeleteCalendarDateSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type calendarDateServiceHandler struct{ svc CalendarDateServiceHandler }
+
+func (h calendarDateServiceHandler) listCalendarDates(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListCalendarDatesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListCalendarDates(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h calendarDateServiceHandler) getCalendarDate(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetCalendarDateRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetCalendarDate(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h calendarDateServiceHandler) createCalendarDate(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CreateCalendarDateRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CreateCalendarDate(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h calendarDateServiceHandler) updateCalendarDate(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UpdateCalendarDateRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UpdateCalendarDate(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h calendarDateServiceHandler) deleteCalendarDate(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeleteCalendarDateRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteCalendarDate(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

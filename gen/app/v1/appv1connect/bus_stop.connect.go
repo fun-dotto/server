@@ -5,107 +5,96 @@
 package appv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/fun-dotto/server/gen/app/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// BusStopServiceName is the fully-qualified name of the BusStopService service.
 	BusStopServiceName = "app.v1.BusStopService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// BusStopServiceListBusStopsProcedure is the fully-qualified name of the BusStopService's
-	// ListBusStops RPC.
+	// BusStopServiceListBusStopsProcedure is the procedure name of the BusStopService's ListBusStops
+	// RPC.
 	BusStopServiceListBusStopsProcedure = "/app.v1.BusStopService/ListBusStops"
+)
+
+var (
+	busStopServiceListBusStopsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_app_v1_bus_stop_proto.Services().ByName("BusStopService").Methods().ByName("ListBusStops"),
+			Procedure:  BusStopServiceListBusStopsProcedure,
+		}
+	})
 )
 
 // BusStopServiceClient is a client for the app.v1.BusStopService service.
 type BusStopServiceClient interface {
 	// バス停の一覧を取得する。
-	ListBusStops(context.Context, *connect.Request[v1.ListBusStopsRequest]) (*connect.Response[v1.ListBusStopsResponse], error)
+	ListBusStops(context.Context, *v1.ListBusStopsRequest) (*v1.ListBusStopsResponse, error)
 }
 
-// NewBusStopServiceClient constructs a client for the app.v1.BusStopService service. By default, it
-// uses the Connect protocol with the binary Protobuf Codec, asks for gzipped responses, and sends
-// uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the connect.WithGRPC() or
-// connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewBusStopServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) BusStopServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	busStopServiceMethods := v1.File_app_v1_bus_stop_proto.Services().ByName("BusStopService").Methods()
-	return &busStopServiceClient{
-		listBusStops: connect.NewClient[v1.ListBusStopsRequest, v1.ListBusStopsResponse](
-			httpClient,
-			baseURL+BusStopServiceListBusStopsProcedure,
-			connect.WithSchema(busStopServiceMethods.ByName("ListBusStops")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// busStopServiceClient implements BusStopServiceClient.
-type busStopServiceClient struct {
-	listBusStops *connect.Client[v1.ListBusStopsRequest, v1.ListBusStopsResponse]
-}
-
-// ListBusStops calls app.v1.BusStopService.ListBusStops.
-func (c *busStopServiceClient) ListBusStops(ctx context.Context, req *connect.Request[v1.ListBusStopsRequest]) (*connect.Response[v1.ListBusStopsResponse], error) {
-	return c.listBusStops.CallUnary(ctx, req)
+// NewBusStopServiceClient constructs a client for the app.v1.BusStopService service. Multiple
+// service clients may share a single connect.Client.
+func NewBusStopServiceClient(client *connect.Client) BusStopServiceClient {
+	return &busStopServiceClient{client: client}
 }
 
 // BusStopServiceHandler is an implementation of the app.v1.BusStopService service.
 type BusStopServiceHandler interface {
 	// バス停の一覧を取得する。
-	ListBusStops(context.Context, *connect.Request[v1.ListBusStopsRequest]) (*connect.Response[v1.ListBusStopsResponse], error)
+	ListBusStops(context.Context, *v1.ListBusStopsRequest) (*v1.ListBusStopsResponse, error)
 }
 
-// NewBusStopServiceHandler builds an HTTP handler from the service implementation. It returns the
-// path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewBusStopServiceHandler(svc BusStopServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	busStopServiceMethods := v1.File_app_v1_bus_stop_proto.Services().ByName("BusStopService").Methods()
-	busStopServiceListBusStopsHandler := connect.NewUnaryHandler(
-		BusStopServiceListBusStopsProcedure,
-		svc.ListBusStops,
-		connect.WithSchema(busStopServiceMethods.ByName("ListBusStops")),
-		connect.WithHandlerOptions(opts...),
+// RegisterBusStopServiceHandler registers svc as the app.v1.BusStopService implementation on
+// server.
+func RegisterBusStopServiceHandler(server *connect.Server, svc BusStopServiceHandler) {
+	adapter := busStopServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: busStopServiceListBusStopsSpec(), Handler: adapter.listBusStops},
 	)
-	return "/app.v1.BusStopService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case BusStopServiceListBusStopsProcedure:
-			busStopServiceListBusStopsHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedBusStopServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedBusStopServiceHandler struct{}
 
-func (UnimplementedBusStopServiceHandler) ListBusStops(context.Context, *connect.Request[v1.ListBusStopsRequest]) (*connect.Response[v1.ListBusStopsResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("app.v1.BusStopService.ListBusStops is not implemented"))
+func (UnimplementedBusStopServiceHandler) ListBusStops(context.Context, *v1.ListBusStopsRequest) (*v1.ListBusStopsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "app.v1.BusStopService.ListBusStops is not implemented")
+}
+
+type busStopServiceClient struct {
+	client *connect.Client
+}
+
+func (c *busStopServiceClient) ListBusStops(ctx context.Context, req *v1.ListBusStopsRequest) (*v1.ListBusStopsResponse, error) {
+	var res v1.ListBusStopsResponse
+	if err := c.client.CallUnary(ctx, busStopServiceListBusStopsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type busStopServiceHandler struct{ svc BusStopServiceHandler }
+
+func (h busStopServiceHandler) listBusStops(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListBusStopsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListBusStops(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

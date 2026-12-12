@@ -3,7 +3,6 @@ package handler
 import (
 	"context"
 
-	"connectrpc.com/connect"
 	"google.golang.org/protobuf/proto"
 	"gorm.io/gorm"
 
@@ -76,8 +75,8 @@ func tripToProto(m model.Trip) *adminv1.Trip {
 	return t
 }
 
-func (h *TripHandler) ListTrips(ctx context.Context, req *connect.Request[adminv1.ListTripsRequest]) (*connect.Response[adminv1.ListTripsResponse], error) {
-	items, next, err := h.c.list(ctx, req.Msg.GetPageSize(), req.Msg.GetPageToken())
+func (h *TripHandler) ListTrips(ctx context.Context, req *adminv1.ListTripsRequest) (*adminv1.ListTripsResponse, error) {
+	items, next, err := h.c.list(ctx, req.GetPageSize(), req.GetPageToken())
 	if err != nil {
 		return nil, err
 	}
@@ -85,11 +84,11 @@ func (h *TripHandler) ListTrips(ctx context.Context, req *connect.Request[adminv
 	for _, m := range items {
 		res.Trips = append(res.Trips, tripToProto(m))
 	}
-	return connect.NewResponse(res), nil
+	return res, nil
 }
 
-func (h *TripHandler) GetTrip(ctx context.Context, req *connect.Request[adminv1.GetTripRequest]) (*connect.Response[adminv1.GetTripResponse], error) {
-	tripID, err := requireKeyString("trip_id", req.Msg.GetTripId())
+func (h *TripHandler) GetTrip(ctx context.Context, req *adminv1.GetTripRequest) (*adminv1.GetTripResponse, error) {
+	tripID, err := requireKeyString("trip_id", req.GetTripId())
 	if err != nil {
 		return nil, err
 	}
@@ -97,11 +96,11 @@ func (h *TripHandler) GetTrip(ctx context.Context, req *connect.Request[adminv1.
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.GetTripResponse{Trip: tripToProto(m)}), nil
+	return &adminv1.GetTripResponse{Trip: tripToProto(m)}, nil
 }
 
-func (h *TripHandler) CreateTrip(ctx context.Context, req *connect.Request[adminv1.CreateTripRequest]) (*connect.Response[adminv1.CreateTripResponse], error) {
-	m, err := tripFromProto(req.Msg, nil)
+func (h *TripHandler) CreateTrip(ctx context.Context, req *adminv1.CreateTripRequest) (*adminv1.CreateTripResponse, error) {
+	m, err := tripFromProto(req, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -109,19 +108,19 @@ func (h *TripHandler) CreateTrip(ctx context.Context, req *connect.Request[admin
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.CreateTripResponse{Trip: tripToProto(created)}), nil
+	return &adminv1.CreateTripResponse{Trip: tripToProto(created)}, nil
 }
 
-func (h *TripHandler) UpdateTrip(ctx context.Context, req *connect.Request[adminv1.UpdateTripRequest]) (*connect.Response[adminv1.UpdateTripResponse], error) {
-	tripID, err := requireKeyString("trip_id", req.Msg.GetTripId())
+func (h *TripHandler) UpdateTrip(ctx context.Context, req *adminv1.UpdateTripRequest) (*adminv1.UpdateTripResponse, error) {
+	tripID, err := requireKeyString("trip_id", req.GetTripId())
 	if err != nil {
 		return nil, err
 	}
-	s, err := updateFields(req.Msg, req.Msg.GetUpdateMask(), "trip_id")
+	s, err := updateFields(req, req.GetUpdateMask(), "trip_id")
 	if err != nil {
 		return nil, err
 	}
-	m, err := tripFromProto(req.Msg, s)
+	m, err := tripFromProto(req, s)
 	if err != nil {
 		return nil, err
 	}
@@ -129,16 +128,16 @@ func (h *TripHandler) UpdateTrip(ctx context.Context, req *connect.Request[admin
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.UpdateTripResponse{Trip: tripToProto(updated)}), nil
+	return &adminv1.UpdateTripResponse{Trip: tripToProto(updated)}, nil
 }
 
-func (h *TripHandler) DeleteTrip(ctx context.Context, req *connect.Request[adminv1.DeleteTripRequest]) (*connect.Response[adminv1.DeleteTripResponse], error) {
-	tripID, err := requireKeyString("trip_id", req.Msg.GetTripId())
+func (h *TripHandler) DeleteTrip(ctx context.Context, req *adminv1.DeleteTripRequest) (*adminv1.DeleteTripResponse, error) {
+	tripID, err := requireKeyString("trip_id", req.GetTripId())
 	if err != nil {
 		return nil, err
 	}
 	if err := h.c.delete(ctx, []keyField{{"trip_id", tripID}}); err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.DeleteTripResponse{}), nil
+	return &adminv1.DeleteTripResponse{}, nil
 }

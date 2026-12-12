@@ -5,231 +5,251 @@
 package adminv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/fun-dotto/server/gen/admin/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// SubjectServiceName is the fully-qualified name of the SubjectService service.
 	SubjectServiceName = "admin.v1.SubjectService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// SubjectServiceListSubjectsProcedure is the fully-qualified name of the SubjectService's
-	// ListSubjects RPC.
-	SubjectServiceListSubjectsProcedure = "/admin.v1.SubjectService/ListSubjects"
-	// SubjectServiceGetSubjectProcedure is the fully-qualified name of the SubjectService's GetSubject
+	// SubjectServiceListSubjectsProcedure is the procedure name of the SubjectService's ListSubjects
 	// RPC.
+	SubjectServiceListSubjectsProcedure = "/admin.v1.SubjectService/ListSubjects"
+	// SubjectServiceGetSubjectProcedure is the procedure name of the SubjectService's GetSubject RPC.
 	SubjectServiceGetSubjectProcedure = "/admin.v1.SubjectService/GetSubject"
-	// SubjectServiceCreateSubjectProcedure is the fully-qualified name of the SubjectService's
-	// CreateSubject RPC.
+	// SubjectServiceCreateSubjectProcedure is the procedure name of the SubjectService's CreateSubject
+	// RPC.
 	SubjectServiceCreateSubjectProcedure = "/admin.v1.SubjectService/CreateSubject"
-	// SubjectServiceUpdateSubjectProcedure is the fully-qualified name of the SubjectService's
-	// UpdateSubject RPC.
+	// SubjectServiceUpdateSubjectProcedure is the procedure name of the SubjectService's UpdateSubject
+	// RPC.
 	SubjectServiceUpdateSubjectProcedure = "/admin.v1.SubjectService/UpdateSubject"
-	// SubjectServiceDeleteSubjectProcedure is the fully-qualified name of the SubjectService's
-	// DeleteSubject RPC.
+	// SubjectServiceDeleteSubjectProcedure is the procedure name of the SubjectService's DeleteSubject
+	// RPC.
 	SubjectServiceDeleteSubjectProcedure = "/admin.v1.SubjectService/DeleteSubject"
+)
+
+var (
+	subjectServiceListSubjectsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_subject_proto.Services().ByName("SubjectService").Methods().ByName("ListSubjects"),
+			Procedure:  SubjectServiceListSubjectsProcedure,
+		}
+	})
+	subjectServiceGetSubjectSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_subject_proto.Services().ByName("SubjectService").Methods().ByName("GetSubject"),
+			Procedure:  SubjectServiceGetSubjectProcedure,
+		}
+	})
+	subjectServiceCreateSubjectSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_subject_proto.Services().ByName("SubjectService").Methods().ByName("CreateSubject"),
+			Procedure:  SubjectServiceCreateSubjectProcedure,
+		}
+	})
+	subjectServiceUpdateSubjectSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_subject_proto.Services().ByName("SubjectService").Methods().ByName("UpdateSubject"),
+			Procedure:  SubjectServiceUpdateSubjectProcedure,
+		}
+	})
+	subjectServiceDeleteSubjectSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_subject_proto.Services().ByName("SubjectService").Methods().ByName("DeleteSubject"),
+			Procedure:  SubjectServiceDeleteSubjectProcedure,
+		}
+	})
 )
 
 // SubjectServiceClient is a client for the admin.v1.SubjectService service.
 type SubjectServiceClient interface {
 	// 科目の一覧を取得する。
-	ListSubjects(context.Context, *connect.Request[v1.ListSubjectsRequest]) (*connect.Response[v1.ListSubjectsResponse], error)
+	ListSubjects(context.Context, *v1.ListSubjectsRequest) (*v1.ListSubjectsResponse, error)
 	// 科目を取得する。
-	GetSubject(context.Context, *connect.Request[v1.GetSubjectRequest]) (*connect.Response[v1.GetSubjectResponse], error)
+	GetSubject(context.Context, *v1.GetSubjectRequest) (*v1.GetSubjectResponse, error)
 	// 科目を作成する。
-	CreateSubject(context.Context, *connect.Request[v1.CreateSubjectRequest]) (*connect.Response[v1.CreateSubjectResponse], error)
+	CreateSubject(context.Context, *v1.CreateSubjectRequest) (*v1.CreateSubjectResponse, error)
 	// 科目を更新する。
-	UpdateSubject(context.Context, *connect.Request[v1.UpdateSubjectRequest]) (*connect.Response[v1.UpdateSubjectResponse], error)
+	UpdateSubject(context.Context, *v1.UpdateSubjectRequest) (*v1.UpdateSubjectResponse, error)
 	// 科目を削除する。
-	DeleteSubject(context.Context, *connect.Request[v1.DeleteSubjectRequest]) (*connect.Response[v1.DeleteSubjectResponse], error)
+	DeleteSubject(context.Context, *v1.DeleteSubjectRequest) (*v1.DeleteSubjectResponse, error)
 }
 
-// NewSubjectServiceClient constructs a client for the admin.v1.SubjectService service. By default,
-// it uses the Connect protocol with the binary Protobuf Codec, asks for gzipped responses, and
-// sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the connect.WithGRPC()
-// or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewSubjectServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) SubjectServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	subjectServiceMethods := v1.File_admin_v1_subject_proto.Services().ByName("SubjectService").Methods()
-	return &subjectServiceClient{
-		listSubjects: connect.NewClient[v1.ListSubjectsRequest, v1.ListSubjectsResponse](
-			httpClient,
-			baseURL+SubjectServiceListSubjectsProcedure,
-			connect.WithSchema(subjectServiceMethods.ByName("ListSubjects")),
-			connect.WithClientOptions(opts...),
-		),
-		getSubject: connect.NewClient[v1.GetSubjectRequest, v1.GetSubjectResponse](
-			httpClient,
-			baseURL+SubjectServiceGetSubjectProcedure,
-			connect.WithSchema(subjectServiceMethods.ByName("GetSubject")),
-			connect.WithClientOptions(opts...),
-		),
-		createSubject: connect.NewClient[v1.CreateSubjectRequest, v1.CreateSubjectResponse](
-			httpClient,
-			baseURL+SubjectServiceCreateSubjectProcedure,
-			connect.WithSchema(subjectServiceMethods.ByName("CreateSubject")),
-			connect.WithClientOptions(opts...),
-		),
-		updateSubject: connect.NewClient[v1.UpdateSubjectRequest, v1.UpdateSubjectResponse](
-			httpClient,
-			baseURL+SubjectServiceUpdateSubjectProcedure,
-			connect.WithSchema(subjectServiceMethods.ByName("UpdateSubject")),
-			connect.WithClientOptions(opts...),
-		),
-		deleteSubject: connect.NewClient[v1.DeleteSubjectRequest, v1.DeleteSubjectResponse](
-			httpClient,
-			baseURL+SubjectServiceDeleteSubjectProcedure,
-			connect.WithSchema(subjectServiceMethods.ByName("DeleteSubject")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// subjectServiceClient implements SubjectServiceClient.
-type subjectServiceClient struct {
-	listSubjects  *connect.Client[v1.ListSubjectsRequest, v1.ListSubjectsResponse]
-	getSubject    *connect.Client[v1.GetSubjectRequest, v1.GetSubjectResponse]
-	createSubject *connect.Client[v1.CreateSubjectRequest, v1.CreateSubjectResponse]
-	updateSubject *connect.Client[v1.UpdateSubjectRequest, v1.UpdateSubjectResponse]
-	deleteSubject *connect.Client[v1.DeleteSubjectRequest, v1.DeleteSubjectResponse]
-}
-
-// ListSubjects calls admin.v1.SubjectService.ListSubjects.
-func (c *subjectServiceClient) ListSubjects(ctx context.Context, req *connect.Request[v1.ListSubjectsRequest]) (*connect.Response[v1.ListSubjectsResponse], error) {
-	return c.listSubjects.CallUnary(ctx, req)
-}
-
-// GetSubject calls admin.v1.SubjectService.GetSubject.
-func (c *subjectServiceClient) GetSubject(ctx context.Context, req *connect.Request[v1.GetSubjectRequest]) (*connect.Response[v1.GetSubjectResponse], error) {
-	return c.getSubject.CallUnary(ctx, req)
-}
-
-// CreateSubject calls admin.v1.SubjectService.CreateSubject.
-func (c *subjectServiceClient) CreateSubject(ctx context.Context, req *connect.Request[v1.CreateSubjectRequest]) (*connect.Response[v1.CreateSubjectResponse], error) {
-	return c.createSubject.CallUnary(ctx, req)
-}
-
-// UpdateSubject calls admin.v1.SubjectService.UpdateSubject.
-func (c *subjectServiceClient) UpdateSubject(ctx context.Context, req *connect.Request[v1.UpdateSubjectRequest]) (*connect.Response[v1.UpdateSubjectResponse], error) {
-	return c.updateSubject.CallUnary(ctx, req)
-}
-
-// DeleteSubject calls admin.v1.SubjectService.DeleteSubject.
-func (c *subjectServiceClient) DeleteSubject(ctx context.Context, req *connect.Request[v1.DeleteSubjectRequest]) (*connect.Response[v1.DeleteSubjectResponse], error) {
-	return c.deleteSubject.CallUnary(ctx, req)
+// NewSubjectServiceClient constructs a client for the admin.v1.SubjectService service. Multiple
+// service clients may share a single connect.Client.
+func NewSubjectServiceClient(client *connect.Client) SubjectServiceClient {
+	return &subjectServiceClient{client: client}
 }
 
 // SubjectServiceHandler is an implementation of the admin.v1.SubjectService service.
 type SubjectServiceHandler interface {
 	// 科目の一覧を取得する。
-	ListSubjects(context.Context, *connect.Request[v1.ListSubjectsRequest]) (*connect.Response[v1.ListSubjectsResponse], error)
+	ListSubjects(context.Context, *v1.ListSubjectsRequest) (*v1.ListSubjectsResponse, error)
 	// 科目を取得する。
-	GetSubject(context.Context, *connect.Request[v1.GetSubjectRequest]) (*connect.Response[v1.GetSubjectResponse], error)
+	GetSubject(context.Context, *v1.GetSubjectRequest) (*v1.GetSubjectResponse, error)
 	// 科目を作成する。
-	CreateSubject(context.Context, *connect.Request[v1.CreateSubjectRequest]) (*connect.Response[v1.CreateSubjectResponse], error)
+	CreateSubject(context.Context, *v1.CreateSubjectRequest) (*v1.CreateSubjectResponse, error)
 	// 科目を更新する。
-	UpdateSubject(context.Context, *connect.Request[v1.UpdateSubjectRequest]) (*connect.Response[v1.UpdateSubjectResponse], error)
+	UpdateSubject(context.Context, *v1.UpdateSubjectRequest) (*v1.UpdateSubjectResponse, error)
 	// 科目を削除する。
-	DeleteSubject(context.Context, *connect.Request[v1.DeleteSubjectRequest]) (*connect.Response[v1.DeleteSubjectResponse], error)
+	DeleteSubject(context.Context, *v1.DeleteSubjectRequest) (*v1.DeleteSubjectResponse, error)
 }
 
-// NewSubjectServiceHandler builds an HTTP handler from the service implementation. It returns the
-// path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewSubjectServiceHandler(svc SubjectServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	subjectServiceMethods := v1.File_admin_v1_subject_proto.Services().ByName("SubjectService").Methods()
-	subjectServiceListSubjectsHandler := connect.NewUnaryHandler(
-		SubjectServiceListSubjectsProcedure,
-		svc.ListSubjects,
-		connect.WithSchema(subjectServiceMethods.ByName("ListSubjects")),
-		connect.WithHandlerOptions(opts...),
+// RegisterSubjectServiceHandler registers svc as the admin.v1.SubjectService implementation on
+// server.
+func RegisterSubjectServiceHandler(server *connect.Server, svc SubjectServiceHandler) {
+	adapter := subjectServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: subjectServiceListSubjectsSpec(), Handler: adapter.listSubjects},
+		connect.Method{Spec: subjectServiceGetSubjectSpec(), Handler: adapter.getSubject},
+		connect.Method{Spec: subjectServiceCreateSubjectSpec(), Handler: adapter.createSubject},
+		connect.Method{Spec: subjectServiceUpdateSubjectSpec(), Handler: adapter.updateSubject},
+		connect.Method{Spec: subjectServiceDeleteSubjectSpec(), Handler: adapter.deleteSubject},
 	)
-	subjectServiceGetSubjectHandler := connect.NewUnaryHandler(
-		SubjectServiceGetSubjectProcedure,
-		svc.GetSubject,
-		connect.WithSchema(subjectServiceMethods.ByName("GetSubject")),
-		connect.WithHandlerOptions(opts...),
-	)
-	subjectServiceCreateSubjectHandler := connect.NewUnaryHandler(
-		SubjectServiceCreateSubjectProcedure,
-		svc.CreateSubject,
-		connect.WithSchema(subjectServiceMethods.ByName("CreateSubject")),
-		connect.WithHandlerOptions(opts...),
-	)
-	subjectServiceUpdateSubjectHandler := connect.NewUnaryHandler(
-		SubjectServiceUpdateSubjectProcedure,
-		svc.UpdateSubject,
-		connect.WithSchema(subjectServiceMethods.ByName("UpdateSubject")),
-		connect.WithHandlerOptions(opts...),
-	)
-	subjectServiceDeleteSubjectHandler := connect.NewUnaryHandler(
-		SubjectServiceDeleteSubjectProcedure,
-		svc.DeleteSubject,
-		connect.WithSchema(subjectServiceMethods.ByName("DeleteSubject")),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/admin.v1.SubjectService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case SubjectServiceListSubjectsProcedure:
-			subjectServiceListSubjectsHandler.ServeHTTP(w, r)
-		case SubjectServiceGetSubjectProcedure:
-			subjectServiceGetSubjectHandler.ServeHTTP(w, r)
-		case SubjectServiceCreateSubjectProcedure:
-			subjectServiceCreateSubjectHandler.ServeHTTP(w, r)
-		case SubjectServiceUpdateSubjectProcedure:
-			subjectServiceUpdateSubjectHandler.ServeHTTP(w, r)
-		case SubjectServiceDeleteSubjectProcedure:
-			subjectServiceDeleteSubjectHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedSubjectServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedSubjectServiceHandler struct{}
 
-func (UnimplementedSubjectServiceHandler) ListSubjects(context.Context, *connect.Request[v1.ListSubjectsRequest]) (*connect.Response[v1.ListSubjectsResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.SubjectService.ListSubjects is not implemented"))
+func (UnimplementedSubjectServiceHandler) ListSubjects(context.Context, *v1.ListSubjectsRequest) (*v1.ListSubjectsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.SubjectService.ListSubjects is not implemented")
 }
 
-func (UnimplementedSubjectServiceHandler) GetSubject(context.Context, *connect.Request[v1.GetSubjectRequest]) (*connect.Response[v1.GetSubjectResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.SubjectService.GetSubject is not implemented"))
+func (UnimplementedSubjectServiceHandler) GetSubject(context.Context, *v1.GetSubjectRequest) (*v1.GetSubjectResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.SubjectService.GetSubject is not implemented")
 }
 
-func (UnimplementedSubjectServiceHandler) CreateSubject(context.Context, *connect.Request[v1.CreateSubjectRequest]) (*connect.Response[v1.CreateSubjectResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.SubjectService.CreateSubject is not implemented"))
+func (UnimplementedSubjectServiceHandler) CreateSubject(context.Context, *v1.CreateSubjectRequest) (*v1.CreateSubjectResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.SubjectService.CreateSubject is not implemented")
 }
 
-func (UnimplementedSubjectServiceHandler) UpdateSubject(context.Context, *connect.Request[v1.UpdateSubjectRequest]) (*connect.Response[v1.UpdateSubjectResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.SubjectService.UpdateSubject is not implemented"))
+func (UnimplementedSubjectServiceHandler) UpdateSubject(context.Context, *v1.UpdateSubjectRequest) (*v1.UpdateSubjectResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.SubjectService.UpdateSubject is not implemented")
 }
 
-func (UnimplementedSubjectServiceHandler) DeleteSubject(context.Context, *connect.Request[v1.DeleteSubjectRequest]) (*connect.Response[v1.DeleteSubjectResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.SubjectService.DeleteSubject is not implemented"))
+func (UnimplementedSubjectServiceHandler) DeleteSubject(context.Context, *v1.DeleteSubjectRequest) (*v1.DeleteSubjectResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.SubjectService.DeleteSubject is not implemented")
+}
+
+type subjectServiceClient struct {
+	client *connect.Client
+}
+
+func (c *subjectServiceClient) ListSubjects(ctx context.Context, req *v1.ListSubjectsRequest) (*v1.ListSubjectsResponse, error) {
+	var res v1.ListSubjectsResponse
+	if err := c.client.CallUnary(ctx, subjectServiceListSubjectsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *subjectServiceClient) GetSubject(ctx context.Context, req *v1.GetSubjectRequest) (*v1.GetSubjectResponse, error) {
+	var res v1.GetSubjectResponse
+	if err := c.client.CallUnary(ctx, subjectServiceGetSubjectSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *subjectServiceClient) CreateSubject(ctx context.Context, req *v1.CreateSubjectRequest) (*v1.CreateSubjectResponse, error) {
+	var res v1.CreateSubjectResponse
+	if err := c.client.CallUnary(ctx, subjectServiceCreateSubjectSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *subjectServiceClient) UpdateSubject(ctx context.Context, req *v1.UpdateSubjectRequest) (*v1.UpdateSubjectResponse, error) {
+	var res v1.UpdateSubjectResponse
+	if err := c.client.CallUnary(ctx, subjectServiceUpdateSubjectSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *subjectServiceClient) DeleteSubject(ctx context.Context, req *v1.DeleteSubjectRequest) (*v1.DeleteSubjectResponse, error) {
+	var res v1.DeleteSubjectResponse
+	if err := c.client.CallUnary(ctx, subjectServiceDeleteSubjectSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type subjectServiceHandler struct{ svc SubjectServiceHandler }
+
+func (h subjectServiceHandler) listSubjects(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListSubjectsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListSubjects(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h subjectServiceHandler) getSubject(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetSubjectRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetSubject(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h subjectServiceHandler) createSubject(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CreateSubjectRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CreateSubject(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h subjectServiceHandler) updateSubject(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UpdateSubjectRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UpdateSubject(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h subjectServiceHandler) deleteSubject(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeleteSubjectRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteSubject(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

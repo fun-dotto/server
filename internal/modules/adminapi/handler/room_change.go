@@ -3,7 +3,6 @@ package handler
 import (
 	"context"
 
-	"connectrpc.com/connect"
 	"google.golang.org/genproto/googleapis/type/date"
 	"gorm.io/gorm"
 
@@ -66,8 +65,8 @@ func roomChangeToProto(m model.RoomChange) *adminv1.RoomChange {
 	}
 }
 
-func (h *RoomChangeHandler) ListRoomChanges(ctx context.Context, req *connect.Request[adminv1.ListRoomChangesRequest]) (*connect.Response[adminv1.ListRoomChangesResponse], error) {
-	items, next, err := h.c.list(ctx, req.Msg.GetPageSize(), req.Msg.GetPageToken())
+func (h *RoomChangeHandler) ListRoomChanges(ctx context.Context, req *adminv1.ListRoomChangesRequest) (*adminv1.ListRoomChangesResponse, error) {
+	items, next, err := h.c.list(ctx, req.GetPageSize(), req.GetPageToken())
 	if err != nil {
 		return nil, err
 	}
@@ -75,11 +74,11 @@ func (h *RoomChangeHandler) ListRoomChanges(ctx context.Context, req *connect.Re
 	for _, m := range items {
 		res.RoomChanges = append(res.RoomChanges, roomChangeToProto(m))
 	}
-	return connect.NewResponse(res), nil
+	return res, nil
 }
 
-func (h *RoomChangeHandler) GetRoomChange(ctx context.Context, req *connect.Request[adminv1.GetRoomChangeRequest]) (*connect.Response[adminv1.GetRoomChangeResponse], error) {
-	id, err := parseIDField("id", req.Msg.GetId())
+func (h *RoomChangeHandler) GetRoomChange(ctx context.Context, req *adminv1.GetRoomChangeRequest) (*adminv1.GetRoomChangeResponse, error) {
+	id, err := parseIDField("id", req.GetId())
 	if err != nil {
 		return nil, err
 	}
@@ -87,11 +86,11 @@ func (h *RoomChangeHandler) GetRoomChange(ctx context.Context, req *connect.Requ
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.GetRoomChangeResponse{RoomChange: roomChangeToProto(m)}), nil
+	return &adminv1.GetRoomChangeResponse{RoomChange: roomChangeToProto(m)}, nil
 }
 
-func (h *RoomChangeHandler) CreateRoomChange(ctx context.Context, req *connect.Request[adminv1.CreateRoomChangeRequest]) (*connect.Response[adminv1.CreateRoomChangeResponse], error) {
-	m, err := roomChangeFromProto(req.Msg, nil)
+func (h *RoomChangeHandler) CreateRoomChange(ctx context.Context, req *adminv1.CreateRoomChangeRequest) (*adminv1.CreateRoomChangeResponse, error) {
+	m, err := roomChangeFromProto(req, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -99,19 +98,19 @@ func (h *RoomChangeHandler) CreateRoomChange(ctx context.Context, req *connect.R
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.CreateRoomChangeResponse{RoomChange: roomChangeToProto(created)}), nil
+	return &adminv1.CreateRoomChangeResponse{RoomChange: roomChangeToProto(created)}, nil
 }
 
-func (h *RoomChangeHandler) UpdateRoomChange(ctx context.Context, req *connect.Request[adminv1.UpdateRoomChangeRequest]) (*connect.Response[adminv1.UpdateRoomChangeResponse], error) {
-	id, err := parseIDField("id", req.Msg.GetId())
+func (h *RoomChangeHandler) UpdateRoomChange(ctx context.Context, req *adminv1.UpdateRoomChangeRequest) (*adminv1.UpdateRoomChangeResponse, error) {
+	id, err := parseIDField("id", req.GetId())
 	if err != nil {
 		return nil, err
 	}
-	s, err := updateFields(req.Msg, req.Msg.GetUpdateMask(), "id")
+	s, err := updateFields(req, req.GetUpdateMask(), "id")
 	if err != nil {
 		return nil, err
 	}
-	m, err := roomChangeFromProto(req.Msg, s)
+	m, err := roomChangeFromProto(req, s)
 	if err != nil {
 		return nil, err
 	}
@@ -119,16 +118,16 @@ func (h *RoomChangeHandler) UpdateRoomChange(ctx context.Context, req *connect.R
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.UpdateRoomChangeResponse{RoomChange: roomChangeToProto(updated)}), nil
+	return &adminv1.UpdateRoomChangeResponse{RoomChange: roomChangeToProto(updated)}, nil
 }
 
-func (h *RoomChangeHandler) DeleteRoomChange(ctx context.Context, req *connect.Request[adminv1.DeleteRoomChangeRequest]) (*connect.Response[adminv1.DeleteRoomChangeResponse], error) {
-	id, err := parseIDField("id", req.Msg.GetId())
+func (h *RoomChangeHandler) DeleteRoomChange(ctx context.Context, req *adminv1.DeleteRoomChangeRequest) (*adminv1.DeleteRoomChangeResponse, error) {
+	id, err := parseIDField("id", req.GetId())
 	if err != nil {
 		return nil, err
 	}
 	if err := h.c.delete(ctx, []keyField{{"id", id}}); err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.DeleteRoomChangeResponse{}), nil
+	return &adminv1.DeleteRoomChangeResponse{}, nil
 }

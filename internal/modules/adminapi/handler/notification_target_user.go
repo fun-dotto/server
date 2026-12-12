@@ -3,7 +3,6 @@ package handler
 import (
 	"context"
 
-	"connectrpc.com/connect"
 	"google.golang.org/protobuf/types/known/timestamppb"
 	"gorm.io/gorm"
 
@@ -55,8 +54,8 @@ func notificationTargetUserToProto(m model.NotificationTargetUser) *adminv1.Noti
 	}
 }
 
-func (h *NotificationTargetUserHandler) ListNotificationTargetUsers(ctx context.Context, req *connect.Request[adminv1.ListNotificationTargetUsersRequest]) (*connect.Response[adminv1.ListNotificationTargetUsersResponse], error) {
-	items, next, err := h.c.list(ctx, req.Msg.GetPageSize(), req.Msg.GetPageToken())
+func (h *NotificationTargetUserHandler) ListNotificationTargetUsers(ctx context.Context, req *adminv1.ListNotificationTargetUsersRequest) (*adminv1.ListNotificationTargetUsersResponse, error) {
+	items, next, err := h.c.list(ctx, req.GetPageSize(), req.GetPageToken())
 	if err != nil {
 		return nil, err
 	}
@@ -64,15 +63,15 @@ func (h *NotificationTargetUserHandler) ListNotificationTargetUsers(ctx context.
 	for _, m := range items {
 		res.NotificationTargetUsers = append(res.NotificationTargetUsers, notificationTargetUserToProto(m))
 	}
-	return connect.NewResponse(res), nil
+	return res, nil
 }
 
-func (h *NotificationTargetUserHandler) GetNotificationTargetUser(ctx context.Context, req *connect.Request[adminv1.GetNotificationTargetUserRequest]) (*connect.Response[adminv1.GetNotificationTargetUserResponse], error) {
-	notificationID, err := parseIDField("notification_id", req.Msg.GetNotificationId())
+func (h *NotificationTargetUserHandler) GetNotificationTargetUser(ctx context.Context, req *adminv1.GetNotificationTargetUserRequest) (*adminv1.GetNotificationTargetUserResponse, error) {
+	notificationID, err := parseIDField("notification_id", req.GetNotificationId())
 	if err != nil {
 		return nil, err
 	}
-	userID, err := requireKeyString("user_id", req.Msg.GetUserId())
+	userID, err := requireKeyString("user_id", req.GetUserId())
 	if err != nil {
 		return nil, err
 	}
@@ -80,11 +79,11 @@ func (h *NotificationTargetUserHandler) GetNotificationTargetUser(ctx context.Co
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.GetNotificationTargetUserResponse{NotificationTargetUser: notificationTargetUserToProto(m)}), nil
+	return &adminv1.GetNotificationTargetUserResponse{NotificationTargetUser: notificationTargetUserToProto(m)}, nil
 }
 
-func (h *NotificationTargetUserHandler) CreateNotificationTargetUser(ctx context.Context, req *connect.Request[adminv1.CreateNotificationTargetUserRequest]) (*connect.Response[adminv1.CreateNotificationTargetUserResponse], error) {
-	m, err := notificationTargetUserFromProto(req.Msg, nil)
+func (h *NotificationTargetUserHandler) CreateNotificationTargetUser(ctx context.Context, req *adminv1.CreateNotificationTargetUserRequest) (*adminv1.CreateNotificationTargetUserResponse, error) {
+	m, err := notificationTargetUserFromProto(req, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -92,23 +91,23 @@ func (h *NotificationTargetUserHandler) CreateNotificationTargetUser(ctx context
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.CreateNotificationTargetUserResponse{NotificationTargetUser: notificationTargetUserToProto(created)}), nil
+	return &adminv1.CreateNotificationTargetUserResponse{NotificationTargetUser: notificationTargetUserToProto(created)}, nil
 }
 
-func (h *NotificationTargetUserHandler) UpdateNotificationTargetUser(ctx context.Context, req *connect.Request[adminv1.UpdateNotificationTargetUserRequest]) (*connect.Response[adminv1.UpdateNotificationTargetUserResponse], error) {
-	notificationID, err := parseIDField("notification_id", req.Msg.GetNotificationId())
+func (h *NotificationTargetUserHandler) UpdateNotificationTargetUser(ctx context.Context, req *adminv1.UpdateNotificationTargetUserRequest) (*adminv1.UpdateNotificationTargetUserResponse, error) {
+	notificationID, err := parseIDField("notification_id", req.GetNotificationId())
 	if err != nil {
 		return nil, err
 	}
-	userID, err := requireKeyString("user_id", req.Msg.GetUserId())
+	userID, err := requireKeyString("user_id", req.GetUserId())
 	if err != nil {
 		return nil, err
 	}
-	s, err := updateFields(req.Msg, req.Msg.GetUpdateMask(), "notification_id", "user_id")
+	s, err := updateFields(req, req.GetUpdateMask(), "notification_id", "user_id")
 	if err != nil {
 		return nil, err
 	}
-	m, err := notificationTargetUserFromProto(req.Msg, s)
+	m, err := notificationTargetUserFromProto(req, s)
 	if err != nil {
 		return nil, err
 	}
@@ -116,20 +115,20 @@ func (h *NotificationTargetUserHandler) UpdateNotificationTargetUser(ctx context
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.UpdateNotificationTargetUserResponse{NotificationTargetUser: notificationTargetUserToProto(updated)}), nil
+	return &adminv1.UpdateNotificationTargetUserResponse{NotificationTargetUser: notificationTargetUserToProto(updated)}, nil
 }
 
-func (h *NotificationTargetUserHandler) DeleteNotificationTargetUser(ctx context.Context, req *connect.Request[adminv1.DeleteNotificationTargetUserRequest]) (*connect.Response[adminv1.DeleteNotificationTargetUserResponse], error) {
-	notificationID, err := parseIDField("notification_id", req.Msg.GetNotificationId())
+func (h *NotificationTargetUserHandler) DeleteNotificationTargetUser(ctx context.Context, req *adminv1.DeleteNotificationTargetUserRequest) (*adminv1.DeleteNotificationTargetUserResponse, error) {
+	notificationID, err := parseIDField("notification_id", req.GetNotificationId())
 	if err != nil {
 		return nil, err
 	}
-	userID, err := requireKeyString("user_id", req.Msg.GetUserId())
+	userID, err := requireKeyString("user_id", req.GetUserId())
 	if err != nil {
 		return nil, err
 	}
 	if err := h.c.delete(ctx, []keyField{{"notification_id", notificationID}, {"user_id", userID}}); err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.DeleteNotificationTargetUserResponse{}), nil
+	return &adminv1.DeleteNotificationTargetUserResponse{}, nil
 }

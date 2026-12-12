@@ -3,7 +3,6 @@ package handler
 import (
 	"context"
 
-	"connectrpc.com/connect"
 	"gorm.io/gorm"
 
 	adminv1 "github.com/fun-dotto/server/gen/admin/v1"
@@ -49,8 +48,8 @@ func fcmTokenToProto(m model.FCMToken) *adminv1.FcmToken {
 	}
 }
 
-func (h *FcmTokenHandler) ListFcmTokens(ctx context.Context, req *connect.Request[adminv1.ListFcmTokensRequest]) (*connect.Response[adminv1.ListFcmTokensResponse], error) {
-	items, next, err := h.c.list(ctx, req.Msg.GetPageSize(), req.Msg.GetPageToken())
+func (h *FcmTokenHandler) ListFcmTokens(ctx context.Context, req *adminv1.ListFcmTokensRequest) (*adminv1.ListFcmTokensResponse, error) {
+	items, next, err := h.c.list(ctx, req.GetPageSize(), req.GetPageToken())
 	if err != nil {
 		return nil, err
 	}
@@ -58,11 +57,11 @@ func (h *FcmTokenHandler) ListFcmTokens(ctx context.Context, req *connect.Reques
 	for _, m := range items {
 		res.FcmTokens = append(res.FcmTokens, fcmTokenToProto(m))
 	}
-	return connect.NewResponse(res), nil
+	return res, nil
 }
 
-func (h *FcmTokenHandler) GetFcmToken(ctx context.Context, req *connect.Request[adminv1.GetFcmTokenRequest]) (*connect.Response[adminv1.GetFcmTokenResponse], error) {
-	token, err := requireKeyString("token", req.Msg.GetToken())
+func (h *FcmTokenHandler) GetFcmToken(ctx context.Context, req *adminv1.GetFcmTokenRequest) (*adminv1.GetFcmTokenResponse, error) {
+	token, err := requireKeyString("token", req.GetToken())
 	if err != nil {
 		return nil, err
 	}
@@ -70,11 +69,11 @@ func (h *FcmTokenHandler) GetFcmToken(ctx context.Context, req *connect.Request[
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.GetFcmTokenResponse{FcmToken: fcmTokenToProto(m)}), nil
+	return &adminv1.GetFcmTokenResponse{FcmToken: fcmTokenToProto(m)}, nil
 }
 
-func (h *FcmTokenHandler) CreateFcmToken(ctx context.Context, req *connect.Request[adminv1.CreateFcmTokenRequest]) (*connect.Response[adminv1.CreateFcmTokenResponse], error) {
-	m, err := fcmTokenFromProto(req.Msg, nil)
+func (h *FcmTokenHandler) CreateFcmToken(ctx context.Context, req *adminv1.CreateFcmTokenRequest) (*adminv1.CreateFcmTokenResponse, error) {
+	m, err := fcmTokenFromProto(req, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -82,19 +81,19 @@ func (h *FcmTokenHandler) CreateFcmToken(ctx context.Context, req *connect.Reque
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.CreateFcmTokenResponse{FcmToken: fcmTokenToProto(created)}), nil
+	return &adminv1.CreateFcmTokenResponse{FcmToken: fcmTokenToProto(created)}, nil
 }
 
-func (h *FcmTokenHandler) UpdateFcmToken(ctx context.Context, req *connect.Request[adminv1.UpdateFcmTokenRequest]) (*connect.Response[adminv1.UpdateFcmTokenResponse], error) {
-	token, err := requireKeyString("token", req.Msg.GetToken())
+func (h *FcmTokenHandler) UpdateFcmToken(ctx context.Context, req *adminv1.UpdateFcmTokenRequest) (*adminv1.UpdateFcmTokenResponse, error) {
+	token, err := requireKeyString("token", req.GetToken())
 	if err != nil {
 		return nil, err
 	}
-	s, err := updateFields(req.Msg, req.Msg.GetUpdateMask(), "token")
+	s, err := updateFields(req, req.GetUpdateMask(), "token")
 	if err != nil {
 		return nil, err
 	}
-	m, err := fcmTokenFromProto(req.Msg, s)
+	m, err := fcmTokenFromProto(req, s)
 	if err != nil {
 		return nil, err
 	}
@@ -102,16 +101,16 @@ func (h *FcmTokenHandler) UpdateFcmToken(ctx context.Context, req *connect.Reque
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.UpdateFcmTokenResponse{FcmToken: fcmTokenToProto(updated)}), nil
+	return &adminv1.UpdateFcmTokenResponse{FcmToken: fcmTokenToProto(updated)}, nil
 }
 
-func (h *FcmTokenHandler) DeleteFcmToken(ctx context.Context, req *connect.Request[adminv1.DeleteFcmTokenRequest]) (*connect.Response[adminv1.DeleteFcmTokenResponse], error) {
-	token, err := requireKeyString("token", req.Msg.GetToken())
+func (h *FcmTokenHandler) DeleteFcmToken(ctx context.Context, req *adminv1.DeleteFcmTokenRequest) (*adminv1.DeleteFcmTokenResponse, error) {
+	token, err := requireKeyString("token", req.GetToken())
 	if err != nil {
 		return nil, err
 	}
 	if err := h.c.delete(ctx, []keyField{{"token", token}}); err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.DeleteFcmTokenResponse{}), nil
+	return &adminv1.DeleteFcmTokenResponse{}, nil
 }

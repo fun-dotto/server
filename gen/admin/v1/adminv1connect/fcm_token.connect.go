@@ -5,231 +5,252 @@
 package adminv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/fun-dotto/server/gen/admin/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// FcmTokenServiceName is the fully-qualified name of the FcmTokenService service.
 	FcmTokenServiceName = "admin.v1.FcmTokenService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// FcmTokenServiceListFcmTokensProcedure is the fully-qualified name of the FcmTokenService's
+	// FcmTokenServiceListFcmTokensProcedure is the procedure name of the FcmTokenService's
 	// ListFcmTokens RPC.
 	FcmTokenServiceListFcmTokensProcedure = "/admin.v1.FcmTokenService/ListFcmTokens"
-	// FcmTokenServiceGetFcmTokenProcedure is the fully-qualified name of the FcmTokenService's
-	// GetFcmToken RPC.
+	// FcmTokenServiceGetFcmTokenProcedure is the procedure name of the FcmTokenService's GetFcmToken
+	// RPC.
 	FcmTokenServiceGetFcmTokenProcedure = "/admin.v1.FcmTokenService/GetFcmToken"
-	// FcmTokenServiceCreateFcmTokenProcedure is the fully-qualified name of the FcmTokenService's
+	// FcmTokenServiceCreateFcmTokenProcedure is the procedure name of the FcmTokenService's
 	// CreateFcmToken RPC.
 	FcmTokenServiceCreateFcmTokenProcedure = "/admin.v1.FcmTokenService/CreateFcmToken"
-	// FcmTokenServiceUpdateFcmTokenProcedure is the fully-qualified name of the FcmTokenService's
+	// FcmTokenServiceUpdateFcmTokenProcedure is the procedure name of the FcmTokenService's
 	// UpdateFcmToken RPC.
 	FcmTokenServiceUpdateFcmTokenProcedure = "/admin.v1.FcmTokenService/UpdateFcmToken"
-	// FcmTokenServiceDeleteFcmTokenProcedure is the fully-qualified name of the FcmTokenService's
+	// FcmTokenServiceDeleteFcmTokenProcedure is the procedure name of the FcmTokenService's
 	// DeleteFcmToken RPC.
 	FcmTokenServiceDeleteFcmTokenProcedure = "/admin.v1.FcmTokenService/DeleteFcmToken"
+)
+
+var (
+	fcmTokenServiceListFcmTokensSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_fcm_token_proto.Services().ByName("FcmTokenService").Methods().ByName("ListFcmTokens"),
+			Procedure:  FcmTokenServiceListFcmTokensProcedure,
+		}
+	})
+	fcmTokenServiceGetFcmTokenSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_fcm_token_proto.Services().ByName("FcmTokenService").Methods().ByName("GetFcmToken"),
+			Procedure:  FcmTokenServiceGetFcmTokenProcedure,
+		}
+	})
+	fcmTokenServiceCreateFcmTokenSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_fcm_token_proto.Services().ByName("FcmTokenService").Methods().ByName("CreateFcmToken"),
+			Procedure:  FcmTokenServiceCreateFcmTokenProcedure,
+		}
+	})
+	fcmTokenServiceUpdateFcmTokenSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_fcm_token_proto.Services().ByName("FcmTokenService").Methods().ByName("UpdateFcmToken"),
+			Procedure:  FcmTokenServiceUpdateFcmTokenProcedure,
+		}
+	})
+	fcmTokenServiceDeleteFcmTokenSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_fcm_token_proto.Services().ByName("FcmTokenService").Methods().ByName("DeleteFcmToken"),
+			Procedure:  FcmTokenServiceDeleteFcmTokenProcedure,
+		}
+	})
 )
 
 // FcmTokenServiceClient is a client for the admin.v1.FcmTokenService service.
 type FcmTokenServiceClient interface {
 	// FCMトークンの一覧を取得する。
-	ListFcmTokens(context.Context, *connect.Request[v1.ListFcmTokensRequest]) (*connect.Response[v1.ListFcmTokensResponse], error)
+	ListFcmTokens(context.Context, *v1.ListFcmTokensRequest) (*v1.ListFcmTokensResponse, error)
 	// FCMトークンを取得する。
-	GetFcmToken(context.Context, *connect.Request[v1.GetFcmTokenRequest]) (*connect.Response[v1.GetFcmTokenResponse], error)
+	GetFcmToken(context.Context, *v1.GetFcmTokenRequest) (*v1.GetFcmTokenResponse, error)
 	// FCMトークンを作成する。
-	CreateFcmToken(context.Context, *connect.Request[v1.CreateFcmTokenRequest]) (*connect.Response[v1.CreateFcmTokenResponse], error)
+	CreateFcmToken(context.Context, *v1.CreateFcmTokenRequest) (*v1.CreateFcmTokenResponse, error)
 	// FCMトークンを更新する。
-	UpdateFcmToken(context.Context, *connect.Request[v1.UpdateFcmTokenRequest]) (*connect.Response[v1.UpdateFcmTokenResponse], error)
+	UpdateFcmToken(context.Context, *v1.UpdateFcmTokenRequest) (*v1.UpdateFcmTokenResponse, error)
 	// FCMトークンを削除する。
-	DeleteFcmToken(context.Context, *connect.Request[v1.DeleteFcmTokenRequest]) (*connect.Response[v1.DeleteFcmTokenResponse], error)
+	DeleteFcmToken(context.Context, *v1.DeleteFcmTokenRequest) (*v1.DeleteFcmTokenResponse, error)
 }
 
-// NewFcmTokenServiceClient constructs a client for the admin.v1.FcmTokenService service. By
-// default, it uses the Connect protocol with the binary Protobuf Codec, asks for gzipped responses,
-// and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the
-// connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewFcmTokenServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) FcmTokenServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	fcmTokenServiceMethods := v1.File_admin_v1_fcm_token_proto.Services().ByName("FcmTokenService").Methods()
-	return &fcmTokenServiceClient{
-		listFcmTokens: connect.NewClient[v1.ListFcmTokensRequest, v1.ListFcmTokensResponse](
-			httpClient,
-			baseURL+FcmTokenServiceListFcmTokensProcedure,
-			connect.WithSchema(fcmTokenServiceMethods.ByName("ListFcmTokens")),
-			connect.WithClientOptions(opts...),
-		),
-		getFcmToken: connect.NewClient[v1.GetFcmTokenRequest, v1.GetFcmTokenResponse](
-			httpClient,
-			baseURL+FcmTokenServiceGetFcmTokenProcedure,
-			connect.WithSchema(fcmTokenServiceMethods.ByName("GetFcmToken")),
-			connect.WithClientOptions(opts...),
-		),
-		createFcmToken: connect.NewClient[v1.CreateFcmTokenRequest, v1.CreateFcmTokenResponse](
-			httpClient,
-			baseURL+FcmTokenServiceCreateFcmTokenProcedure,
-			connect.WithSchema(fcmTokenServiceMethods.ByName("CreateFcmToken")),
-			connect.WithClientOptions(opts...),
-		),
-		updateFcmToken: connect.NewClient[v1.UpdateFcmTokenRequest, v1.UpdateFcmTokenResponse](
-			httpClient,
-			baseURL+FcmTokenServiceUpdateFcmTokenProcedure,
-			connect.WithSchema(fcmTokenServiceMethods.ByName("UpdateFcmToken")),
-			connect.WithClientOptions(opts...),
-		),
-		deleteFcmToken: connect.NewClient[v1.DeleteFcmTokenRequest, v1.DeleteFcmTokenResponse](
-			httpClient,
-			baseURL+FcmTokenServiceDeleteFcmTokenProcedure,
-			connect.WithSchema(fcmTokenServiceMethods.ByName("DeleteFcmToken")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// fcmTokenServiceClient implements FcmTokenServiceClient.
-type fcmTokenServiceClient struct {
-	listFcmTokens  *connect.Client[v1.ListFcmTokensRequest, v1.ListFcmTokensResponse]
-	getFcmToken    *connect.Client[v1.GetFcmTokenRequest, v1.GetFcmTokenResponse]
-	createFcmToken *connect.Client[v1.CreateFcmTokenRequest, v1.CreateFcmTokenResponse]
-	updateFcmToken *connect.Client[v1.UpdateFcmTokenRequest, v1.UpdateFcmTokenResponse]
-	deleteFcmToken *connect.Client[v1.DeleteFcmTokenRequest, v1.DeleteFcmTokenResponse]
-}
-
-// ListFcmTokens calls admin.v1.FcmTokenService.ListFcmTokens.
-func (c *fcmTokenServiceClient) ListFcmTokens(ctx context.Context, req *connect.Request[v1.ListFcmTokensRequest]) (*connect.Response[v1.ListFcmTokensResponse], error) {
-	return c.listFcmTokens.CallUnary(ctx, req)
-}
-
-// GetFcmToken calls admin.v1.FcmTokenService.GetFcmToken.
-func (c *fcmTokenServiceClient) GetFcmToken(ctx context.Context, req *connect.Request[v1.GetFcmTokenRequest]) (*connect.Response[v1.GetFcmTokenResponse], error) {
-	return c.getFcmToken.CallUnary(ctx, req)
-}
-
-// CreateFcmToken calls admin.v1.FcmTokenService.CreateFcmToken.
-func (c *fcmTokenServiceClient) CreateFcmToken(ctx context.Context, req *connect.Request[v1.CreateFcmTokenRequest]) (*connect.Response[v1.CreateFcmTokenResponse], error) {
-	return c.createFcmToken.CallUnary(ctx, req)
-}
-
-// UpdateFcmToken calls admin.v1.FcmTokenService.UpdateFcmToken.
-func (c *fcmTokenServiceClient) UpdateFcmToken(ctx context.Context, req *connect.Request[v1.UpdateFcmTokenRequest]) (*connect.Response[v1.UpdateFcmTokenResponse], error) {
-	return c.updateFcmToken.CallUnary(ctx, req)
-}
-
-// DeleteFcmToken calls admin.v1.FcmTokenService.DeleteFcmToken.
-func (c *fcmTokenServiceClient) DeleteFcmToken(ctx context.Context, req *connect.Request[v1.DeleteFcmTokenRequest]) (*connect.Response[v1.DeleteFcmTokenResponse], error) {
-	return c.deleteFcmToken.CallUnary(ctx, req)
+// NewFcmTokenServiceClient constructs a client for the admin.v1.FcmTokenService service. Multiple
+// service clients may share a single connect.Client.
+func NewFcmTokenServiceClient(client *connect.Client) FcmTokenServiceClient {
+	return &fcmTokenServiceClient{client: client}
 }
 
 // FcmTokenServiceHandler is an implementation of the admin.v1.FcmTokenService service.
 type FcmTokenServiceHandler interface {
 	// FCMトークンの一覧を取得する。
-	ListFcmTokens(context.Context, *connect.Request[v1.ListFcmTokensRequest]) (*connect.Response[v1.ListFcmTokensResponse], error)
+	ListFcmTokens(context.Context, *v1.ListFcmTokensRequest) (*v1.ListFcmTokensResponse, error)
 	// FCMトークンを取得する。
-	GetFcmToken(context.Context, *connect.Request[v1.GetFcmTokenRequest]) (*connect.Response[v1.GetFcmTokenResponse], error)
+	GetFcmToken(context.Context, *v1.GetFcmTokenRequest) (*v1.GetFcmTokenResponse, error)
 	// FCMトークンを作成する。
-	CreateFcmToken(context.Context, *connect.Request[v1.CreateFcmTokenRequest]) (*connect.Response[v1.CreateFcmTokenResponse], error)
+	CreateFcmToken(context.Context, *v1.CreateFcmTokenRequest) (*v1.CreateFcmTokenResponse, error)
 	// FCMトークンを更新する。
-	UpdateFcmToken(context.Context, *connect.Request[v1.UpdateFcmTokenRequest]) (*connect.Response[v1.UpdateFcmTokenResponse], error)
+	UpdateFcmToken(context.Context, *v1.UpdateFcmTokenRequest) (*v1.UpdateFcmTokenResponse, error)
 	// FCMトークンを削除する。
-	DeleteFcmToken(context.Context, *connect.Request[v1.DeleteFcmTokenRequest]) (*connect.Response[v1.DeleteFcmTokenResponse], error)
+	DeleteFcmToken(context.Context, *v1.DeleteFcmTokenRequest) (*v1.DeleteFcmTokenResponse, error)
 }
 
-// NewFcmTokenServiceHandler builds an HTTP handler from the service implementation. It returns the
-// path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewFcmTokenServiceHandler(svc FcmTokenServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	fcmTokenServiceMethods := v1.File_admin_v1_fcm_token_proto.Services().ByName("FcmTokenService").Methods()
-	fcmTokenServiceListFcmTokensHandler := connect.NewUnaryHandler(
-		FcmTokenServiceListFcmTokensProcedure,
-		svc.ListFcmTokens,
-		connect.WithSchema(fcmTokenServiceMethods.ByName("ListFcmTokens")),
-		connect.WithHandlerOptions(opts...),
+// RegisterFcmTokenServiceHandler registers svc as the admin.v1.FcmTokenService implementation on
+// server.
+func RegisterFcmTokenServiceHandler(server *connect.Server, svc FcmTokenServiceHandler) {
+	adapter := fcmTokenServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: fcmTokenServiceListFcmTokensSpec(), Handler: adapter.listFcmTokens},
+		connect.Method{Spec: fcmTokenServiceGetFcmTokenSpec(), Handler: adapter.getFcmToken},
+		connect.Method{Spec: fcmTokenServiceCreateFcmTokenSpec(), Handler: adapter.createFcmToken},
+		connect.Method{Spec: fcmTokenServiceUpdateFcmTokenSpec(), Handler: adapter.updateFcmToken},
+		connect.Method{Spec: fcmTokenServiceDeleteFcmTokenSpec(), Handler: adapter.deleteFcmToken},
 	)
-	fcmTokenServiceGetFcmTokenHandler := connect.NewUnaryHandler(
-		FcmTokenServiceGetFcmTokenProcedure,
-		svc.GetFcmToken,
-		connect.WithSchema(fcmTokenServiceMethods.ByName("GetFcmToken")),
-		connect.WithHandlerOptions(opts...),
-	)
-	fcmTokenServiceCreateFcmTokenHandler := connect.NewUnaryHandler(
-		FcmTokenServiceCreateFcmTokenProcedure,
-		svc.CreateFcmToken,
-		connect.WithSchema(fcmTokenServiceMethods.ByName("CreateFcmToken")),
-		connect.WithHandlerOptions(opts...),
-	)
-	fcmTokenServiceUpdateFcmTokenHandler := connect.NewUnaryHandler(
-		FcmTokenServiceUpdateFcmTokenProcedure,
-		svc.UpdateFcmToken,
-		connect.WithSchema(fcmTokenServiceMethods.ByName("UpdateFcmToken")),
-		connect.WithHandlerOptions(opts...),
-	)
-	fcmTokenServiceDeleteFcmTokenHandler := connect.NewUnaryHandler(
-		FcmTokenServiceDeleteFcmTokenProcedure,
-		svc.DeleteFcmToken,
-		connect.WithSchema(fcmTokenServiceMethods.ByName("DeleteFcmToken")),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/admin.v1.FcmTokenService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case FcmTokenServiceListFcmTokensProcedure:
-			fcmTokenServiceListFcmTokensHandler.ServeHTTP(w, r)
-		case FcmTokenServiceGetFcmTokenProcedure:
-			fcmTokenServiceGetFcmTokenHandler.ServeHTTP(w, r)
-		case FcmTokenServiceCreateFcmTokenProcedure:
-			fcmTokenServiceCreateFcmTokenHandler.ServeHTTP(w, r)
-		case FcmTokenServiceUpdateFcmTokenProcedure:
-			fcmTokenServiceUpdateFcmTokenHandler.ServeHTTP(w, r)
-		case FcmTokenServiceDeleteFcmTokenProcedure:
-			fcmTokenServiceDeleteFcmTokenHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedFcmTokenServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedFcmTokenServiceHandler struct{}
 
-func (UnimplementedFcmTokenServiceHandler) ListFcmTokens(context.Context, *connect.Request[v1.ListFcmTokensRequest]) (*connect.Response[v1.ListFcmTokensResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.FcmTokenService.ListFcmTokens is not implemented"))
+func (UnimplementedFcmTokenServiceHandler) ListFcmTokens(context.Context, *v1.ListFcmTokensRequest) (*v1.ListFcmTokensResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.FcmTokenService.ListFcmTokens is not implemented")
 }
 
-func (UnimplementedFcmTokenServiceHandler) GetFcmToken(context.Context, *connect.Request[v1.GetFcmTokenRequest]) (*connect.Response[v1.GetFcmTokenResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.FcmTokenService.GetFcmToken is not implemented"))
+func (UnimplementedFcmTokenServiceHandler) GetFcmToken(context.Context, *v1.GetFcmTokenRequest) (*v1.GetFcmTokenResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.FcmTokenService.GetFcmToken is not implemented")
 }
 
-func (UnimplementedFcmTokenServiceHandler) CreateFcmToken(context.Context, *connect.Request[v1.CreateFcmTokenRequest]) (*connect.Response[v1.CreateFcmTokenResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.FcmTokenService.CreateFcmToken is not implemented"))
+func (UnimplementedFcmTokenServiceHandler) CreateFcmToken(context.Context, *v1.CreateFcmTokenRequest) (*v1.CreateFcmTokenResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.FcmTokenService.CreateFcmToken is not implemented")
 }
 
-func (UnimplementedFcmTokenServiceHandler) UpdateFcmToken(context.Context, *connect.Request[v1.UpdateFcmTokenRequest]) (*connect.Response[v1.UpdateFcmTokenResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.FcmTokenService.UpdateFcmToken is not implemented"))
+func (UnimplementedFcmTokenServiceHandler) UpdateFcmToken(context.Context, *v1.UpdateFcmTokenRequest) (*v1.UpdateFcmTokenResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.FcmTokenService.UpdateFcmToken is not implemented")
 }
 
-func (UnimplementedFcmTokenServiceHandler) DeleteFcmToken(context.Context, *connect.Request[v1.DeleteFcmTokenRequest]) (*connect.Response[v1.DeleteFcmTokenResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.FcmTokenService.DeleteFcmToken is not implemented"))
+func (UnimplementedFcmTokenServiceHandler) DeleteFcmToken(context.Context, *v1.DeleteFcmTokenRequest) (*v1.DeleteFcmTokenResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.FcmTokenService.DeleteFcmToken is not implemented")
+}
+
+type fcmTokenServiceClient struct {
+	client *connect.Client
+}
+
+func (c *fcmTokenServiceClient) ListFcmTokens(ctx context.Context, req *v1.ListFcmTokensRequest) (*v1.ListFcmTokensResponse, error) {
+	var res v1.ListFcmTokensResponse
+	if err := c.client.CallUnary(ctx, fcmTokenServiceListFcmTokensSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *fcmTokenServiceClient) GetFcmToken(ctx context.Context, req *v1.GetFcmTokenRequest) (*v1.GetFcmTokenResponse, error) {
+	var res v1.GetFcmTokenResponse
+	if err := c.client.CallUnary(ctx, fcmTokenServiceGetFcmTokenSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *fcmTokenServiceClient) CreateFcmToken(ctx context.Context, req *v1.CreateFcmTokenRequest) (*v1.CreateFcmTokenResponse, error) {
+	var res v1.CreateFcmTokenResponse
+	if err := c.client.CallUnary(ctx, fcmTokenServiceCreateFcmTokenSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *fcmTokenServiceClient) UpdateFcmToken(ctx context.Context, req *v1.UpdateFcmTokenRequest) (*v1.UpdateFcmTokenResponse, error) {
+	var res v1.UpdateFcmTokenResponse
+	if err := c.client.CallUnary(ctx, fcmTokenServiceUpdateFcmTokenSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *fcmTokenServiceClient) DeleteFcmToken(ctx context.Context, req *v1.DeleteFcmTokenRequest) (*v1.DeleteFcmTokenResponse, error) {
+	var res v1.DeleteFcmTokenResponse
+	if err := c.client.CallUnary(ctx, fcmTokenServiceDeleteFcmTokenSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type fcmTokenServiceHandler struct{ svc FcmTokenServiceHandler }
+
+func (h fcmTokenServiceHandler) listFcmTokens(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListFcmTokensRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListFcmTokens(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h fcmTokenServiceHandler) getFcmToken(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetFcmTokenRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetFcmToken(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h fcmTokenServiceHandler) createFcmToken(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CreateFcmTokenRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CreateFcmToken(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h fcmTokenServiceHandler) updateFcmToken(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UpdateFcmTokenRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UpdateFcmToken(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h fcmTokenServiceHandler) deleteFcmToken(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeleteFcmTokenRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteFcmToken(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

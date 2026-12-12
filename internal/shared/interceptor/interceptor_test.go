@@ -13,11 +13,23 @@ import (
 	"testing"
 	"time"
 
-	"connectrpc.com/connect"
-	"google.golang.org/protobuf/types/known/emptypb"
+	"connectrpc.com/connect/v2"
+	"connectrpc.com/connect/v2/connecthttp"
 
+	appv1 "github.com/fun-dotto/server/gen/app/v1"
+	"github.com/fun-dotto/server/gen/app/v1/appv1connect"
 	"github.com/fun-dotto/server/internal/shared/logging"
 )
+
+// failingArticleHandler は常に err を返す ArticleService の実装。
+type failingArticleHandler struct {
+	appv1connect.UnimplementedArticleServiceHandler
+	err error
+}
+
+func (h failingArticleHandler) ListArticles(context.Context, *appv1.ListArticlesRequest) (*appv1.ListArticlesResponse, error) {
+	return nil, h.err
+}
 
 // captureLog は slog の既定ロガーの出力を JSON 形式でバッファに書き出すよう差し替え、
 // テスト終了時に元に戻す。slog.SetDefault は log パッケージの出力先とフラグも書き換え、
@@ -37,18 +49,17 @@ func captureLog(t *testing.T) *bytes.Buffer {
 }
 
 func TestTimeout(t *testing.T) {
-	wantRes := connect.NewResponse(&emptypb.Empty{})
 	wantErr := errors.New("boom")
 
 	var gotCtx context.Context
-	next := func(ctx context.Context, _ connect.AnyRequest) (connect.AnyResponse, error) {
+	next := func(ctx context.Context, _ connect.Spec, _ connect.ServerStream) error {
 		gotCtx = ctx
-		return wantRes, wantErr
+		return wantErr
 	}
 
-	res, err := Timeout(time.Minute)(next)(context.Background(), connect.NewRequest(&emptypb.Empty{}))
-	if res != wantRes || !errors.Is(err, wantErr) {
-		t.Errorf("Timeout() = (%v, %v), want (%v, %v)", res, err, wantRes, wantErr)
+	err := Timeout(time.Minute)(next)(context.Background(), connect.Spec{}, nil)
+	if !errors.Is(err, wantErr) {
+		t.Errorf("Timeout() = %v, want %v", err, wantErr)
 	}
 	if _, ok := gotCtx.Deadline(); !ok {
 		t.Error("下流の context に deadline が設定されていない")
@@ -59,27 +70,24 @@ func TestTimeout(t *testing.T) {
 }
 
 func TestTimeoutExceeded(t *testing.T) {
-	next := func(ctx context.Context, _ connect.AnyRequest) (connect.AnyResponse, error) {
+	next := func(ctx context.Context, _ connect.Spec, _ connect.ServerStream) error {
 		<-ctx.Done()
-		return nil, ctx.Err()
+		return ctx.Err()
 	}
 
-	_, err := Timeout(time.Millisecond)(next)(context.Background(), connect.NewRequest(&emptypb.Empty{}))
+	err := Timeout(time.Millisecond)(next)(context.Background(), connect.Spec{}, nil)
 	if !errors.Is(err, context.DeadlineExceeded) {
 		t.Errorf("error = %v, want %v", err, context.DeadlineExceeded)
 	}
 }
 
 func TestRecordError(t *testing.T) {
-	const procedure = "/test.v1.TestService/Call"
-	wantErr := connect.NewError(connect.CodeInternal, errors.New("boom"))
-	handler := connect.NewUnaryHandler(
-		procedure,
-		func(context.Context, *connect.Request[emptypb.Empty]) (*connect.Response[emptypb.Empty], error) {
-			return nil, wantErr
-		},
-		connect.WithInterceptors(RecordError()),
-	)
+	const procedure = appv1connect.ArticleServiceListArticlesProcedure
+	wantErr := connect.NewError(connect.CodeInternal, "boom")
+	server := connect.NewServer(RecordError())
+	appv1connect.RegisterArticleServiceHandler(server, failingArticleHandler{err: wantErr})
+	handler := http.NewServeMux()
+	connecthttp.Mount(handler, server)
 
 	buf := captureLog(t)
 	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, procedure, strings.NewReader("{}"))

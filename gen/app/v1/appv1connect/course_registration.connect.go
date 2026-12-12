@@ -5,20 +5,11 @@
 package appv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/fun-dotto/server/gen/app/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// CourseRegistrationServiceName is the fully-qualified name of the CourseRegistrationService
@@ -26,150 +17,166 @@ const (
 	CourseRegistrationServiceName = "app.v1.CourseRegistrationService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// CourseRegistrationServiceListCourseRegistrationsProcedure is the fully-qualified name of the
+	// CourseRegistrationServiceListCourseRegistrationsProcedure is the procedure name of the
 	// CourseRegistrationService's ListCourseRegistrations RPC.
 	CourseRegistrationServiceListCourseRegistrationsProcedure = "/app.v1.CourseRegistrationService/ListCourseRegistrations"
-	// CourseRegistrationServiceCreateCourseRegistrationProcedure is the fully-qualified name of the
+	// CourseRegistrationServiceCreateCourseRegistrationProcedure is the procedure name of the
 	// CourseRegistrationService's CreateCourseRegistration RPC.
 	CourseRegistrationServiceCreateCourseRegistrationProcedure = "/app.v1.CourseRegistrationService/CreateCourseRegistration"
-	// CourseRegistrationServiceDeleteCourseRegistrationProcedure is the fully-qualified name of the
+	// CourseRegistrationServiceDeleteCourseRegistrationProcedure is the procedure name of the
 	// CourseRegistrationService's DeleteCourseRegistration RPC.
 	CourseRegistrationServiceDeleteCourseRegistrationProcedure = "/app.v1.CourseRegistrationService/DeleteCourseRegistration"
+)
+
+var (
+	courseRegistrationServiceListCourseRegistrationsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_app_v1_course_registration_proto.Services().ByName("CourseRegistrationService").Methods().ByName("ListCourseRegistrations"),
+			Procedure:  CourseRegistrationServiceListCourseRegistrationsProcedure,
+		}
+	})
+	courseRegistrationServiceCreateCourseRegistrationSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_app_v1_course_registration_proto.Services().ByName("CourseRegistrationService").Methods().ByName("CreateCourseRegistration"),
+			Procedure:  CourseRegistrationServiceCreateCourseRegistrationProcedure,
+		}
+	})
+	courseRegistrationServiceDeleteCourseRegistrationSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_app_v1_course_registration_proto.Services().ByName("CourseRegistrationService").Methods().ByName("DeleteCourseRegistration"),
+			Procedure:  CourseRegistrationServiceDeleteCourseRegistrationProcedure,
+		}
+	})
 )
 
 // CourseRegistrationServiceClient is a client for the app.v1.CourseRegistrationService service.
 type CourseRegistrationServiceClient interface {
 	// 履修情報の一覧を取得する。
-	ListCourseRegistrations(context.Context, *connect.Request[v1.ListCourseRegistrationsRequest]) (*connect.Response[v1.ListCourseRegistrationsResponse], error)
+	ListCourseRegistrations(context.Context, *v1.ListCourseRegistrationsRequest) (*v1.ListCourseRegistrationsResponse, error)
 	// 履修情報を作成する。
-	CreateCourseRegistration(context.Context, *connect.Request[v1.CreateCourseRegistrationRequest]) (*connect.Response[v1.CreateCourseRegistrationResponse], error)
+	CreateCourseRegistration(context.Context, *v1.CreateCourseRegistrationRequest) (*v1.CreateCourseRegistrationResponse, error)
 	// 履修情報を削除する。ログイン中のユーザーの履修情報でない場合は PERMISSION_DENIED を返す。
-	DeleteCourseRegistration(context.Context, *connect.Request[v1.DeleteCourseRegistrationRequest]) (*connect.Response[v1.DeleteCourseRegistrationResponse], error)
+	DeleteCourseRegistration(context.Context, *v1.DeleteCourseRegistrationRequest) (*v1.DeleteCourseRegistrationResponse, error)
 }
 
 // NewCourseRegistrationServiceClient constructs a client for the app.v1.CourseRegistrationService
-// service. By default, it uses the Connect protocol with the binary Protobuf Codec, asks for
-// gzipped responses, and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply
-// the connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewCourseRegistrationServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) CourseRegistrationServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	courseRegistrationServiceMethods := v1.File_app_v1_course_registration_proto.Services().ByName("CourseRegistrationService").Methods()
-	return &courseRegistrationServiceClient{
-		listCourseRegistrations: connect.NewClient[v1.ListCourseRegistrationsRequest, v1.ListCourseRegistrationsResponse](
-			httpClient,
-			baseURL+CourseRegistrationServiceListCourseRegistrationsProcedure,
-			connect.WithSchema(courseRegistrationServiceMethods.ByName("ListCourseRegistrations")),
-			connect.WithClientOptions(opts...),
-		),
-		createCourseRegistration: connect.NewClient[v1.CreateCourseRegistrationRequest, v1.CreateCourseRegistrationResponse](
-			httpClient,
-			baseURL+CourseRegistrationServiceCreateCourseRegistrationProcedure,
-			connect.WithSchema(courseRegistrationServiceMethods.ByName("CreateCourseRegistration")),
-			connect.WithClientOptions(opts...),
-		),
-		deleteCourseRegistration: connect.NewClient[v1.DeleteCourseRegistrationRequest, v1.DeleteCourseRegistrationResponse](
-			httpClient,
-			baseURL+CourseRegistrationServiceDeleteCourseRegistrationProcedure,
-			connect.WithSchema(courseRegistrationServiceMethods.ByName("DeleteCourseRegistration")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// courseRegistrationServiceClient implements CourseRegistrationServiceClient.
-type courseRegistrationServiceClient struct {
-	listCourseRegistrations  *connect.Client[v1.ListCourseRegistrationsRequest, v1.ListCourseRegistrationsResponse]
-	createCourseRegistration *connect.Client[v1.CreateCourseRegistrationRequest, v1.CreateCourseRegistrationResponse]
-	deleteCourseRegistration *connect.Client[v1.DeleteCourseRegistrationRequest, v1.DeleteCourseRegistrationResponse]
-}
-
-// ListCourseRegistrations calls app.v1.CourseRegistrationService.ListCourseRegistrations.
-func (c *courseRegistrationServiceClient) ListCourseRegistrations(ctx context.Context, req *connect.Request[v1.ListCourseRegistrationsRequest]) (*connect.Response[v1.ListCourseRegistrationsResponse], error) {
-	return c.listCourseRegistrations.CallUnary(ctx, req)
-}
-
-// CreateCourseRegistration calls app.v1.CourseRegistrationService.CreateCourseRegistration.
-func (c *courseRegistrationServiceClient) CreateCourseRegistration(ctx context.Context, req *connect.Request[v1.CreateCourseRegistrationRequest]) (*connect.Response[v1.CreateCourseRegistrationResponse], error) {
-	return c.createCourseRegistration.CallUnary(ctx, req)
-}
-
-// DeleteCourseRegistration calls app.v1.CourseRegistrationService.DeleteCourseRegistration.
-func (c *courseRegistrationServiceClient) DeleteCourseRegistration(ctx context.Context, req *connect.Request[v1.DeleteCourseRegistrationRequest]) (*connect.Response[v1.DeleteCourseRegistrationResponse], error) {
-	return c.deleteCourseRegistration.CallUnary(ctx, req)
+// service. Multiple service clients may share a single connect.Client.
+func NewCourseRegistrationServiceClient(client *connect.Client) CourseRegistrationServiceClient {
+	return &courseRegistrationServiceClient{client: client}
 }
 
 // CourseRegistrationServiceHandler is an implementation of the app.v1.CourseRegistrationService
 // service.
 type CourseRegistrationServiceHandler interface {
 	// 履修情報の一覧を取得する。
-	ListCourseRegistrations(context.Context, *connect.Request[v1.ListCourseRegistrationsRequest]) (*connect.Response[v1.ListCourseRegistrationsResponse], error)
+	ListCourseRegistrations(context.Context, *v1.ListCourseRegistrationsRequest) (*v1.ListCourseRegistrationsResponse, error)
 	// 履修情報を作成する。
-	CreateCourseRegistration(context.Context, *connect.Request[v1.CreateCourseRegistrationRequest]) (*connect.Response[v1.CreateCourseRegistrationResponse], error)
+	CreateCourseRegistration(context.Context, *v1.CreateCourseRegistrationRequest) (*v1.CreateCourseRegistrationResponse, error)
 	// 履修情報を削除する。ログイン中のユーザーの履修情報でない場合は PERMISSION_DENIED を返す。
-	DeleteCourseRegistration(context.Context, *connect.Request[v1.DeleteCourseRegistrationRequest]) (*connect.Response[v1.DeleteCourseRegistrationResponse], error)
+	DeleteCourseRegistration(context.Context, *v1.DeleteCourseRegistrationRequest) (*v1.DeleteCourseRegistrationResponse, error)
 }
 
-// NewCourseRegistrationServiceHandler builds an HTTP handler from the service implementation. It
-// returns the path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewCourseRegistrationServiceHandler(svc CourseRegistrationServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	courseRegistrationServiceMethods := v1.File_app_v1_course_registration_proto.Services().ByName("CourseRegistrationService").Methods()
-	courseRegistrationServiceListCourseRegistrationsHandler := connect.NewUnaryHandler(
-		CourseRegistrationServiceListCourseRegistrationsProcedure,
-		svc.ListCourseRegistrations,
-		connect.WithSchema(courseRegistrationServiceMethods.ByName("ListCourseRegistrations")),
-		connect.WithHandlerOptions(opts...),
+// RegisterCourseRegistrationServiceHandler registers svc as the app.v1.CourseRegistrationService
+// implementation on server.
+func RegisterCourseRegistrationServiceHandler(server *connect.Server, svc CourseRegistrationServiceHandler) {
+	adapter := courseRegistrationServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: courseRegistrationServiceListCourseRegistrationsSpec(), Handler: adapter.listCourseRegistrations},
+		connect.Method{Spec: courseRegistrationServiceCreateCourseRegistrationSpec(), Handler: adapter.createCourseRegistration},
+		connect.Method{Spec: courseRegistrationServiceDeleteCourseRegistrationSpec(), Handler: adapter.deleteCourseRegistration},
 	)
-	courseRegistrationServiceCreateCourseRegistrationHandler := connect.NewUnaryHandler(
-		CourseRegistrationServiceCreateCourseRegistrationProcedure,
-		svc.CreateCourseRegistration,
-		connect.WithSchema(courseRegistrationServiceMethods.ByName("CreateCourseRegistration")),
-		connect.WithHandlerOptions(opts...),
-	)
-	courseRegistrationServiceDeleteCourseRegistrationHandler := connect.NewUnaryHandler(
-		CourseRegistrationServiceDeleteCourseRegistrationProcedure,
-		svc.DeleteCourseRegistration,
-		connect.WithSchema(courseRegistrationServiceMethods.ByName("DeleteCourseRegistration")),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/app.v1.CourseRegistrationService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case CourseRegistrationServiceListCourseRegistrationsProcedure:
-			courseRegistrationServiceListCourseRegistrationsHandler.ServeHTTP(w, r)
-		case CourseRegistrationServiceCreateCourseRegistrationProcedure:
-			courseRegistrationServiceCreateCourseRegistrationHandler.ServeHTTP(w, r)
-		case CourseRegistrationServiceDeleteCourseRegistrationProcedure:
-			courseRegistrationServiceDeleteCourseRegistrationHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedCourseRegistrationServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedCourseRegistrationServiceHandler struct{}
 
-func (UnimplementedCourseRegistrationServiceHandler) ListCourseRegistrations(context.Context, *connect.Request[v1.ListCourseRegistrationsRequest]) (*connect.Response[v1.ListCourseRegistrationsResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("app.v1.CourseRegistrationService.ListCourseRegistrations is not implemented"))
+func (UnimplementedCourseRegistrationServiceHandler) ListCourseRegistrations(context.Context, *v1.ListCourseRegistrationsRequest) (*v1.ListCourseRegistrationsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "app.v1.CourseRegistrationService.ListCourseRegistrations is not implemented")
 }
 
-func (UnimplementedCourseRegistrationServiceHandler) CreateCourseRegistration(context.Context, *connect.Request[v1.CreateCourseRegistrationRequest]) (*connect.Response[v1.CreateCourseRegistrationResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("app.v1.CourseRegistrationService.CreateCourseRegistration is not implemented"))
+func (UnimplementedCourseRegistrationServiceHandler) CreateCourseRegistration(context.Context, *v1.CreateCourseRegistrationRequest) (*v1.CreateCourseRegistrationResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "app.v1.CourseRegistrationService.CreateCourseRegistration is not implemented")
 }
 
-func (UnimplementedCourseRegistrationServiceHandler) DeleteCourseRegistration(context.Context, *connect.Request[v1.DeleteCourseRegistrationRequest]) (*connect.Response[v1.DeleteCourseRegistrationResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("app.v1.CourseRegistrationService.DeleteCourseRegistration is not implemented"))
+func (UnimplementedCourseRegistrationServiceHandler) DeleteCourseRegistration(context.Context, *v1.DeleteCourseRegistrationRequest) (*v1.DeleteCourseRegistrationResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "app.v1.CourseRegistrationService.DeleteCourseRegistration is not implemented")
+}
+
+type courseRegistrationServiceClient struct {
+	client *connect.Client
+}
+
+func (c *courseRegistrationServiceClient) ListCourseRegistrations(ctx context.Context, req *v1.ListCourseRegistrationsRequest) (*v1.ListCourseRegistrationsResponse, error) {
+	var res v1.ListCourseRegistrationsResponse
+	if err := c.client.CallUnary(ctx, courseRegistrationServiceListCourseRegistrationsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *courseRegistrationServiceClient) CreateCourseRegistration(ctx context.Context, req *v1.CreateCourseRegistrationRequest) (*v1.CreateCourseRegistrationResponse, error) {
+	var res v1.CreateCourseRegistrationResponse
+	if err := c.client.CallUnary(ctx, courseRegistrationServiceCreateCourseRegistrationSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *courseRegistrationServiceClient) DeleteCourseRegistration(ctx context.Context, req *v1.DeleteCourseRegistrationRequest) (*v1.DeleteCourseRegistrationResponse, error) {
+	var res v1.DeleteCourseRegistrationResponse
+	if err := c.client.CallUnary(ctx, courseRegistrationServiceDeleteCourseRegistrationSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type courseRegistrationServiceHandler struct {
+	svc CourseRegistrationServiceHandler
+}
+
+func (h courseRegistrationServiceHandler) listCourseRegistrations(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListCourseRegistrationsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListCourseRegistrations(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h courseRegistrationServiceHandler) createCourseRegistration(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CreateCourseRegistrationRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CreateCourseRegistration(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h courseRegistrationServiceHandler) deleteCourseRegistration(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeleteCourseRegistrationRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteCourseRegistration(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

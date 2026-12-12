@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	appv1 "github.com/fun-dotto/server/gen/app/v1"
 	"github.com/fun-dotto/server/internal/shared/academiccalendar"
@@ -42,7 +42,7 @@ func TestListArticles(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			h := New(nil, academiccalendar.Calendar{}, tt.articles, "https://fun-dotto.com")
-			res, err := h.ListArticles(context.Background(), connect.NewRequest(&appv1.ListArticlesRequest{}))
+			res, err := h.ListArticles(context.Background(), &appv1.ListArticlesRequest{})
 			if tt.wantCode != 0 {
 				wantCode(t, err, tt.wantCode)
 				return
@@ -50,7 +50,7 @@ func TestListArticles(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			got := res.Msg.GetArticles()
+			got := res.GetArticles()
 			if len(got) != 1 || got[0].GetId() != tt.want.GetId() || got[0].GetUrl() != tt.want.GetUrl() ||
 				got[0].GetTitle() != tt.want.GetTitle() || !got[0].GetPublishTime().AsTime().Equal(published) {
 				t.Errorf("got %v, want %v", got, tt.want)

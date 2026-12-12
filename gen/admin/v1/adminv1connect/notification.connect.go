@@ -5,231 +5,252 @@
 package adminv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/fun-dotto/server/gen/admin/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// NotificationServiceName is the fully-qualified name of the NotificationService service.
 	NotificationServiceName = "admin.v1.NotificationService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// NotificationServiceListNotificationsProcedure is the fully-qualified name of the
-	// NotificationService's ListNotifications RPC.
+	// NotificationServiceListNotificationsProcedure is the procedure name of the NotificationService's
+	// ListNotifications RPC.
 	NotificationServiceListNotificationsProcedure = "/admin.v1.NotificationService/ListNotifications"
-	// NotificationServiceGetNotificationProcedure is the fully-qualified name of the
-	// NotificationService's GetNotification RPC.
+	// NotificationServiceGetNotificationProcedure is the procedure name of the NotificationService's
+	// GetNotification RPC.
 	NotificationServiceGetNotificationProcedure = "/admin.v1.NotificationService/GetNotification"
-	// NotificationServiceCreateNotificationProcedure is the fully-qualified name of the
-	// NotificationService's CreateNotification RPC.
+	// NotificationServiceCreateNotificationProcedure is the procedure name of the NotificationService's
+	// CreateNotification RPC.
 	NotificationServiceCreateNotificationProcedure = "/admin.v1.NotificationService/CreateNotification"
-	// NotificationServiceUpdateNotificationProcedure is the fully-qualified name of the
-	// NotificationService's UpdateNotification RPC.
+	// NotificationServiceUpdateNotificationProcedure is the procedure name of the NotificationService's
+	// UpdateNotification RPC.
 	NotificationServiceUpdateNotificationProcedure = "/admin.v1.NotificationService/UpdateNotification"
-	// NotificationServiceDeleteNotificationProcedure is the fully-qualified name of the
-	// NotificationService's DeleteNotification RPC.
+	// NotificationServiceDeleteNotificationProcedure is the procedure name of the NotificationService's
+	// DeleteNotification RPC.
 	NotificationServiceDeleteNotificationProcedure = "/admin.v1.NotificationService/DeleteNotification"
+)
+
+var (
+	notificationServiceListNotificationsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_notification_proto.Services().ByName("NotificationService").Methods().ByName("ListNotifications"),
+			Procedure:  NotificationServiceListNotificationsProcedure,
+		}
+	})
+	notificationServiceGetNotificationSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_notification_proto.Services().ByName("NotificationService").Methods().ByName("GetNotification"),
+			Procedure:  NotificationServiceGetNotificationProcedure,
+		}
+	})
+	notificationServiceCreateNotificationSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_notification_proto.Services().ByName("NotificationService").Methods().ByName("CreateNotification"),
+			Procedure:  NotificationServiceCreateNotificationProcedure,
+		}
+	})
+	notificationServiceUpdateNotificationSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_notification_proto.Services().ByName("NotificationService").Methods().ByName("UpdateNotification"),
+			Procedure:  NotificationServiceUpdateNotificationProcedure,
+		}
+	})
+	notificationServiceDeleteNotificationSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_notification_proto.Services().ByName("NotificationService").Methods().ByName("DeleteNotification"),
+			Procedure:  NotificationServiceDeleteNotificationProcedure,
+		}
+	})
 )
 
 // NotificationServiceClient is a client for the admin.v1.NotificationService service.
 type NotificationServiceClient interface {
 	// 通知の一覧を取得する。
-	ListNotifications(context.Context, *connect.Request[v1.ListNotificationsRequest]) (*connect.Response[v1.ListNotificationsResponse], error)
+	ListNotifications(context.Context, *v1.ListNotificationsRequest) (*v1.ListNotificationsResponse, error)
 	// 通知を取得する。
-	GetNotification(context.Context, *connect.Request[v1.GetNotificationRequest]) (*connect.Response[v1.GetNotificationResponse], error)
+	GetNotification(context.Context, *v1.GetNotificationRequest) (*v1.GetNotificationResponse, error)
 	// 通知を作成する。
-	CreateNotification(context.Context, *connect.Request[v1.CreateNotificationRequest]) (*connect.Response[v1.CreateNotificationResponse], error)
+	CreateNotification(context.Context, *v1.CreateNotificationRequest) (*v1.CreateNotificationResponse, error)
 	// 通知を更新する。
-	UpdateNotification(context.Context, *connect.Request[v1.UpdateNotificationRequest]) (*connect.Response[v1.UpdateNotificationResponse], error)
+	UpdateNotification(context.Context, *v1.UpdateNotificationRequest) (*v1.UpdateNotificationResponse, error)
 	// 通知を削除する。
-	DeleteNotification(context.Context, *connect.Request[v1.DeleteNotificationRequest]) (*connect.Response[v1.DeleteNotificationResponse], error)
+	DeleteNotification(context.Context, *v1.DeleteNotificationRequest) (*v1.DeleteNotificationResponse, error)
 }
 
-// NewNotificationServiceClient constructs a client for the admin.v1.NotificationService service. By
-// default, it uses the Connect protocol with the binary Protobuf Codec, asks for gzipped responses,
-// and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the
-// connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewNotificationServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) NotificationServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	notificationServiceMethods := v1.File_admin_v1_notification_proto.Services().ByName("NotificationService").Methods()
-	return &notificationServiceClient{
-		listNotifications: connect.NewClient[v1.ListNotificationsRequest, v1.ListNotificationsResponse](
-			httpClient,
-			baseURL+NotificationServiceListNotificationsProcedure,
-			connect.WithSchema(notificationServiceMethods.ByName("ListNotifications")),
-			connect.WithClientOptions(opts...),
-		),
-		getNotification: connect.NewClient[v1.GetNotificationRequest, v1.GetNotificationResponse](
-			httpClient,
-			baseURL+NotificationServiceGetNotificationProcedure,
-			connect.WithSchema(notificationServiceMethods.ByName("GetNotification")),
-			connect.WithClientOptions(opts...),
-		),
-		createNotification: connect.NewClient[v1.CreateNotificationRequest, v1.CreateNotificationResponse](
-			httpClient,
-			baseURL+NotificationServiceCreateNotificationProcedure,
-			connect.WithSchema(notificationServiceMethods.ByName("CreateNotification")),
-			connect.WithClientOptions(opts...),
-		),
-		updateNotification: connect.NewClient[v1.UpdateNotificationRequest, v1.UpdateNotificationResponse](
-			httpClient,
-			baseURL+NotificationServiceUpdateNotificationProcedure,
-			connect.WithSchema(notificationServiceMethods.ByName("UpdateNotification")),
-			connect.WithClientOptions(opts...),
-		),
-		deleteNotification: connect.NewClient[v1.DeleteNotificationRequest, v1.DeleteNotificationResponse](
-			httpClient,
-			baseURL+NotificationServiceDeleteNotificationProcedure,
-			connect.WithSchema(notificationServiceMethods.ByName("DeleteNotification")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// notificationServiceClient implements NotificationServiceClient.
-type notificationServiceClient struct {
-	listNotifications  *connect.Client[v1.ListNotificationsRequest, v1.ListNotificationsResponse]
-	getNotification    *connect.Client[v1.GetNotificationRequest, v1.GetNotificationResponse]
-	createNotification *connect.Client[v1.CreateNotificationRequest, v1.CreateNotificationResponse]
-	updateNotification *connect.Client[v1.UpdateNotificationRequest, v1.UpdateNotificationResponse]
-	deleteNotification *connect.Client[v1.DeleteNotificationRequest, v1.DeleteNotificationResponse]
-}
-
-// ListNotifications calls admin.v1.NotificationService.ListNotifications.
-func (c *notificationServiceClient) ListNotifications(ctx context.Context, req *connect.Request[v1.ListNotificationsRequest]) (*connect.Response[v1.ListNotificationsResponse], error) {
-	return c.listNotifications.CallUnary(ctx, req)
-}
-
-// GetNotification calls admin.v1.NotificationService.GetNotification.
-func (c *notificationServiceClient) GetNotification(ctx context.Context, req *connect.Request[v1.GetNotificationRequest]) (*connect.Response[v1.GetNotificationResponse], error) {
-	return c.getNotification.CallUnary(ctx, req)
-}
-
-// CreateNotification calls admin.v1.NotificationService.CreateNotification.
-func (c *notificationServiceClient) CreateNotification(ctx context.Context, req *connect.Request[v1.CreateNotificationRequest]) (*connect.Response[v1.CreateNotificationResponse], error) {
-	return c.createNotification.CallUnary(ctx, req)
-}
-
-// UpdateNotification calls admin.v1.NotificationService.UpdateNotification.
-func (c *notificationServiceClient) UpdateNotification(ctx context.Context, req *connect.Request[v1.UpdateNotificationRequest]) (*connect.Response[v1.UpdateNotificationResponse], error) {
-	return c.updateNotification.CallUnary(ctx, req)
-}
-
-// DeleteNotification calls admin.v1.NotificationService.DeleteNotification.
-func (c *notificationServiceClient) DeleteNotification(ctx context.Context, req *connect.Request[v1.DeleteNotificationRequest]) (*connect.Response[v1.DeleteNotificationResponse], error) {
-	return c.deleteNotification.CallUnary(ctx, req)
+// NewNotificationServiceClient constructs a client for the admin.v1.NotificationService service.
+// Multiple service clients may share a single connect.Client.
+func NewNotificationServiceClient(client *connect.Client) NotificationServiceClient {
+	return &notificationServiceClient{client: client}
 }
 
 // NotificationServiceHandler is an implementation of the admin.v1.NotificationService service.
 type NotificationServiceHandler interface {
 	// 通知の一覧を取得する。
-	ListNotifications(context.Context, *connect.Request[v1.ListNotificationsRequest]) (*connect.Response[v1.ListNotificationsResponse], error)
+	ListNotifications(context.Context, *v1.ListNotificationsRequest) (*v1.ListNotificationsResponse, error)
 	// 通知を取得する。
-	GetNotification(context.Context, *connect.Request[v1.GetNotificationRequest]) (*connect.Response[v1.GetNotificationResponse], error)
+	GetNotification(context.Context, *v1.GetNotificationRequest) (*v1.GetNotificationResponse, error)
 	// 通知を作成する。
-	CreateNotification(context.Context, *connect.Request[v1.CreateNotificationRequest]) (*connect.Response[v1.CreateNotificationResponse], error)
+	CreateNotification(context.Context, *v1.CreateNotificationRequest) (*v1.CreateNotificationResponse, error)
 	// 通知を更新する。
-	UpdateNotification(context.Context, *connect.Request[v1.UpdateNotificationRequest]) (*connect.Response[v1.UpdateNotificationResponse], error)
+	UpdateNotification(context.Context, *v1.UpdateNotificationRequest) (*v1.UpdateNotificationResponse, error)
 	// 通知を削除する。
-	DeleteNotification(context.Context, *connect.Request[v1.DeleteNotificationRequest]) (*connect.Response[v1.DeleteNotificationResponse], error)
+	DeleteNotification(context.Context, *v1.DeleteNotificationRequest) (*v1.DeleteNotificationResponse, error)
 }
 
-// NewNotificationServiceHandler builds an HTTP handler from the service implementation. It returns
-// the path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewNotificationServiceHandler(svc NotificationServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	notificationServiceMethods := v1.File_admin_v1_notification_proto.Services().ByName("NotificationService").Methods()
-	notificationServiceListNotificationsHandler := connect.NewUnaryHandler(
-		NotificationServiceListNotificationsProcedure,
-		svc.ListNotifications,
-		connect.WithSchema(notificationServiceMethods.ByName("ListNotifications")),
-		connect.WithHandlerOptions(opts...),
+// RegisterNotificationServiceHandler registers svc as the admin.v1.NotificationService
+// implementation on server.
+func RegisterNotificationServiceHandler(server *connect.Server, svc NotificationServiceHandler) {
+	adapter := notificationServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: notificationServiceListNotificationsSpec(), Handler: adapter.listNotifications},
+		connect.Method{Spec: notificationServiceGetNotificationSpec(), Handler: adapter.getNotification},
+		connect.Method{Spec: notificationServiceCreateNotificationSpec(), Handler: adapter.createNotification},
+		connect.Method{Spec: notificationServiceUpdateNotificationSpec(), Handler: adapter.updateNotification},
+		connect.Method{Spec: notificationServiceDeleteNotificationSpec(), Handler: adapter.deleteNotification},
 	)
-	notificationServiceGetNotificationHandler := connect.NewUnaryHandler(
-		NotificationServiceGetNotificationProcedure,
-		svc.GetNotification,
-		connect.WithSchema(notificationServiceMethods.ByName("GetNotification")),
-		connect.WithHandlerOptions(opts...),
-	)
-	notificationServiceCreateNotificationHandler := connect.NewUnaryHandler(
-		NotificationServiceCreateNotificationProcedure,
-		svc.CreateNotification,
-		connect.WithSchema(notificationServiceMethods.ByName("CreateNotification")),
-		connect.WithHandlerOptions(opts...),
-	)
-	notificationServiceUpdateNotificationHandler := connect.NewUnaryHandler(
-		NotificationServiceUpdateNotificationProcedure,
-		svc.UpdateNotification,
-		connect.WithSchema(notificationServiceMethods.ByName("UpdateNotification")),
-		connect.WithHandlerOptions(opts...),
-	)
-	notificationServiceDeleteNotificationHandler := connect.NewUnaryHandler(
-		NotificationServiceDeleteNotificationProcedure,
-		svc.DeleteNotification,
-		connect.WithSchema(notificationServiceMethods.ByName("DeleteNotification")),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/admin.v1.NotificationService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case NotificationServiceListNotificationsProcedure:
-			notificationServiceListNotificationsHandler.ServeHTTP(w, r)
-		case NotificationServiceGetNotificationProcedure:
-			notificationServiceGetNotificationHandler.ServeHTTP(w, r)
-		case NotificationServiceCreateNotificationProcedure:
-			notificationServiceCreateNotificationHandler.ServeHTTP(w, r)
-		case NotificationServiceUpdateNotificationProcedure:
-			notificationServiceUpdateNotificationHandler.ServeHTTP(w, r)
-		case NotificationServiceDeleteNotificationProcedure:
-			notificationServiceDeleteNotificationHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedNotificationServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedNotificationServiceHandler struct{}
 
-func (UnimplementedNotificationServiceHandler) ListNotifications(context.Context, *connect.Request[v1.ListNotificationsRequest]) (*connect.Response[v1.ListNotificationsResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.NotificationService.ListNotifications is not implemented"))
+func (UnimplementedNotificationServiceHandler) ListNotifications(context.Context, *v1.ListNotificationsRequest) (*v1.ListNotificationsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.NotificationService.ListNotifications is not implemented")
 }
 
-func (UnimplementedNotificationServiceHandler) GetNotification(context.Context, *connect.Request[v1.GetNotificationRequest]) (*connect.Response[v1.GetNotificationResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.NotificationService.GetNotification is not implemented"))
+func (UnimplementedNotificationServiceHandler) GetNotification(context.Context, *v1.GetNotificationRequest) (*v1.GetNotificationResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.NotificationService.GetNotification is not implemented")
 }
 
-func (UnimplementedNotificationServiceHandler) CreateNotification(context.Context, *connect.Request[v1.CreateNotificationRequest]) (*connect.Response[v1.CreateNotificationResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.NotificationService.CreateNotification is not implemented"))
+func (UnimplementedNotificationServiceHandler) CreateNotification(context.Context, *v1.CreateNotificationRequest) (*v1.CreateNotificationResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.NotificationService.CreateNotification is not implemented")
 }
 
-func (UnimplementedNotificationServiceHandler) UpdateNotification(context.Context, *connect.Request[v1.UpdateNotificationRequest]) (*connect.Response[v1.UpdateNotificationResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.NotificationService.UpdateNotification is not implemented"))
+func (UnimplementedNotificationServiceHandler) UpdateNotification(context.Context, *v1.UpdateNotificationRequest) (*v1.UpdateNotificationResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.NotificationService.UpdateNotification is not implemented")
 }
 
-func (UnimplementedNotificationServiceHandler) DeleteNotification(context.Context, *connect.Request[v1.DeleteNotificationRequest]) (*connect.Response[v1.DeleteNotificationResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.NotificationService.DeleteNotification is not implemented"))
+func (UnimplementedNotificationServiceHandler) DeleteNotification(context.Context, *v1.DeleteNotificationRequest) (*v1.DeleteNotificationResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.NotificationService.DeleteNotification is not implemented")
+}
+
+type notificationServiceClient struct {
+	client *connect.Client
+}
+
+func (c *notificationServiceClient) ListNotifications(ctx context.Context, req *v1.ListNotificationsRequest) (*v1.ListNotificationsResponse, error) {
+	var res v1.ListNotificationsResponse
+	if err := c.client.CallUnary(ctx, notificationServiceListNotificationsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *notificationServiceClient) GetNotification(ctx context.Context, req *v1.GetNotificationRequest) (*v1.GetNotificationResponse, error) {
+	var res v1.GetNotificationResponse
+	if err := c.client.CallUnary(ctx, notificationServiceGetNotificationSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *notificationServiceClient) CreateNotification(ctx context.Context, req *v1.CreateNotificationRequest) (*v1.CreateNotificationResponse, error) {
+	var res v1.CreateNotificationResponse
+	if err := c.client.CallUnary(ctx, notificationServiceCreateNotificationSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *notificationServiceClient) UpdateNotification(ctx context.Context, req *v1.UpdateNotificationRequest) (*v1.UpdateNotificationResponse, error) {
+	var res v1.UpdateNotificationResponse
+	if err := c.client.CallUnary(ctx, notificationServiceUpdateNotificationSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *notificationServiceClient) DeleteNotification(ctx context.Context, req *v1.DeleteNotificationRequest) (*v1.DeleteNotificationResponse, error) {
+	var res v1.DeleteNotificationResponse
+	if err := c.client.CallUnary(ctx, notificationServiceDeleteNotificationSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type notificationServiceHandler struct{ svc NotificationServiceHandler }
+
+func (h notificationServiceHandler) listNotifications(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListNotificationsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListNotifications(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h notificationServiceHandler) getNotification(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetNotificationRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetNotification(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h notificationServiceHandler) createNotification(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CreateNotificationRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CreateNotification(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h notificationServiceHandler) updateNotification(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UpdateNotificationRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UpdateNotification(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h notificationServiceHandler) deleteNotification(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeleteNotificationRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteNotification(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

@@ -5,231 +5,252 @@
 package adminv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/fun-dotto/server/gen/admin/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// StopTimeServiceName is the fully-qualified name of the StopTimeService service.
 	StopTimeServiceName = "admin.v1.StopTimeService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// StopTimeServiceListStopTimesProcedure is the fully-qualified name of the StopTimeService's
+	// StopTimeServiceListStopTimesProcedure is the procedure name of the StopTimeService's
 	// ListStopTimes RPC.
 	StopTimeServiceListStopTimesProcedure = "/admin.v1.StopTimeService/ListStopTimes"
-	// StopTimeServiceGetStopTimeProcedure is the fully-qualified name of the StopTimeService's
-	// GetStopTime RPC.
+	// StopTimeServiceGetStopTimeProcedure is the procedure name of the StopTimeService's GetStopTime
+	// RPC.
 	StopTimeServiceGetStopTimeProcedure = "/admin.v1.StopTimeService/GetStopTime"
-	// StopTimeServiceCreateStopTimeProcedure is the fully-qualified name of the StopTimeService's
+	// StopTimeServiceCreateStopTimeProcedure is the procedure name of the StopTimeService's
 	// CreateStopTime RPC.
 	StopTimeServiceCreateStopTimeProcedure = "/admin.v1.StopTimeService/CreateStopTime"
-	// StopTimeServiceUpdateStopTimeProcedure is the fully-qualified name of the StopTimeService's
+	// StopTimeServiceUpdateStopTimeProcedure is the procedure name of the StopTimeService's
 	// UpdateStopTime RPC.
 	StopTimeServiceUpdateStopTimeProcedure = "/admin.v1.StopTimeService/UpdateStopTime"
-	// StopTimeServiceDeleteStopTimeProcedure is the fully-qualified name of the StopTimeService's
+	// StopTimeServiceDeleteStopTimeProcedure is the procedure name of the StopTimeService's
 	// DeleteStopTime RPC.
 	StopTimeServiceDeleteStopTimeProcedure = "/admin.v1.StopTimeService/DeleteStopTime"
+)
+
+var (
+	stopTimeServiceListStopTimesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_stop_time_proto.Services().ByName("StopTimeService").Methods().ByName("ListStopTimes"),
+			Procedure:  StopTimeServiceListStopTimesProcedure,
+		}
+	})
+	stopTimeServiceGetStopTimeSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_stop_time_proto.Services().ByName("StopTimeService").Methods().ByName("GetStopTime"),
+			Procedure:  StopTimeServiceGetStopTimeProcedure,
+		}
+	})
+	stopTimeServiceCreateStopTimeSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_stop_time_proto.Services().ByName("StopTimeService").Methods().ByName("CreateStopTime"),
+			Procedure:  StopTimeServiceCreateStopTimeProcedure,
+		}
+	})
+	stopTimeServiceUpdateStopTimeSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_stop_time_proto.Services().ByName("StopTimeService").Methods().ByName("UpdateStopTime"),
+			Procedure:  StopTimeServiceUpdateStopTimeProcedure,
+		}
+	})
+	stopTimeServiceDeleteStopTimeSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_stop_time_proto.Services().ByName("StopTimeService").Methods().ByName("DeleteStopTime"),
+			Procedure:  StopTimeServiceDeleteStopTimeProcedure,
+		}
+	})
 )
 
 // StopTimeServiceClient is a client for the admin.v1.StopTimeService service.
 type StopTimeServiceClient interface {
 	// 通過時刻情報（GTFS の stop_times）の一覧を取得する。
-	ListStopTimes(context.Context, *connect.Request[v1.ListStopTimesRequest]) (*connect.Response[v1.ListStopTimesResponse], error)
+	ListStopTimes(context.Context, *v1.ListStopTimesRequest) (*v1.ListStopTimesResponse, error)
 	// 通過時刻情報（GTFS の stop_times）を取得する。
-	GetStopTime(context.Context, *connect.Request[v1.GetStopTimeRequest]) (*connect.Response[v1.GetStopTimeResponse], error)
+	GetStopTime(context.Context, *v1.GetStopTimeRequest) (*v1.GetStopTimeResponse, error)
 	// 通過時刻情報（GTFS の stop_times）を作成する。
-	CreateStopTime(context.Context, *connect.Request[v1.CreateStopTimeRequest]) (*connect.Response[v1.CreateStopTimeResponse], error)
+	CreateStopTime(context.Context, *v1.CreateStopTimeRequest) (*v1.CreateStopTimeResponse, error)
 	// 通過時刻情報（GTFS の stop_times）を更新する。
-	UpdateStopTime(context.Context, *connect.Request[v1.UpdateStopTimeRequest]) (*connect.Response[v1.UpdateStopTimeResponse], error)
+	UpdateStopTime(context.Context, *v1.UpdateStopTimeRequest) (*v1.UpdateStopTimeResponse, error)
 	// 通過時刻情報（GTFS の stop_times）を削除する。
-	DeleteStopTime(context.Context, *connect.Request[v1.DeleteStopTimeRequest]) (*connect.Response[v1.DeleteStopTimeResponse], error)
+	DeleteStopTime(context.Context, *v1.DeleteStopTimeRequest) (*v1.DeleteStopTimeResponse, error)
 }
 
-// NewStopTimeServiceClient constructs a client for the admin.v1.StopTimeService service. By
-// default, it uses the Connect protocol with the binary Protobuf Codec, asks for gzipped responses,
-// and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the
-// connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewStopTimeServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) StopTimeServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	stopTimeServiceMethods := v1.File_admin_v1_stop_time_proto.Services().ByName("StopTimeService").Methods()
-	return &stopTimeServiceClient{
-		listStopTimes: connect.NewClient[v1.ListStopTimesRequest, v1.ListStopTimesResponse](
-			httpClient,
-			baseURL+StopTimeServiceListStopTimesProcedure,
-			connect.WithSchema(stopTimeServiceMethods.ByName("ListStopTimes")),
-			connect.WithClientOptions(opts...),
-		),
-		getStopTime: connect.NewClient[v1.GetStopTimeRequest, v1.GetStopTimeResponse](
-			httpClient,
-			baseURL+StopTimeServiceGetStopTimeProcedure,
-			connect.WithSchema(stopTimeServiceMethods.ByName("GetStopTime")),
-			connect.WithClientOptions(opts...),
-		),
-		createStopTime: connect.NewClient[v1.CreateStopTimeRequest, v1.CreateStopTimeResponse](
-			httpClient,
-			baseURL+StopTimeServiceCreateStopTimeProcedure,
-			connect.WithSchema(stopTimeServiceMethods.ByName("CreateStopTime")),
-			connect.WithClientOptions(opts...),
-		),
-		updateStopTime: connect.NewClient[v1.UpdateStopTimeRequest, v1.UpdateStopTimeResponse](
-			httpClient,
-			baseURL+StopTimeServiceUpdateStopTimeProcedure,
-			connect.WithSchema(stopTimeServiceMethods.ByName("UpdateStopTime")),
-			connect.WithClientOptions(opts...),
-		),
-		deleteStopTime: connect.NewClient[v1.DeleteStopTimeRequest, v1.DeleteStopTimeResponse](
-			httpClient,
-			baseURL+StopTimeServiceDeleteStopTimeProcedure,
-			connect.WithSchema(stopTimeServiceMethods.ByName("DeleteStopTime")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// stopTimeServiceClient implements StopTimeServiceClient.
-type stopTimeServiceClient struct {
-	listStopTimes  *connect.Client[v1.ListStopTimesRequest, v1.ListStopTimesResponse]
-	getStopTime    *connect.Client[v1.GetStopTimeRequest, v1.GetStopTimeResponse]
-	createStopTime *connect.Client[v1.CreateStopTimeRequest, v1.CreateStopTimeResponse]
-	updateStopTime *connect.Client[v1.UpdateStopTimeRequest, v1.UpdateStopTimeResponse]
-	deleteStopTime *connect.Client[v1.DeleteStopTimeRequest, v1.DeleteStopTimeResponse]
-}
-
-// ListStopTimes calls admin.v1.StopTimeService.ListStopTimes.
-func (c *stopTimeServiceClient) ListStopTimes(ctx context.Context, req *connect.Request[v1.ListStopTimesRequest]) (*connect.Response[v1.ListStopTimesResponse], error) {
-	return c.listStopTimes.CallUnary(ctx, req)
-}
-
-// GetStopTime calls admin.v1.StopTimeService.GetStopTime.
-func (c *stopTimeServiceClient) GetStopTime(ctx context.Context, req *connect.Request[v1.GetStopTimeRequest]) (*connect.Response[v1.GetStopTimeResponse], error) {
-	return c.getStopTime.CallUnary(ctx, req)
-}
-
-// CreateStopTime calls admin.v1.StopTimeService.CreateStopTime.
-func (c *stopTimeServiceClient) CreateStopTime(ctx context.Context, req *connect.Request[v1.CreateStopTimeRequest]) (*connect.Response[v1.CreateStopTimeResponse], error) {
-	return c.createStopTime.CallUnary(ctx, req)
-}
-
-// UpdateStopTime calls admin.v1.StopTimeService.UpdateStopTime.
-func (c *stopTimeServiceClient) UpdateStopTime(ctx context.Context, req *connect.Request[v1.UpdateStopTimeRequest]) (*connect.Response[v1.UpdateStopTimeResponse], error) {
-	return c.updateStopTime.CallUnary(ctx, req)
-}
-
-// DeleteStopTime calls admin.v1.StopTimeService.DeleteStopTime.
-func (c *stopTimeServiceClient) DeleteStopTime(ctx context.Context, req *connect.Request[v1.DeleteStopTimeRequest]) (*connect.Response[v1.DeleteStopTimeResponse], error) {
-	return c.deleteStopTime.CallUnary(ctx, req)
+// NewStopTimeServiceClient constructs a client for the admin.v1.StopTimeService service. Multiple
+// service clients may share a single connect.Client.
+func NewStopTimeServiceClient(client *connect.Client) StopTimeServiceClient {
+	return &stopTimeServiceClient{client: client}
 }
 
 // StopTimeServiceHandler is an implementation of the admin.v1.StopTimeService service.
 type StopTimeServiceHandler interface {
 	// 通過時刻情報（GTFS の stop_times）の一覧を取得する。
-	ListStopTimes(context.Context, *connect.Request[v1.ListStopTimesRequest]) (*connect.Response[v1.ListStopTimesResponse], error)
+	ListStopTimes(context.Context, *v1.ListStopTimesRequest) (*v1.ListStopTimesResponse, error)
 	// 通過時刻情報（GTFS の stop_times）を取得する。
-	GetStopTime(context.Context, *connect.Request[v1.GetStopTimeRequest]) (*connect.Response[v1.GetStopTimeResponse], error)
+	GetStopTime(context.Context, *v1.GetStopTimeRequest) (*v1.GetStopTimeResponse, error)
 	// 通過時刻情報（GTFS の stop_times）を作成する。
-	CreateStopTime(context.Context, *connect.Request[v1.CreateStopTimeRequest]) (*connect.Response[v1.CreateStopTimeResponse], error)
+	CreateStopTime(context.Context, *v1.CreateStopTimeRequest) (*v1.CreateStopTimeResponse, error)
 	// 通過時刻情報（GTFS の stop_times）を更新する。
-	UpdateStopTime(context.Context, *connect.Request[v1.UpdateStopTimeRequest]) (*connect.Response[v1.UpdateStopTimeResponse], error)
+	UpdateStopTime(context.Context, *v1.UpdateStopTimeRequest) (*v1.UpdateStopTimeResponse, error)
 	// 通過時刻情報（GTFS の stop_times）を削除する。
-	DeleteStopTime(context.Context, *connect.Request[v1.DeleteStopTimeRequest]) (*connect.Response[v1.DeleteStopTimeResponse], error)
+	DeleteStopTime(context.Context, *v1.DeleteStopTimeRequest) (*v1.DeleteStopTimeResponse, error)
 }
 
-// NewStopTimeServiceHandler builds an HTTP handler from the service implementation. It returns the
-// path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewStopTimeServiceHandler(svc StopTimeServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	stopTimeServiceMethods := v1.File_admin_v1_stop_time_proto.Services().ByName("StopTimeService").Methods()
-	stopTimeServiceListStopTimesHandler := connect.NewUnaryHandler(
-		StopTimeServiceListStopTimesProcedure,
-		svc.ListStopTimes,
-		connect.WithSchema(stopTimeServiceMethods.ByName("ListStopTimes")),
-		connect.WithHandlerOptions(opts...),
+// RegisterStopTimeServiceHandler registers svc as the admin.v1.StopTimeService implementation on
+// server.
+func RegisterStopTimeServiceHandler(server *connect.Server, svc StopTimeServiceHandler) {
+	adapter := stopTimeServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: stopTimeServiceListStopTimesSpec(), Handler: adapter.listStopTimes},
+		connect.Method{Spec: stopTimeServiceGetStopTimeSpec(), Handler: adapter.getStopTime},
+		connect.Method{Spec: stopTimeServiceCreateStopTimeSpec(), Handler: adapter.createStopTime},
+		connect.Method{Spec: stopTimeServiceUpdateStopTimeSpec(), Handler: adapter.updateStopTime},
+		connect.Method{Spec: stopTimeServiceDeleteStopTimeSpec(), Handler: adapter.deleteStopTime},
 	)
-	stopTimeServiceGetStopTimeHandler := connect.NewUnaryHandler(
-		StopTimeServiceGetStopTimeProcedure,
-		svc.GetStopTime,
-		connect.WithSchema(stopTimeServiceMethods.ByName("GetStopTime")),
-		connect.WithHandlerOptions(opts...),
-	)
-	stopTimeServiceCreateStopTimeHandler := connect.NewUnaryHandler(
-		StopTimeServiceCreateStopTimeProcedure,
-		svc.CreateStopTime,
-		connect.WithSchema(stopTimeServiceMethods.ByName("CreateStopTime")),
-		connect.WithHandlerOptions(opts...),
-	)
-	stopTimeServiceUpdateStopTimeHandler := connect.NewUnaryHandler(
-		StopTimeServiceUpdateStopTimeProcedure,
-		svc.UpdateStopTime,
-		connect.WithSchema(stopTimeServiceMethods.ByName("UpdateStopTime")),
-		connect.WithHandlerOptions(opts...),
-	)
-	stopTimeServiceDeleteStopTimeHandler := connect.NewUnaryHandler(
-		StopTimeServiceDeleteStopTimeProcedure,
-		svc.DeleteStopTime,
-		connect.WithSchema(stopTimeServiceMethods.ByName("DeleteStopTime")),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/admin.v1.StopTimeService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case StopTimeServiceListStopTimesProcedure:
-			stopTimeServiceListStopTimesHandler.ServeHTTP(w, r)
-		case StopTimeServiceGetStopTimeProcedure:
-			stopTimeServiceGetStopTimeHandler.ServeHTTP(w, r)
-		case StopTimeServiceCreateStopTimeProcedure:
-			stopTimeServiceCreateStopTimeHandler.ServeHTTP(w, r)
-		case StopTimeServiceUpdateStopTimeProcedure:
-			stopTimeServiceUpdateStopTimeHandler.ServeHTTP(w, r)
-		case StopTimeServiceDeleteStopTimeProcedure:
-			stopTimeServiceDeleteStopTimeHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedStopTimeServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedStopTimeServiceHandler struct{}
 
-func (UnimplementedStopTimeServiceHandler) ListStopTimes(context.Context, *connect.Request[v1.ListStopTimesRequest]) (*connect.Response[v1.ListStopTimesResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.StopTimeService.ListStopTimes is not implemented"))
+func (UnimplementedStopTimeServiceHandler) ListStopTimes(context.Context, *v1.ListStopTimesRequest) (*v1.ListStopTimesResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.StopTimeService.ListStopTimes is not implemented")
 }
 
-func (UnimplementedStopTimeServiceHandler) GetStopTime(context.Context, *connect.Request[v1.GetStopTimeRequest]) (*connect.Response[v1.GetStopTimeResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.StopTimeService.GetStopTime is not implemented"))
+func (UnimplementedStopTimeServiceHandler) GetStopTime(context.Context, *v1.GetStopTimeRequest) (*v1.GetStopTimeResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.StopTimeService.GetStopTime is not implemented")
 }
 
-func (UnimplementedStopTimeServiceHandler) CreateStopTime(context.Context, *connect.Request[v1.CreateStopTimeRequest]) (*connect.Response[v1.CreateStopTimeResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.StopTimeService.CreateStopTime is not implemented"))
+func (UnimplementedStopTimeServiceHandler) CreateStopTime(context.Context, *v1.CreateStopTimeRequest) (*v1.CreateStopTimeResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.StopTimeService.CreateStopTime is not implemented")
 }
 
-func (UnimplementedStopTimeServiceHandler) UpdateStopTime(context.Context, *connect.Request[v1.UpdateStopTimeRequest]) (*connect.Response[v1.UpdateStopTimeResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.StopTimeService.UpdateStopTime is not implemented"))
+func (UnimplementedStopTimeServiceHandler) UpdateStopTime(context.Context, *v1.UpdateStopTimeRequest) (*v1.UpdateStopTimeResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.StopTimeService.UpdateStopTime is not implemented")
 }
 
-func (UnimplementedStopTimeServiceHandler) DeleteStopTime(context.Context, *connect.Request[v1.DeleteStopTimeRequest]) (*connect.Response[v1.DeleteStopTimeResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.StopTimeService.DeleteStopTime is not implemented"))
+func (UnimplementedStopTimeServiceHandler) DeleteStopTime(context.Context, *v1.DeleteStopTimeRequest) (*v1.DeleteStopTimeResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.StopTimeService.DeleteStopTime is not implemented")
+}
+
+type stopTimeServiceClient struct {
+	client *connect.Client
+}
+
+func (c *stopTimeServiceClient) ListStopTimes(ctx context.Context, req *v1.ListStopTimesRequest) (*v1.ListStopTimesResponse, error) {
+	var res v1.ListStopTimesResponse
+	if err := c.client.CallUnary(ctx, stopTimeServiceListStopTimesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *stopTimeServiceClient) GetStopTime(ctx context.Context, req *v1.GetStopTimeRequest) (*v1.GetStopTimeResponse, error) {
+	var res v1.GetStopTimeResponse
+	if err := c.client.CallUnary(ctx, stopTimeServiceGetStopTimeSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *stopTimeServiceClient) CreateStopTime(ctx context.Context, req *v1.CreateStopTimeRequest) (*v1.CreateStopTimeResponse, error) {
+	var res v1.CreateStopTimeResponse
+	if err := c.client.CallUnary(ctx, stopTimeServiceCreateStopTimeSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *stopTimeServiceClient) UpdateStopTime(ctx context.Context, req *v1.UpdateStopTimeRequest) (*v1.UpdateStopTimeResponse, error) {
+	var res v1.UpdateStopTimeResponse
+	if err := c.client.CallUnary(ctx, stopTimeServiceUpdateStopTimeSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *stopTimeServiceClient) DeleteStopTime(ctx context.Context, req *v1.DeleteStopTimeRequest) (*v1.DeleteStopTimeResponse, error) {
+	var res v1.DeleteStopTimeResponse
+	if err := c.client.CallUnary(ctx, stopTimeServiceDeleteStopTimeSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type stopTimeServiceHandler struct{ svc StopTimeServiceHandler }
+
+func (h stopTimeServiceHandler) listStopTimes(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListStopTimesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListStopTimes(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h stopTimeServiceHandler) getStopTime(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetStopTimeRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetStopTime(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h stopTimeServiceHandler) createStopTime(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CreateStopTimeRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CreateStopTime(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h stopTimeServiceHandler) updateStopTime(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UpdateStopTimeRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UpdateStopTime(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h stopTimeServiceHandler) deleteStopTime(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeleteStopTimeRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteStopTime(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

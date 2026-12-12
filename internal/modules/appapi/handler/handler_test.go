@@ -6,7 +6,7 @@ import (
 	"time"
 	"uuid"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/genproto/googleapis/type/date"
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
 
@@ -34,45 +34,45 @@ func TestValidationBeforeDB(t *testing.T) {
 	subjectID := uuid.New().String()
 
 	t.Run("他のユーザーの履修情報は削除できない", func(t *testing.T) {
-		_, err := h.DeleteCourseRegistration(ctx, connect.NewRequest(&appv1.DeleteCourseRegistrationRequest{Id: "user2|" + subjectID}))
+		_, err := h.DeleteCourseRegistration(ctx, &appv1.DeleteCourseRegistrationRequest{Id: "user2|" + subjectID})
 		wantCode(t, err, connect.CodePermissionDenied)
 	})
 	t.Run("不正な履修情報IDは PERMISSION_DENIED", func(t *testing.T) {
-		_, err := h.DeleteCourseRegistration(ctx, connect.NewRequest(&appv1.DeleteCourseRegistrationRequest{Id: "broken"}))
+		_, err := h.DeleteCourseRegistration(ctx, &appv1.DeleteCourseRegistrationRequest{Id: "broken"})
 		wantCode(t, err, connect.CodePermissionDenied)
 	})
 	t.Run("履修情報IDは必須", func(t *testing.T) {
-		_, err := h.DeleteCourseRegistration(ctx, connect.NewRequest(&appv1.DeleteCourseRegistrationRequest{}))
+		_, err := h.DeleteCourseRegistration(ctx, &appv1.DeleteCourseRegistrationRequest{})
 		wantCode(t, err, connect.CodeInvalidArgument)
 	})
 	t.Run("未認証の場合は UNAUTHENTICATED", func(t *testing.T) {
-		_, err := h.DeleteCourseRegistration(context.Background(), connect.NewRequest(&appv1.DeleteCourseRegistrationRequest{Id: "user1|" + subjectID}))
+		_, err := h.DeleteCourseRegistration(context.Background(), &appv1.DeleteCourseRegistrationRequest{Id: "user1|" + subjectID})
 		wantCode(t, err, connect.CodeUnauthenticated)
 	})
 	t.Run("科目IDが不正", func(t *testing.T) {
-		_, err := h.CreateCourseRegistration(ctx, connect.NewRequest(&appv1.CreateCourseRegistrationRequest{SubjectId: "x"}))
+		_, err := h.CreateCourseRegistration(ctx, &appv1.CreateCourseRegistrationRequest{SubjectId: "x"})
 		wantCode(t, err, connect.CodeInvalidArgument)
 	})
 	t.Run("開講時期は必須", func(t *testing.T) {
-		_, err := h.ListCourseRegistrations(ctx, connect.NewRequest(&appv1.ListCourseRegistrationsRequest{}))
+		_, err := h.ListCourseRegistrations(ctx, &appv1.ListCourseRegistrationsRequest{})
 		wantCode(t, err, connect.CodeInvalidArgument)
-		_, err = h.ListTimetableItems(ctx, connect.NewRequest(&appv1.ListTimetableItemsRequest{
+		_, err = h.ListTimetableItems(ctx, &appv1.ListTimetableItemsRequest{
 			Semesters: []appv1.SubjectSemester{appv1.SubjectSemester_SUBJECT_SEMESTER_UNSPECIFIED},
-		}))
+		})
 		wantCode(t, err, connect.CodeInvalidArgument)
 	})
 	t.Run("不正な日付", func(t *testing.T) {
-		_, err := h.ListPersonalCalendarItems(ctx, connect.NewRequest(&appv1.ListPersonalCalendarItemsRequest{
+		_, err := h.ListPersonalCalendarItems(ctx, &appv1.ListPersonalCalendarItemsRequest{
 			Dates: []*date.Date{{Year: 2026, Month: 2, Day: 30}},
-		}))
+		})
 		wantCode(t, err, connect.CodeInvalidArgument)
 	})
 	t.Run("FCM トークンは必須", func(t *testing.T) {
-		_, err := h.RegisterFcmToken(ctx, connect.NewRequest(&appv1.RegisterFcmTokenRequest{}))
+		_, err := h.RegisterFcmToken(ctx, &appv1.RegisterFcmTokenRequest{})
 		wantCode(t, err, connect.CodeInvalidArgument)
 	})
 	t.Run("update_mask に未知のフィールド", func(t *testing.T) {
-		_, err := h.UpdateUser(ctx, connect.NewRequest(&appv1.UpdateUserRequest{UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"email"}}}))
+		_, err := h.UpdateUser(ctx, &appv1.UpdateUserRequest{UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"email"}}})
 		wantCode(t, err, connect.CodeInvalidArgument)
 	})
 }

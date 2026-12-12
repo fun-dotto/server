@@ -7,7 +7,7 @@ import (
 	"log/slog"
 	"strings"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"gorm.io/gorm"
 
 	"github.com/fun-dotto/server/internal/shared/rpcerror"

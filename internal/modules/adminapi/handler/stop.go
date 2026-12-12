@@ -3,7 +3,6 @@ package handler
 import (
 	"context"
 
-	"connectrpc.com/connect"
 	"github.com/shopspring/decimal"
 	"google.golang.org/genproto/googleapis/type/latlng"
 	"google.golang.org/protobuf/proto"
@@ -78,8 +77,8 @@ func stopToProto(m model.Stop) *adminv1.Stop {
 	}
 }
 
-func (h *StopHandler) ListStops(ctx context.Context, req *connect.Request[adminv1.ListStopsRequest]) (*connect.Response[adminv1.ListStopsResponse], error) {
-	items, next, err := h.c.list(ctx, req.Msg.GetPageSize(), req.Msg.GetPageToken())
+func (h *StopHandler) ListStops(ctx context.Context, req *adminv1.ListStopsRequest) (*adminv1.ListStopsResponse, error) {
+	items, next, err := h.c.list(ctx, req.GetPageSize(), req.GetPageToken())
 	if err != nil {
 		return nil, err
 	}
@@ -87,11 +86,11 @@ func (h *StopHandler) ListStops(ctx context.Context, req *connect.Request[adminv
 	for _, m := range items {
 		res.Stops = append(res.Stops, stopToProto(m))
 	}
-	return connect.NewResponse(res), nil
+	return res, nil
 }
 
-func (h *StopHandler) GetStop(ctx context.Context, req *connect.Request[adminv1.GetStopRequest]) (*connect.Response[adminv1.GetStopResponse], error) {
-	stopID, err := requireKeyString("stop_id", req.Msg.GetStopId())
+func (h *StopHandler) GetStop(ctx context.Context, req *adminv1.GetStopRequest) (*adminv1.GetStopResponse, error) {
+	stopID, err := requireKeyString("stop_id", req.GetStopId())
 	if err != nil {
 		return nil, err
 	}
@@ -99,11 +98,11 @@ func (h *StopHandler) GetStop(ctx context.Context, req *connect.Request[adminv1.
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.GetStopResponse{Stop: stopToProto(m)}), nil
+	return &adminv1.GetStopResponse{Stop: stopToProto(m)}, nil
 }
 
-func (h *StopHandler) CreateStop(ctx context.Context, req *connect.Request[adminv1.CreateStopRequest]) (*connect.Response[adminv1.CreateStopResponse], error) {
-	m, err := stopFromProto(req.Msg, nil)
+func (h *StopHandler) CreateStop(ctx context.Context, req *adminv1.CreateStopRequest) (*adminv1.CreateStopResponse, error) {
+	m, err := stopFromProto(req, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -111,19 +110,19 @@ func (h *StopHandler) CreateStop(ctx context.Context, req *connect.Request[admin
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.CreateStopResponse{Stop: stopToProto(created)}), nil
+	return &adminv1.CreateStopResponse{Stop: stopToProto(created)}, nil
 }
 
-func (h *StopHandler) UpdateStop(ctx context.Context, req *connect.Request[adminv1.UpdateStopRequest]) (*connect.Response[adminv1.UpdateStopResponse], error) {
-	stopID, err := requireKeyString("stop_id", req.Msg.GetStopId())
+func (h *StopHandler) UpdateStop(ctx context.Context, req *adminv1.UpdateStopRequest) (*adminv1.UpdateStopResponse, error) {
+	stopID, err := requireKeyString("stop_id", req.GetStopId())
 	if err != nil {
 		return nil, err
 	}
-	s, err := updateFields(req.Msg, req.Msg.GetUpdateMask(), "stop_id")
+	s, err := updateFields(req, req.GetUpdateMask(), "stop_id")
 	if err != nil {
 		return nil, err
 	}
-	m, err := stopFromProto(req.Msg, s)
+	m, err := stopFromProto(req, s)
 	if err != nil {
 		return nil, err
 	}
@@ -131,16 +130,16 @@ func (h *StopHandler) UpdateStop(ctx context.Context, req *connect.Request[admin
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.UpdateStopResponse{Stop: stopToProto(updated)}), nil
+	return &adminv1.UpdateStopResponse{Stop: stopToProto(updated)}, nil
 }
 
-func (h *StopHandler) DeleteStop(ctx context.Context, req *connect.Request[adminv1.DeleteStopRequest]) (*connect.Response[adminv1.DeleteStopResponse], error) {
-	stopID, err := requireKeyString("stop_id", req.Msg.GetStopId())
+func (h *StopHandler) DeleteStop(ctx context.Context, req *adminv1.DeleteStopRequest) (*adminv1.DeleteStopResponse, error) {
+	stopID, err := requireKeyString("stop_id", req.GetStopId())
 	if err != nil {
 		return nil, err
 	}
 	if err := h.c.delete(ctx, []keyField{{"stop_id", stopID}}); err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.DeleteStopResponse{}), nil
+	return &adminv1.DeleteStopResponse{}, nil
 }

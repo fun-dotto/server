@@ -3,7 +3,6 @@ package handler
 import (
 	"context"
 
-	"connectrpc.com/connect"
 	"google.golang.org/protobuf/proto"
 	"gorm.io/gorm"
 
@@ -64,8 +63,8 @@ func userToProto(m model.User) *adminv1.User {
 	}
 }
 
-func (h *UserHandler) ListUsers(ctx context.Context, req *connect.Request[adminv1.ListUsersRequest]) (*connect.Response[adminv1.ListUsersResponse], error) {
-	items, next, err := h.c.list(ctx, req.Msg.GetPageSize(), req.Msg.GetPageToken())
+func (h *UserHandler) ListUsers(ctx context.Context, req *adminv1.ListUsersRequest) (*adminv1.ListUsersResponse, error) {
+	items, next, err := h.c.list(ctx, req.GetPageSize(), req.GetPageToken())
 	if err != nil {
 		return nil, err
 	}
@@ -73,11 +72,11 @@ func (h *UserHandler) ListUsers(ctx context.Context, req *connect.Request[adminv
 	for _, m := range items {
 		res.Users = append(res.Users, userToProto(m))
 	}
-	return connect.NewResponse(res), nil
+	return res, nil
 }
 
-func (h *UserHandler) GetUser(ctx context.Context, req *connect.Request[adminv1.GetUserRequest]) (*connect.Response[adminv1.GetUserResponse], error) {
-	id, err := requireKeyString("id", req.Msg.GetId())
+func (h *UserHandler) GetUser(ctx context.Context, req *adminv1.GetUserRequest) (*adminv1.GetUserResponse, error) {
+	id, err := requireKeyString("id", req.GetId())
 	if err != nil {
 		return nil, err
 	}
@@ -85,11 +84,11 @@ func (h *UserHandler) GetUser(ctx context.Context, req *connect.Request[adminv1.
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.GetUserResponse{User: userToProto(m)}), nil
+	return &adminv1.GetUserResponse{User: userToProto(m)}, nil
 }
 
-func (h *UserHandler) CreateUser(ctx context.Context, req *connect.Request[adminv1.CreateUserRequest]) (*connect.Response[adminv1.CreateUserResponse], error) {
-	m, err := userFromProto(req.Msg, nil)
+func (h *UserHandler) CreateUser(ctx context.Context, req *adminv1.CreateUserRequest) (*adminv1.CreateUserResponse, error) {
+	m, err := userFromProto(req, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -97,19 +96,19 @@ func (h *UserHandler) CreateUser(ctx context.Context, req *connect.Request[admin
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.CreateUserResponse{User: userToProto(created)}), nil
+	return &adminv1.CreateUserResponse{User: userToProto(created)}, nil
 }
 
-func (h *UserHandler) UpdateUser(ctx context.Context, req *connect.Request[adminv1.UpdateUserRequest]) (*connect.Response[adminv1.UpdateUserResponse], error) {
-	id, err := requireKeyString("id", req.Msg.GetId())
+func (h *UserHandler) UpdateUser(ctx context.Context, req *adminv1.UpdateUserRequest) (*adminv1.UpdateUserResponse, error) {
+	id, err := requireKeyString("id", req.GetId())
 	if err != nil {
 		return nil, err
 	}
-	s, err := updateFields(req.Msg, req.Msg.GetUpdateMask(), "id")
+	s, err := updateFields(req, req.GetUpdateMask(), "id")
 	if err != nil {
 		return nil, err
 	}
-	m, err := userFromProto(req.Msg, s)
+	m, err := userFromProto(req, s)
 	if err != nil {
 		return nil, err
 	}
@@ -117,16 +116,16 @@ func (h *UserHandler) UpdateUser(ctx context.Context, req *connect.Request[admin
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.UpdateUserResponse{User: userToProto(updated)}), nil
+	return &adminv1.UpdateUserResponse{User: userToProto(updated)}, nil
 }
 
-func (h *UserHandler) DeleteUser(ctx context.Context, req *connect.Request[adminv1.DeleteUserRequest]) (*connect.Response[adminv1.DeleteUserResponse], error) {
-	id, err := requireKeyString("id", req.Msg.GetId())
+func (h *UserHandler) DeleteUser(ctx context.Context, req *adminv1.DeleteUserRequest) (*adminv1.DeleteUserResponse, error) {
+	id, err := requireKeyString("id", req.GetId())
 	if err != nil {
 		return nil, err
 	}
 	if err := h.c.delete(ctx, []keyField{{"id", id}}); err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.DeleteUserResponse{}), nil
+	return &adminv1.DeleteUserResponse{}, nil
 }

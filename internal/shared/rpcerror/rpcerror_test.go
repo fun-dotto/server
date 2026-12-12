@@ -6,7 +6,8 @@ import (
 	"fmt"
 	"testing"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
+	"connectrpc.com/connect/v2/connectproto"
 	"google.golang.org/genproto/googleapis/rpc/errdetails"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/protoadapt"
@@ -34,7 +35,7 @@ func assertConnectError(t *testing.T, err error, code connect.Code, message stri
 		t.Fatalf("len(details) = %d, want %d", len(details), len(want))
 	}
 	for i, d := range details {
-		got, derr := d.Value()
+		got, derr := connectproto.UnmarshalErrorDetail(d)
 		if derr != nil {
 			t.Fatalf("details[%d].Value() error = %v", i, derr)
 		}

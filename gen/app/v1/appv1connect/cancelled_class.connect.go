@@ -5,107 +5,96 @@
 package appv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/fun-dotto/server/gen/app/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// CancelledClassServiceName is the fully-qualified name of the CancelledClassService service.
 	CancelledClassServiceName = "app.v1.CancelledClassService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// CancelledClassServiceListCancelledClassesProcedure is the fully-qualified name of the
+	// CancelledClassServiceListCancelledClassesProcedure is the procedure name of the
 	// CancelledClassService's ListCancelledClasses RPC.
 	CancelledClassServiceListCancelledClassesProcedure = "/app.v1.CancelledClassService/ListCancelledClasses"
+)
+
+var (
+	cancelledClassServiceListCancelledClassesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_app_v1_cancelled_class_proto.Services().ByName("CancelledClassService").Methods().ByName("ListCancelledClasses"),
+			Procedure:  CancelledClassServiceListCancelledClassesProcedure,
+		}
+	})
 )
 
 // CancelledClassServiceClient is a client for the app.v1.CancelledClassService service.
 type CancelledClassServiceClient interface {
 	// 休講の一覧を取得する。
-	ListCancelledClasses(context.Context, *connect.Request[v1.ListCancelledClassesRequest]) (*connect.Response[v1.ListCancelledClassesResponse], error)
+	ListCancelledClasses(context.Context, *v1.ListCancelledClassesRequest) (*v1.ListCancelledClassesResponse, error)
 }
 
 // NewCancelledClassServiceClient constructs a client for the app.v1.CancelledClassService service.
-// By default, it uses the Connect protocol with the binary Protobuf Codec, asks for gzipped
-// responses, and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the
-// connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewCancelledClassServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) CancelledClassServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	cancelledClassServiceMethods := v1.File_app_v1_cancelled_class_proto.Services().ByName("CancelledClassService").Methods()
-	return &cancelledClassServiceClient{
-		listCancelledClasses: connect.NewClient[v1.ListCancelledClassesRequest, v1.ListCancelledClassesResponse](
-			httpClient,
-			baseURL+CancelledClassServiceListCancelledClassesProcedure,
-			connect.WithSchema(cancelledClassServiceMethods.ByName("ListCancelledClasses")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// cancelledClassServiceClient implements CancelledClassServiceClient.
-type cancelledClassServiceClient struct {
-	listCancelledClasses *connect.Client[v1.ListCancelledClassesRequest, v1.ListCancelledClassesResponse]
-}
-
-// ListCancelledClasses calls app.v1.CancelledClassService.ListCancelledClasses.
-func (c *cancelledClassServiceClient) ListCancelledClasses(ctx context.Context, req *connect.Request[v1.ListCancelledClassesRequest]) (*connect.Response[v1.ListCancelledClassesResponse], error) {
-	return c.listCancelledClasses.CallUnary(ctx, req)
+// Multiple service clients may share a single connect.Client.
+func NewCancelledClassServiceClient(client *connect.Client) CancelledClassServiceClient {
+	return &cancelledClassServiceClient{client: client}
 }
 
 // CancelledClassServiceHandler is an implementation of the app.v1.CancelledClassService service.
 type CancelledClassServiceHandler interface {
 	// 休講の一覧を取得する。
-	ListCancelledClasses(context.Context, *connect.Request[v1.ListCancelledClassesRequest]) (*connect.Response[v1.ListCancelledClassesResponse], error)
+	ListCancelledClasses(context.Context, *v1.ListCancelledClassesRequest) (*v1.ListCancelledClassesResponse, error)
 }
 
-// NewCancelledClassServiceHandler builds an HTTP handler from the service implementation. It
-// returns the path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewCancelledClassServiceHandler(svc CancelledClassServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	cancelledClassServiceMethods := v1.File_app_v1_cancelled_class_proto.Services().ByName("CancelledClassService").Methods()
-	cancelledClassServiceListCancelledClassesHandler := connect.NewUnaryHandler(
-		CancelledClassServiceListCancelledClassesProcedure,
-		svc.ListCancelledClasses,
-		connect.WithSchema(cancelledClassServiceMethods.ByName("ListCancelledClasses")),
-		connect.WithHandlerOptions(opts...),
+// RegisterCancelledClassServiceHandler registers svc as the app.v1.CancelledClassService
+// implementation on server.
+func RegisterCancelledClassServiceHandler(server *connect.Server, svc CancelledClassServiceHandler) {
+	adapter := cancelledClassServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: cancelledClassServiceListCancelledClassesSpec(), Handler: adapter.listCancelledClasses},
 	)
-	return "/app.v1.CancelledClassService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case CancelledClassServiceListCancelledClassesProcedure:
-			cancelledClassServiceListCancelledClassesHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedCancelledClassServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedCancelledClassServiceHandler struct{}
 
-func (UnimplementedCancelledClassServiceHandler) ListCancelledClasses(context.Context, *connect.Request[v1.ListCancelledClassesRequest]) (*connect.Response[v1.ListCancelledClassesResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("app.v1.CancelledClassService.ListCancelledClasses is not implemented"))
+func (UnimplementedCancelledClassServiceHandler) ListCancelledClasses(context.Context, *v1.ListCancelledClassesRequest) (*v1.ListCancelledClassesResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "app.v1.CancelledClassService.ListCancelledClasses is not implemented")
+}
+
+type cancelledClassServiceClient struct {
+	client *connect.Client
+}
+
+func (c *cancelledClassServiceClient) ListCancelledClasses(ctx context.Context, req *v1.ListCancelledClassesRequest) (*v1.ListCancelledClassesResponse, error) {
+	var res v1.ListCancelledClassesResponse
+	if err := c.client.CallUnary(ctx, cancelledClassServiceListCancelledClassesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type cancelledClassServiceHandler struct{ svc CancelledClassServiceHandler }
+
+func (h cancelledClassServiceHandler) listCancelledClasses(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListCancelledClassesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListCancelledClasses(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

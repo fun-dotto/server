@@ -4,7 +4,6 @@ import (
 	"context"
 	"time"
 
-	"connectrpc.com/connect"
 	"google.golang.org/genproto/googleapis/type/date"
 	"gorm.io/gorm"
 
@@ -49,8 +48,8 @@ func (h *Handler) classChangeQuery(ctx context.Context, req classChangeRequest, 
 }
 
 // ListCancelledClasses は休講の一覧を返す。
-func (h *Handler) ListCancelledClasses(ctx context.Context, req *connect.Request[appv1.ListCancelledClassesRequest]) (*connect.Response[appv1.ListCancelledClassesResponse], error) {
-	query, err := h.classChangeQuery(ctx, req.Msg, "cancelled_classes")
+func (h *Handler) ListCancelledClasses(ctx context.Context, req *appv1.ListCancelledClassesRequest) (*appv1.ListCancelledClassesResponse, error) {
+	query, err := h.classChangeQuery(ctx, req, "cancelled_classes")
 	if err != nil {
 		return nil, err
 	}
@@ -58,7 +57,7 @@ func (h *Handler) ListCancelledClasses(ctx context.Context, req *connect.Request
 	if err := query.Find(&records).Error; err != nil {
 		return nil, internalError(ctx, "ListCancelledClasses", err)
 	}
-	return connect.NewResponse(&appv1.ListCancelledClassesResponse{
+	return &appv1.ListCancelledClassesResponse{
 		CancelledClasses: mapSlice(records, func(c model.CancelledClass) *appv1.CancelledClass {
 			return &appv1.CancelledClass{
 				Id:      c.ID.String(),
@@ -68,12 +67,12 @@ func (h *Handler) ListCancelledClasses(ctx context.Context, req *connect.Request
 				Comment: ptrOr(c.Comment),
 			}
 		}),
-	}), nil
+	}, nil
 }
 
 // ListMakeupClasses は補講の一覧を返す。
-func (h *Handler) ListMakeupClasses(ctx context.Context, req *connect.Request[appv1.ListMakeupClassesRequest]) (*connect.Response[appv1.ListMakeupClassesResponse], error) {
-	query, err := h.classChangeQuery(ctx, req.Msg, "makeup_classes")
+func (h *Handler) ListMakeupClasses(ctx context.Context, req *appv1.ListMakeupClassesRequest) (*appv1.ListMakeupClassesResponse, error) {
+	query, err := h.classChangeQuery(ctx, req, "makeup_classes")
 	if err != nil {
 		return nil, err
 	}
@@ -81,7 +80,7 @@ func (h *Handler) ListMakeupClasses(ctx context.Context, req *connect.Request[ap
 	if err := query.Find(&records).Error; err != nil {
 		return nil, internalError(ctx, "ListMakeupClasses", err)
 	}
-	return connect.NewResponse(&appv1.ListMakeupClassesResponse{
+	return &appv1.ListMakeupClassesResponse{
 		MakeupClasses: mapSlice(records, func(c model.MakeupClass) *appv1.MakeupClass {
 			return &appv1.MakeupClass{
 				Id:      c.ID.String(),
@@ -91,12 +90,12 @@ func (h *Handler) ListMakeupClasses(ctx context.Context, req *connect.Request[ap
 				Comment: ptrOr(c.Comment),
 			}
 		}),
-	}), nil
+	}, nil
 }
 
 // ListRoomChanges は教室変更の一覧を返す。
-func (h *Handler) ListRoomChanges(ctx context.Context, req *connect.Request[appv1.ListRoomChangesRequest]) (*connect.Response[appv1.ListRoomChangesResponse], error) {
-	query, err := h.classChangeQuery(ctx, req.Msg, "room_changes")
+func (h *Handler) ListRoomChanges(ctx context.Context, req *appv1.ListRoomChangesRequest) (*appv1.ListRoomChangesResponse, error) {
+	query, err := h.classChangeQuery(ctx, req, "room_changes")
 	if err != nil {
 		return nil, err
 	}
@@ -121,7 +120,7 @@ func (h *Handler) ListRoomChanges(ctx context.Context, req *connect.Request[appv
 	if err := h.attachRoomFaculties(ctx, rooms...); err != nil {
 		return nil, internalError(ctx, "ListRoomChanges", err)
 	}
-	return connect.NewResponse(&appv1.ListRoomChangesResponse{RoomChanges: changes}), nil
+	return &appv1.ListRoomChangesResponse{RoomChanges: changes}, nil
 }
 
 // gormScope は個人カレンダー用に休講・補講・教室変更を科目と期間で絞り込む。

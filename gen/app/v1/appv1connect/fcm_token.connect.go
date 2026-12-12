@@ -5,109 +5,98 @@
 package appv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/fun-dotto/server/gen/app/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// FcmTokenServiceName is the fully-qualified name of the FcmTokenService service.
 	FcmTokenServiceName = "app.v1.FcmTokenService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// FcmTokenServiceRegisterFcmTokenProcedure is the fully-qualified name of the FcmTokenService's
+	// FcmTokenServiceRegisterFcmTokenProcedure is the procedure name of the FcmTokenService's
 	// RegisterFcmToken RPC.
 	FcmTokenServiceRegisterFcmTokenProcedure = "/app.v1.FcmTokenService/RegisterFcmToken"
+)
+
+var (
+	fcmTokenServiceRegisterFcmTokenSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_app_v1_fcm_token_proto.Services().ByName("FcmTokenService").Methods().ByName("RegisterFcmToken"),
+			Procedure:  FcmTokenServiceRegisterFcmTokenProcedure,
+		}
+	})
 )
 
 // FcmTokenServiceClient is a client for the app.v1.FcmTokenService service.
 type FcmTokenServiceClient interface {
 	// FCM トークンを登録する。存在しない場合は作成し、存在する場合は更新日時を更新する。
 	// 他のユーザーに登録済みのトークンの場合は PERMISSION_DENIED を返す。
-	RegisterFcmToken(context.Context, *connect.Request[v1.RegisterFcmTokenRequest]) (*connect.Response[v1.RegisterFcmTokenResponse], error)
+	RegisterFcmToken(context.Context, *v1.RegisterFcmTokenRequest) (*v1.RegisterFcmTokenResponse, error)
 }
 
-// NewFcmTokenServiceClient constructs a client for the app.v1.FcmTokenService service. By default,
-// it uses the Connect protocol with the binary Protobuf Codec, asks for gzipped responses, and
-// sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the connect.WithGRPC()
-// or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewFcmTokenServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) FcmTokenServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	fcmTokenServiceMethods := v1.File_app_v1_fcm_token_proto.Services().ByName("FcmTokenService").Methods()
-	return &fcmTokenServiceClient{
-		registerFcmToken: connect.NewClient[v1.RegisterFcmTokenRequest, v1.RegisterFcmTokenResponse](
-			httpClient,
-			baseURL+FcmTokenServiceRegisterFcmTokenProcedure,
-			connect.WithSchema(fcmTokenServiceMethods.ByName("RegisterFcmToken")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// fcmTokenServiceClient implements FcmTokenServiceClient.
-type fcmTokenServiceClient struct {
-	registerFcmToken *connect.Client[v1.RegisterFcmTokenRequest, v1.RegisterFcmTokenResponse]
-}
-
-// RegisterFcmToken calls app.v1.FcmTokenService.RegisterFcmToken.
-func (c *fcmTokenServiceClient) RegisterFcmToken(ctx context.Context, req *connect.Request[v1.RegisterFcmTokenRequest]) (*connect.Response[v1.RegisterFcmTokenResponse], error) {
-	return c.registerFcmToken.CallUnary(ctx, req)
+// NewFcmTokenServiceClient constructs a client for the app.v1.FcmTokenService service. Multiple
+// service clients may share a single connect.Client.
+func NewFcmTokenServiceClient(client *connect.Client) FcmTokenServiceClient {
+	return &fcmTokenServiceClient{client: client}
 }
 
 // FcmTokenServiceHandler is an implementation of the app.v1.FcmTokenService service.
 type FcmTokenServiceHandler interface {
 	// FCM トークンを登録する。存在しない場合は作成し、存在する場合は更新日時を更新する。
 	// 他のユーザーに登録済みのトークンの場合は PERMISSION_DENIED を返す。
-	RegisterFcmToken(context.Context, *connect.Request[v1.RegisterFcmTokenRequest]) (*connect.Response[v1.RegisterFcmTokenResponse], error)
+	RegisterFcmToken(context.Context, *v1.RegisterFcmTokenRequest) (*v1.RegisterFcmTokenResponse, error)
 }
 
-// NewFcmTokenServiceHandler builds an HTTP handler from the service implementation. It returns the
-// path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewFcmTokenServiceHandler(svc FcmTokenServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	fcmTokenServiceMethods := v1.File_app_v1_fcm_token_proto.Services().ByName("FcmTokenService").Methods()
-	fcmTokenServiceRegisterFcmTokenHandler := connect.NewUnaryHandler(
-		FcmTokenServiceRegisterFcmTokenProcedure,
-		svc.RegisterFcmToken,
-		connect.WithSchema(fcmTokenServiceMethods.ByName("RegisterFcmToken")),
-		connect.WithHandlerOptions(opts...),
+// RegisterFcmTokenServiceHandler registers svc as the app.v1.FcmTokenService implementation on
+// server.
+func RegisterFcmTokenServiceHandler(server *connect.Server, svc FcmTokenServiceHandler) {
+	adapter := fcmTokenServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: fcmTokenServiceRegisterFcmTokenSpec(), Handler: adapter.registerFcmToken},
 	)
-	return "/app.v1.FcmTokenService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case FcmTokenServiceRegisterFcmTokenProcedure:
-			fcmTokenServiceRegisterFcmTokenHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedFcmTokenServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedFcmTokenServiceHandler struct{}
 
-func (UnimplementedFcmTokenServiceHandler) RegisterFcmToken(context.Context, *connect.Request[v1.RegisterFcmTokenRequest]) (*connect.Response[v1.RegisterFcmTokenResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("app.v1.FcmTokenService.RegisterFcmToken is not implemented"))
+func (UnimplementedFcmTokenServiceHandler) RegisterFcmToken(context.Context, *v1.RegisterFcmTokenRequest) (*v1.RegisterFcmTokenResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "app.v1.FcmTokenService.RegisterFcmToken is not implemented")
+}
+
+type fcmTokenServiceClient struct {
+	client *connect.Client
+}
+
+func (c *fcmTokenServiceClient) RegisterFcmToken(ctx context.Context, req *v1.RegisterFcmTokenRequest) (*v1.RegisterFcmTokenResponse, error) {
+	var res v1.RegisterFcmTokenResponse
+	if err := c.client.CallUnary(ctx, fcmTokenServiceRegisterFcmTokenSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type fcmTokenServiceHandler struct{ svc FcmTokenServiceHandler }
+
+func (h fcmTokenServiceHandler) registerFcmToken(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.RegisterFcmTokenRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.RegisterFcmToken(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

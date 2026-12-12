@@ -3,7 +3,6 @@ package handler
 import (
 	"context"
 
-	"connectrpc.com/connect"
 	"google.golang.org/protobuf/types/known/timestamppb"
 	"gorm.io/gorm"
 
@@ -64,8 +63,8 @@ func roomReservationToProto(m model.RoomReservation) *adminv1.RoomReservation {
 	}
 }
 
-func (h *RoomReservationHandler) ListRoomReservations(ctx context.Context, req *connect.Request[adminv1.ListRoomReservationsRequest]) (*connect.Response[adminv1.ListRoomReservationsResponse], error) {
-	items, next, err := h.c.list(ctx, req.Msg.GetPageSize(), req.Msg.GetPageToken())
+func (h *RoomReservationHandler) ListRoomReservations(ctx context.Context, req *adminv1.ListRoomReservationsRequest) (*adminv1.ListRoomReservationsResponse, error) {
+	items, next, err := h.c.list(ctx, req.GetPageSize(), req.GetPageToken())
 	if err != nil {
 		return nil, err
 	}
@@ -73,11 +72,11 @@ func (h *RoomReservationHandler) ListRoomReservations(ctx context.Context, req *
 	for _, m := range items {
 		res.RoomReservations = append(res.RoomReservations, roomReservationToProto(m))
 	}
-	return connect.NewResponse(res), nil
+	return res, nil
 }
 
-func (h *RoomReservationHandler) GetRoomReservation(ctx context.Context, req *connect.Request[adminv1.GetRoomReservationRequest]) (*connect.Response[adminv1.GetRoomReservationResponse], error) {
-	id, err := parseIDField("id", req.Msg.GetId())
+func (h *RoomReservationHandler) GetRoomReservation(ctx context.Context, req *adminv1.GetRoomReservationRequest) (*adminv1.GetRoomReservationResponse, error) {
+	id, err := parseIDField("id", req.GetId())
 	if err != nil {
 		return nil, err
 	}
@@ -85,11 +84,11 @@ func (h *RoomReservationHandler) GetRoomReservation(ctx context.Context, req *co
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.GetRoomReservationResponse{RoomReservation: roomReservationToProto(m)}), nil
+	return &adminv1.GetRoomReservationResponse{RoomReservation: roomReservationToProto(m)}, nil
 }
 
-func (h *RoomReservationHandler) CreateRoomReservation(ctx context.Context, req *connect.Request[adminv1.CreateRoomReservationRequest]) (*connect.Response[adminv1.CreateRoomReservationResponse], error) {
-	m, err := roomReservationFromProto(req.Msg, nil)
+func (h *RoomReservationHandler) CreateRoomReservation(ctx context.Context, req *adminv1.CreateRoomReservationRequest) (*adminv1.CreateRoomReservationResponse, error) {
+	m, err := roomReservationFromProto(req, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -97,19 +96,19 @@ func (h *RoomReservationHandler) CreateRoomReservation(ctx context.Context, req 
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.CreateRoomReservationResponse{RoomReservation: roomReservationToProto(created)}), nil
+	return &adminv1.CreateRoomReservationResponse{RoomReservation: roomReservationToProto(created)}, nil
 }
 
-func (h *RoomReservationHandler) UpdateRoomReservation(ctx context.Context, req *connect.Request[adminv1.UpdateRoomReservationRequest]) (*connect.Response[adminv1.UpdateRoomReservationResponse], error) {
-	id, err := parseIDField("id", req.Msg.GetId())
+func (h *RoomReservationHandler) UpdateRoomReservation(ctx context.Context, req *adminv1.UpdateRoomReservationRequest) (*adminv1.UpdateRoomReservationResponse, error) {
+	id, err := parseIDField("id", req.GetId())
 	if err != nil {
 		return nil, err
 	}
-	s, err := updateFields(req.Msg, req.Msg.GetUpdateMask(), "id")
+	s, err := updateFields(req, req.GetUpdateMask(), "id")
 	if err != nil {
 		return nil, err
 	}
-	m, err := roomReservationFromProto(req.Msg, s)
+	m, err := roomReservationFromProto(req, s)
 	if err != nil {
 		return nil, err
 	}
@@ -117,16 +116,16 @@ func (h *RoomReservationHandler) UpdateRoomReservation(ctx context.Context, req 
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.UpdateRoomReservationResponse{RoomReservation: roomReservationToProto(updated)}), nil
+	return &adminv1.UpdateRoomReservationResponse{RoomReservation: roomReservationToProto(updated)}, nil
 }
 
-func (h *RoomReservationHandler) DeleteRoomReservation(ctx context.Context, req *connect.Request[adminv1.DeleteRoomReservationRequest]) (*connect.Response[adminv1.DeleteRoomReservationResponse], error) {
-	id, err := parseIDField("id", req.Msg.GetId())
+func (h *RoomReservationHandler) DeleteRoomReservation(ctx context.Context, req *adminv1.DeleteRoomReservationRequest) (*adminv1.DeleteRoomReservationResponse, error) {
+	id, err := parseIDField("id", req.GetId())
 	if err != nil {
 		return nil, err
 	}
 	if err := h.c.delete(ctx, []keyField{{"id", id}}); err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.DeleteRoomReservationResponse{}), nil
+	return &adminv1.DeleteRoomReservationResponse{}, nil
 }
