@@ -56,7 +56,7 @@ runs:
           echo "gocache=$(go env GOCACHE)"
           echo "gomodcache=$(go env GOMODCACHE)"
           echo "mod-key=go-mod-${RUNNER_OS}-${RUNNER_ARCH}-${GO_SUM_HASH}"
-          echo "build-key=${build_prefix}${GO_SUM_HASH}"
+          echo "build-key=${build_prefix}${GO_SUM_HASH}-${GITHUB_RUN_ID}"
           echo "build-restore-key=${build_prefix}"
           echo "save=${save}"
         } >> "$GITHUB_OUTPUT"
