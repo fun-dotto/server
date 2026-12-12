@@ -65,13 +65,19 @@ var userRequiredProcedures = map[string]bool{
 	appv1connect.UserServiceUpdateUserProcedure:                                true,
 }
 
+// userOptionalProcedures はログイン任意の RPC。ID トークンが不正でも未ログインとして続ける。
+var userOptionalProcedures = map[string]bool{
+	appv1connect.SubjectServiceListSubjectsProcedure:             true,
+	appv1connect.TimetableItemServiceListTimetableItemsProcedure: true,
+}
+
 // RequiresUser は RPC がログイン中のユーザーを必要とするかを返す。
 func RequiresUser(procedure string) bool {
 	return userRequiredProcedures[procedure]
 }
 
 // NewInterceptor はすべての RPC で App Check トークンを検証し、
-// ユーザーを必要とする RPC では ID トークンを検証してユーザーを context に格納する Interceptor を返す。
+// ユーザーを必要とする RPC と、ID トークンのあるログイン任意の RPC では、ユーザーを context に格納する Interceptor を返す。
 // 有効な Cloudflare Access の JWT、または許可されたサービスの Google ID トークンを持つリクエストは
 // App Check の検証を省略する。
 func NewInterceptor(appCheck AppCheckVerifier, cfAccess CFAccessVerifier, service ServiceVerifier, idToken IDTokenVerifier) connect.UnaryInterceptorFunc {
@@ -82,12 +88,20 @@ func NewInterceptor(appCheck AppCheckVerifier, cfAccess CFAccessVerifier, servic
 					return nil, err
 				}
 			}
-			if RequiresUser(req.Spec().Procedure) {
+			procedure := req.Spec().Procedure
+			switch {
+			case RequiresUser(procedure):
 				user, err := verifyUser(ctx, idToken, req.Header())
 				if err != nil {
 					return nil, err
 				}
 				ctx = WithUser(ctx, user)
+			case userOptionalProcedures[procedure] && req.Header().Get(authorizationHeader) != "":
+				if user, err := verifyUser(ctx, idToken, req.Header()); err == nil {
+					ctx = WithUser(ctx, user)
+				} else {
+					slog.WarnContext(ctx, "optional id token is invalid; continuing as anonymous", "procedure", procedure)
+				}
 			}
 			return next(ctx, req)
 		}

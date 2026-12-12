@@ -13,6 +13,7 @@ import (
 )
 
 // ListSubjects は科目を検索する。同一項目同士は OR、異なる項目同士は AND で絞り込む。
+// 並び順は sortKey を参照。
 func (h *Handler) ListSubjects(ctx context.Context, req *connect.Request[appv1.ListSubjectsRequest]) (*connect.Response[appv1.ListSubjectsResponse], error) {
 	m := req.Msg
 	var v rpcerror.Violations
@@ -27,8 +28,10 @@ func (h *Handler) ListSubjects(ctx context.Context, req *connect.Request[appv1.L
 		return nil, err
 	}
 
+	sortKey := h.sortKey(ctx)
 	db := h.db.WithContext(ctx)
-	query := preload(db, subjectPreloads("")...)
+	// EligibleAttributes と Requirements は並べ替えにだけ使い、レスポンスには含めない。
+	query := preload(db, append(subjectPreloads(""), "EligibleAttributes", "Requirements")...)
 	if q := strings.TrimSpace(m.GetQuery()); q != "" {
 		query = query.Where("name ILIKE ? ESCAPE '\\'", "%"+escapeLike(q)+"%")
 	}
@@ -66,6 +69,7 @@ func (h *Handler) ListSubjects(ctx context.Context, req *connect.Request[appv1.L
 	if err := query.Order(model.SubjectOrderByLessonID).Find(&records).Error; err != nil {
 		return nil, internalError(ctx, "ListSubjects", err)
 	}
+	sortSubjects(records, sortKey)
 	return connect.NewResponse(&appv1.ListSubjectsResponse{
 		Subjects: mapSlice(records, func(s model.Subject) *appv1.Subject { return toProtoSubject(&s) }),
 	}), nil

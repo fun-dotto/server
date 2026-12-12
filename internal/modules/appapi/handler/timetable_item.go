@@ -17,8 +17,9 @@ const timetableOrder = "CASE timetable_items.day_of_week " +
 	"timetable_items.period ASC, " + model.SubjectOrderByLessonID
 
 // findTimetableItems は年度・開講時期で時間割を取得する。year が nil の場合は年度で絞り込まない。
-func (h *Handler) findTimetableItems(ctx context.Context, year *int, semesters []string) ([]model.TimetableItem, error) {
-	query := preload(h.db.WithContext(ctx), append(subjectPreloads("Subject."), "Rooms.Room")...).
+func (h *Handler) findTimetableItems(ctx context.Context, year *int, semesters []string, extraPreloads ...string) ([]model.TimetableItem, error) {
+	preloads := append(subjectPreloads("Subject."), "Rooms.Room")
+	query := preload(h.db.WithContext(ctx), append(preloads, extraPreloads...)...).
 		Joins("JOIN subjects ON subjects.id = timetable_items.subject_id").
 		Where("subjects.semester IN ?", semesters)
 	if year != nil {
@@ -41,17 +42,20 @@ func requiredSemesters(values []appv1.SubjectSemester, v *rpcerror.Violations) [
 }
 
 // ListTimetableItems は時間割の一覧を返す。
+// 同じ枠の中を ListSubjects と同じ順に並べる。
 func (h *Handler) ListTimetableItems(ctx context.Context, req *connect.Request[appv1.ListTimetableItemsRequest]) (*connect.Response[appv1.ListTimetableItemsResponse], error) {
 	var v rpcerror.Violations
 	semesters := requiredSemesters(req.Msg.GetSemesters(), &v)
 	if err := v.Err(errorDomain); err != nil {
 		return nil, err
 	}
+	sortKey := h.sortKey(ctx)
 	year := h.defaultYear(req.Msg.Year)
-	records, err := h.findTimetableItems(ctx, &year, semesters)
+	records, err := h.findTimetableItems(ctx, &year, semesters, "Subject.EligibleAttributes", "Subject.Requirements")
 	if err != nil {
 		return nil, internalError(ctx, "ListTimetableItems", err)
 	}
+	sortTimetableItems(records, sortKey)
 	items := mapSlice(records, toProtoTimetableItem)
 	var rooms []*appv1.Room
 	for _, item := range items {
