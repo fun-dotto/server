@@ -1,0 +1,99 @@
+name: Setup
+description: mise.toml と同じバージョンの Go を入れ、Go のキャッシュを復元して依存を取得する
+inputs:
+  save-mod-cache:
+    description: Go のモジュールのキャッシュを保存するか。全ジョブで同じキーになるため、1 ジョブだけ true にする
+    required: false
+    default: "false"
+outputs:
+  golangci-lint:
+    description: golangci-lint のバージョン
+    value: ${{ steps.versions.outputs.golangci-lint }}
+  buf:
+    description: buf のバージョン
+    value: ${{ steps.versions.outputs.buf }}
+  actionlint:
+    description: actionlint のバージョン
+    value: ${{ steps.versions.outputs.actionlint }}
+  zizmor:
+    description: zizmor のバージョン
+    value: ${{ steps.versions.outputs.zizmor }}
+  govulncheck:
+    description: govulncheck のバージョン
+    value: ${{ steps.versions.outputs.govulncheck }}
+runs:
+  using: composite
+  steps:
+    - name: Read tool versions
+      id: versions
+      uses: ./.github/actions/tool-versions
+
+    # キャッシュは下で GOCACHE / GOMODCACHE を個別に扱うため、setup-go のキャッシュは使わない
+    - name: Setup Go
+      uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+      with:
+        go-version: ${{ steps.versions.outputs.go }}
+        cache: false
+
+    # go.mod の要求で別の Go に切り替わるのを防ぐ（mise.toml の GOTOOLCHAIN と同じ）
+    - name: Pin Go toolchain
+      shell: bash
+      run: echo "GOTOOLCHAIN=local" >> "$GITHUB_ENV"
+
+    # PR・merge queue で保存したキャッシュは他のブランチから使えないため、main への push と定期実行でのみ保存する
+    - name: Get Go cache settings
+      id: go-env
+      shell: bash
+      env:
+        GO_SUM_HASH: ${{ hashFiles('go.sum') }}
+      run: |
+        build_prefix="go-build-${RUNNER_OS}-${RUNNER_ARCH}-$(go env GOVERSION)-${GITHUB_JOB}-"
+        save=false
+        if [ "$GITHUB_EVENT_NAME" = push ] || [ "$GITHUB_EVENT_NAME" = schedule ]; then
+          save=true
+        fi
+        {
+          echo "gocache=$(go env GOCACHE)"
+          echo "gomodcache=$(go env GOMODCACHE)"
+          echo "mod-key=go-mod-${RUNNER_OS}-${RUNNER_ARCH}-${GO_SUM_HASH}"
+          echo "build-key=${build_prefix}${GO_SUM_HASH}-${GITHUB_RUN_ID}"
+          echo "build-restore-key=${build_prefix}"
+          echo "save=${save}"
+        } >> "$GITHUB_OUTPUT"
+
+    # 中身は全ジョブで同じなので共有する。古い版のモジュールが残り続けないよう、restore-keys は使わない
+    - name: Cache Go modules
+      if: steps.go-env.outputs.save == 'true' && inputs.save-mod-cache == 'true'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ steps.go-env.outputs.gomodcache }}
+        key: ${{ steps.go-env.outputs.mod-key }}
+
+    - name: Restore Go modules
+      if: steps.go-env.outputs.save != 'true' || inputs.save-mod-cache != 'true'
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ steps.go-env.outputs.gomodcache }}
+        key: ${{ steps.go-env.outputs.mod-key }}
+
+    # ジョブごとにビルドするものが違うため、キーにジョブ名を含める
+    - name: Cache Go build
+      if: steps.go-env.outputs.save == 'true'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ steps.go-env.outputs.gocache }}
+        key: ${{ steps.go-env.outputs.build-key }}
+        restore-keys: ${{ steps.go-env.outputs.build-restore-key }}
+
+    - name: Restore Go build
+      if: steps.go-env.outputs.save != 'true'
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ steps.go-env.outputs.gocache }}
+        key: ${{ steps.go-env.outputs.build-key }}
+        restore-keys: ${{ steps.go-env.outputs.build-restore-key }}
+
+    # コミットされた go.mod のまま検証するため、go mod tidy（mise bootstrap）は実行しない
+    - name: Download Go modules
+      shell: bash
+      run: go mod download

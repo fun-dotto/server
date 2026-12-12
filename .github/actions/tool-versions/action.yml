@@ -1,0 +1,63 @@
+name: Tool Versions
+description: mise.toml の [tools] からツールのバージョンを読み取る（CI では mise を使わず、バージョンの定義だけを共有する）
+outputs:
+  go:
+    description: Go のバージョン
+    value: ${{ steps.read.outputs.go }}
+  golangci-lint:
+    description: golangci-lint のバージョン
+    value: ${{ steps.read.outputs.golangci-lint }}
+  buf:
+    description: buf のバージョン
+    value: ${{ steps.read.outputs.buf }}
+  atlas:
+    description: Atlas のバージョン
+    value: ${{ steps.read.outputs.atlas }}
+  actionlint:
+    description: actionlint のバージョン
+    value: ${{ steps.read.outputs.actionlint }}
+  zizmor:
+    description: zizmor のバージョン
+    value: ${{ steps.read.outputs.zizmor }}
+  govulncheck:
+    description: govulncheck のバージョン
+    value: ${{ steps.read.outputs.govulncheck }}
+runs:
+  using: composite
+  steps:
+    - name: Read mise.toml
+      id: read
+      shell: bash
+      run: |
+        # [tools] の `<name> = "<version>"` を読む。見つからなければ失敗させる
+        read_version() {
+          local version
+          version="$(awk -v key="$1" '
+            /^\[/ { in_tools = ($0 == "[tools]"); next }
+            in_tools && index($0, "=") {
+              name = substr($0, 1, index($0, "=") - 1); gsub(/[ "]/, "", name)
+              if (name == key) { v = substr($0, index($0, "=") + 1); gsub(/[ "]/, "", v); print v; exit }
+            }
+          ' mise.toml)"
+          if [ -z "$version" ]; then
+            echo "::error::mise.toml の [tools] に $1 がありません" >&2
+            return 1
+          fi
+          echo "$version"
+        }
+        go="$(read_version go)"
+        golangci_lint="$(read_version golangci-lint)"
+        buf="$(read_version buf)"
+        atlas="$(read_version atlas)"
+        actionlint="$(read_version actionlint)"
+        zizmor="$(read_version zizmor)"
+        govulncheck="$(read_version go:golang.org/x/vuln/cmd/govulncheck)"
+        {
+          echo "go=${go}"
+          echo "golangci-lint=${golangci_lint}"
+          echo "buf=${buf}"
+          echo "atlas=${atlas}"
+          echo "actionlint=${actionlint}"
+          echo "zizmor=${zizmor}"
+          echo "govulncheck=${govulncheck}"
+        } >> "$GITHUB_OUTPUT"
