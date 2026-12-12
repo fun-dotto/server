@@ -4,7 +4,6 @@ import (
 	"context"
 	"uuid"
 
-	"connectrpc.com/connect"
 	"gorm.io/gorm"
 
 	adminv1 "github.com/fun-dotto/server/gen/admin/v1"
@@ -52,8 +51,8 @@ func courseRegistrationToProto(m model.CourseRegistration) *adminv1.CourseRegist
 	}
 }
 
-func (h *CourseRegistrationHandler) ListCourseRegistrations(ctx context.Context, req *connect.Request[adminv1.ListCourseRegistrationsRequest]) (*connect.Response[adminv1.ListCourseRegistrationsResponse], error) {
-	items, next, err := h.c.list(ctx, req.Msg.GetPageSize(), req.Msg.GetPageToken())
+func (h *CourseRegistrationHandler) ListCourseRegistrations(ctx context.Context, req *adminv1.ListCourseRegistrationsRequest) (*adminv1.ListCourseRegistrationsResponse, error) {
+	items, next, err := h.c.list(ctx, req.GetPageSize(), req.GetPageToken())
 	if err != nil {
 		return nil, err
 	}
@@ -61,15 +60,15 @@ func (h *CourseRegistrationHandler) ListCourseRegistrations(ctx context.Context,
 	for _, m := range items {
 		res.CourseRegistrations = append(res.CourseRegistrations, courseRegistrationToProto(m))
 	}
-	return connect.NewResponse(res), nil
+	return res, nil
 }
 
-func (h *CourseRegistrationHandler) GetCourseRegistration(ctx context.Context, req *connect.Request[adminv1.GetCourseRegistrationRequest]) (*connect.Response[adminv1.GetCourseRegistrationResponse], error) {
-	userID, err := requireKeyString("user_id", req.Msg.GetUserId())
+func (h *CourseRegistrationHandler) GetCourseRegistration(ctx context.Context, req *adminv1.GetCourseRegistrationRequest) (*adminv1.GetCourseRegistrationResponse, error) {
+	userID, err := requireKeyString("user_id", req.GetUserId())
 	if err != nil {
 		return nil, err
 	}
-	subjectID, err := parseIDField("subject_id", req.Msg.GetSubjectId())
+	subjectID, err := parseIDField("subject_id", req.GetSubjectId())
 	if err != nil {
 		return nil, err
 	}
@@ -77,11 +76,11 @@ func (h *CourseRegistrationHandler) GetCourseRegistration(ctx context.Context, r
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.GetCourseRegistrationResponse{CourseRegistration: courseRegistrationToProto(m)}), nil
+	return &adminv1.GetCourseRegistrationResponse{CourseRegistration: courseRegistrationToProto(m)}, nil
 }
 
-func (h *CourseRegistrationHandler) CreateCourseRegistration(ctx context.Context, req *connect.Request[adminv1.CreateCourseRegistrationRequest]) (*connect.Response[adminv1.CreateCourseRegistrationResponse], error) {
-	m, err := courseRegistrationFromProto(req.Msg, nil)
+func (h *CourseRegistrationHandler) CreateCourseRegistration(ctx context.Context, req *adminv1.CreateCourseRegistrationRequest) (*adminv1.CreateCourseRegistrationResponse, error) {
+	m, err := courseRegistrationFromProto(req, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -90,20 +89,20 @@ func (h *CourseRegistrationHandler) CreateCourseRegistration(ctx context.Context
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.CreateCourseRegistrationResponse{CourseRegistration: courseRegistrationToProto(created)}), nil
+	return &adminv1.CreateCourseRegistrationResponse{CourseRegistration: courseRegistrationToProto(created)}, nil
 }
 
-func (h *CourseRegistrationHandler) DeleteCourseRegistration(ctx context.Context, req *connect.Request[adminv1.DeleteCourseRegistrationRequest]) (*connect.Response[adminv1.DeleteCourseRegistrationResponse], error) {
-	userID, err := requireKeyString("user_id", req.Msg.GetUserId())
+func (h *CourseRegistrationHandler) DeleteCourseRegistration(ctx context.Context, req *adminv1.DeleteCourseRegistrationRequest) (*adminv1.DeleteCourseRegistrationResponse, error) {
+	userID, err := requireKeyString("user_id", req.GetUserId())
 	if err != nil {
 		return nil, err
 	}
-	subjectID, err := parseIDField("subject_id", req.Msg.GetSubjectId())
+	subjectID, err := parseIDField("subject_id", req.GetSubjectId())
 	if err != nil {
 		return nil, err
 	}
 	if err := h.c.delete(ctx, []keyField{{"user_id", userID}, {"subject_id", subjectID}}); err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.DeleteCourseRegistrationResponse{}), nil
+	return &adminv1.DeleteCourseRegistrationResponse{}, nil
 }

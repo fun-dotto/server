@@ -3,7 +3,6 @@ package handler
 import (
 	"context"
 
-	"connectrpc.com/connect"
 	"google.golang.org/genproto/googleapis/type/date"
 	"google.golang.org/protobuf/proto"
 	"gorm.io/gorm"
@@ -63,8 +62,8 @@ func makeupClassToProto(m model.MakeupClass) *adminv1.MakeupClass {
 	}
 }
 
-func (h *MakeupClassHandler) ListMakeupClasses(ctx context.Context, req *connect.Request[adminv1.ListMakeupClassesRequest]) (*connect.Response[adminv1.ListMakeupClassesResponse], error) {
-	items, next, err := h.c.list(ctx, req.Msg.GetPageSize(), req.Msg.GetPageToken())
+func (h *MakeupClassHandler) ListMakeupClasses(ctx context.Context, req *adminv1.ListMakeupClassesRequest) (*adminv1.ListMakeupClassesResponse, error) {
+	items, next, err := h.c.list(ctx, req.GetPageSize(), req.GetPageToken())
 	if err != nil {
 		return nil, err
 	}
@@ -72,11 +71,11 @@ func (h *MakeupClassHandler) ListMakeupClasses(ctx context.Context, req *connect
 	for _, m := range items {
 		res.MakeupClasses = append(res.MakeupClasses, makeupClassToProto(m))
 	}
-	return connect.NewResponse(res), nil
+	return res, nil
 }
 
-func (h *MakeupClassHandler) GetMakeupClass(ctx context.Context, req *connect.Request[adminv1.GetMakeupClassRequest]) (*connect.Response[adminv1.GetMakeupClassResponse], error) {
-	id, err := parseIDField("id", req.Msg.GetId())
+func (h *MakeupClassHandler) GetMakeupClass(ctx context.Context, req *adminv1.GetMakeupClassRequest) (*adminv1.GetMakeupClassResponse, error) {
+	id, err := parseIDField("id", req.GetId())
 	if err != nil {
 		return nil, err
 	}
@@ -84,11 +83,11 @@ func (h *MakeupClassHandler) GetMakeupClass(ctx context.Context, req *connect.Re
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.GetMakeupClassResponse{MakeupClass: makeupClassToProto(m)}), nil
+	return &adminv1.GetMakeupClassResponse{MakeupClass: makeupClassToProto(m)}, nil
 }
 
-func (h *MakeupClassHandler) CreateMakeupClass(ctx context.Context, req *connect.Request[adminv1.CreateMakeupClassRequest]) (*connect.Response[adminv1.CreateMakeupClassResponse], error) {
-	m, err := makeupClassFromProto(req.Msg, nil)
+func (h *MakeupClassHandler) CreateMakeupClass(ctx context.Context, req *adminv1.CreateMakeupClassRequest) (*adminv1.CreateMakeupClassResponse, error) {
+	m, err := makeupClassFromProto(req, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -96,19 +95,19 @@ func (h *MakeupClassHandler) CreateMakeupClass(ctx context.Context, req *connect
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.CreateMakeupClassResponse{MakeupClass: makeupClassToProto(created)}), nil
+	return &adminv1.CreateMakeupClassResponse{MakeupClass: makeupClassToProto(created)}, nil
 }
 
-func (h *MakeupClassHandler) UpdateMakeupClass(ctx context.Context, req *connect.Request[adminv1.UpdateMakeupClassRequest]) (*connect.Response[adminv1.UpdateMakeupClassResponse], error) {
-	id, err := parseIDField("id", req.Msg.GetId())
+func (h *MakeupClassHandler) UpdateMakeupClass(ctx context.Context, req *adminv1.UpdateMakeupClassRequest) (*adminv1.UpdateMakeupClassResponse, error) {
+	id, err := parseIDField("id", req.GetId())
 	if err != nil {
 		return nil, err
 	}
-	s, err := updateFields(req.Msg, req.Msg.GetUpdateMask(), "id")
+	s, err := updateFields(req, req.GetUpdateMask(), "id")
 	if err != nil {
 		return nil, err
 	}
-	m, err := makeupClassFromProto(req.Msg, s)
+	m, err := makeupClassFromProto(req, s)
 	if err != nil {
 		return nil, err
 	}
@@ -116,16 +115,16 @@ func (h *MakeupClassHandler) UpdateMakeupClass(ctx context.Context, req *connect
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.UpdateMakeupClassResponse{MakeupClass: makeupClassToProto(updated)}), nil
+	return &adminv1.UpdateMakeupClassResponse{MakeupClass: makeupClassToProto(updated)}, nil
 }
 
-func (h *MakeupClassHandler) DeleteMakeupClass(ctx context.Context, req *connect.Request[adminv1.DeleteMakeupClassRequest]) (*connect.Response[adminv1.DeleteMakeupClassResponse], error) {
-	id, err := parseIDField("id", req.Msg.GetId())
+func (h *MakeupClassHandler) DeleteMakeupClass(ctx context.Context, req *adminv1.DeleteMakeupClassRequest) (*adminv1.DeleteMakeupClassResponse, error) {
+	id, err := parseIDField("id", req.GetId())
 	if err != nil {
 		return nil, err
 	}
 	if err := h.c.delete(ctx, []keyField{{"id", id}}); err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.DeleteMakeupClassResponse{}), nil
+	return &adminv1.DeleteMakeupClassResponse{}, nil
 }

@@ -5,108 +5,99 @@
 package appv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/fun-dotto/server/gen/app/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// BusTimetableStopServiceName is the fully-qualified name of the BusTimetableStopService service.
 	BusTimetableStopServiceName = "app.v1.BusTimetableStopService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// BusTimetableStopServiceListBusTimetableStopsProcedure is the fully-qualified name of the
+	// BusTimetableStopServiceListBusTimetableStopsProcedure is the procedure name of the
 	// BusTimetableStopService's ListBusTimetableStops RPC.
 	BusTimetableStopServiceListBusTimetableStopsProcedure = "/app.v1.BusTimetableStopService/ListBusTimetableStops"
+)
+
+var (
+	busTimetableStopServiceListBusTimetableStopsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_app_v1_bus_timetable_stop_proto.Services().ByName("BusTimetableStopService").Methods().ByName("ListBusTimetableStops"),
+			Procedure:  BusTimetableStopServiceListBusTimetableStopsProcedure,
+		}
+	})
 )
 
 // BusTimetableStopServiceClient is a client for the app.v1.BusTimetableStopService service.
 type BusTimetableStopServiceClient interface {
 	// 運行ごとのバスの停車情報の一覧を取得する。
-	ListBusTimetableStops(context.Context, *connect.Request[v1.ListBusTimetableStopsRequest]) (*connect.Response[v1.ListBusTimetableStopsResponse], error)
+	ListBusTimetableStops(context.Context, *v1.ListBusTimetableStopsRequest) (*v1.ListBusTimetableStopsResponse, error)
 }
 
 // NewBusTimetableStopServiceClient constructs a client for the app.v1.BusTimetableStopService
-// service. By default, it uses the Connect protocol with the binary Protobuf Codec, asks for
-// gzipped responses, and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply
-// the connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewBusTimetableStopServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) BusTimetableStopServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	busTimetableStopServiceMethods := v1.File_app_v1_bus_timetable_stop_proto.Services().ByName("BusTimetableStopService").Methods()
-	return &busTimetableStopServiceClient{
-		listBusTimetableStops: connect.NewClient[v1.ListBusTimetableStopsRequest, v1.ListBusTimetableStopsResponse](
-			httpClient,
-			baseURL+BusTimetableStopServiceListBusTimetableStopsProcedure,
-			connect.WithSchema(busTimetableStopServiceMethods.ByName("ListBusTimetableStops")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// busTimetableStopServiceClient implements BusTimetableStopServiceClient.
-type busTimetableStopServiceClient struct {
-	listBusTimetableStops *connect.Client[v1.ListBusTimetableStopsRequest, v1.ListBusTimetableStopsResponse]
-}
-
-// ListBusTimetableStops calls app.v1.BusTimetableStopService.ListBusTimetableStops.
-func (c *busTimetableStopServiceClient) ListBusTimetableStops(ctx context.Context, req *connect.Request[v1.ListBusTimetableStopsRequest]) (*connect.Response[v1.ListBusTimetableStopsResponse], error) {
-	return c.listBusTimetableStops.CallUnary(ctx, req)
+// service. Multiple service clients may share a single connect.Client.
+func NewBusTimetableStopServiceClient(client *connect.Client) BusTimetableStopServiceClient {
+	return &busTimetableStopServiceClient{client: client}
 }
 
 // BusTimetableStopServiceHandler is an implementation of the app.v1.BusTimetableStopService
 // service.
 type BusTimetableStopServiceHandler interface {
 	// 運行ごとのバスの停車情報の一覧を取得する。
-	ListBusTimetableStops(context.Context, *connect.Request[v1.ListBusTimetableStopsRequest]) (*connect.Response[v1.ListBusTimetableStopsResponse], error)
+	ListBusTimetableStops(context.Context, *v1.ListBusTimetableStopsRequest) (*v1.ListBusTimetableStopsResponse, error)
 }
 
-// NewBusTimetableStopServiceHandler builds an HTTP handler from the service implementation. It
-// returns the path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewBusTimetableStopServiceHandler(svc BusTimetableStopServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	busTimetableStopServiceMethods := v1.File_app_v1_bus_timetable_stop_proto.Services().ByName("BusTimetableStopService").Methods()
-	busTimetableStopServiceListBusTimetableStopsHandler := connect.NewUnaryHandler(
-		BusTimetableStopServiceListBusTimetableStopsProcedure,
-		svc.ListBusTimetableStops,
-		connect.WithSchema(busTimetableStopServiceMethods.ByName("ListBusTimetableStops")),
-		connect.WithHandlerOptions(opts...),
+// RegisterBusTimetableStopServiceHandler registers svc as the app.v1.BusTimetableStopService
+// implementation on server.
+func RegisterBusTimetableStopServiceHandler(server *connect.Server, svc BusTimetableStopServiceHandler) {
+	adapter := busTimetableStopServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: busTimetableStopServiceListBusTimetableStopsSpec(), Handler: adapter.listBusTimetableStops},
 	)
-	return "/app.v1.BusTimetableStopService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case BusTimetableStopServiceListBusTimetableStopsProcedure:
-			busTimetableStopServiceListBusTimetableStopsHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedBusTimetableStopServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedBusTimetableStopServiceHandler struct{}
 
-func (UnimplementedBusTimetableStopServiceHandler) ListBusTimetableStops(context.Context, *connect.Request[v1.ListBusTimetableStopsRequest]) (*connect.Response[v1.ListBusTimetableStopsResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("app.v1.BusTimetableStopService.ListBusTimetableStops is not implemented"))
+func (UnimplementedBusTimetableStopServiceHandler) ListBusTimetableStops(context.Context, *v1.ListBusTimetableStopsRequest) (*v1.ListBusTimetableStopsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "app.v1.BusTimetableStopService.ListBusTimetableStops is not implemented")
+}
+
+type busTimetableStopServiceClient struct {
+	client *connect.Client
+}
+
+func (c *busTimetableStopServiceClient) ListBusTimetableStops(ctx context.Context, req *v1.ListBusTimetableStopsRequest) (*v1.ListBusTimetableStopsResponse, error) {
+	var res v1.ListBusTimetableStopsResponse
+	if err := c.client.CallUnary(ctx, busTimetableStopServiceListBusTimetableStopsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type busTimetableStopServiceHandler struct {
+	svc BusTimetableStopServiceHandler
+}
+
+func (h busTimetableStopServiceHandler) listBusTimetableStops(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListBusTimetableStopsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListBusTimetableStops(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

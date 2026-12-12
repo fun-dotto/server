@@ -3,7 +3,6 @@ package handler
 import (
 	"context"
 
-	"connectrpc.com/connect"
 	"google.golang.org/genproto/googleapis/type/date"
 	"gorm.io/gorm"
 
@@ -78,8 +77,8 @@ func calendarToProto(m model.Calendar) *adminv1.Calendar {
 	}
 }
 
-func (h *CalendarHandler) ListCalendars(ctx context.Context, req *connect.Request[adminv1.ListCalendarsRequest]) (*connect.Response[adminv1.ListCalendarsResponse], error) {
-	items, next, err := h.c.list(ctx, req.Msg.GetPageSize(), req.Msg.GetPageToken())
+func (h *CalendarHandler) ListCalendars(ctx context.Context, req *adminv1.ListCalendarsRequest) (*adminv1.ListCalendarsResponse, error) {
+	items, next, err := h.c.list(ctx, req.GetPageSize(), req.GetPageToken())
 	if err != nil {
 		return nil, err
 	}
@@ -87,11 +86,11 @@ func (h *CalendarHandler) ListCalendars(ctx context.Context, req *connect.Reques
 	for _, m := range items {
 		res.Calendars = append(res.Calendars, calendarToProto(m))
 	}
-	return connect.NewResponse(res), nil
+	return res, nil
 }
 
-func (h *CalendarHandler) GetCalendar(ctx context.Context, req *connect.Request[adminv1.GetCalendarRequest]) (*connect.Response[adminv1.GetCalendarResponse], error) {
-	serviceID, err := requireKeyString("service_id", req.Msg.GetServiceId())
+func (h *CalendarHandler) GetCalendar(ctx context.Context, req *adminv1.GetCalendarRequest) (*adminv1.GetCalendarResponse, error) {
+	serviceID, err := requireKeyString("service_id", req.GetServiceId())
 	if err != nil {
 		return nil, err
 	}
@@ -99,11 +98,11 @@ func (h *CalendarHandler) GetCalendar(ctx context.Context, req *connect.Request[
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.GetCalendarResponse{Calendar: calendarToProto(m)}), nil
+	return &adminv1.GetCalendarResponse{Calendar: calendarToProto(m)}, nil
 }
 
-func (h *CalendarHandler) CreateCalendar(ctx context.Context, req *connect.Request[adminv1.CreateCalendarRequest]) (*connect.Response[adminv1.CreateCalendarResponse], error) {
-	m, err := calendarFromProto(req.Msg, nil)
+func (h *CalendarHandler) CreateCalendar(ctx context.Context, req *adminv1.CreateCalendarRequest) (*adminv1.CreateCalendarResponse, error) {
+	m, err := calendarFromProto(req, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -111,19 +110,19 @@ func (h *CalendarHandler) CreateCalendar(ctx context.Context, req *connect.Reque
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.CreateCalendarResponse{Calendar: calendarToProto(created)}), nil
+	return &adminv1.CreateCalendarResponse{Calendar: calendarToProto(created)}, nil
 }
 
-func (h *CalendarHandler) UpdateCalendar(ctx context.Context, req *connect.Request[adminv1.UpdateCalendarRequest]) (*connect.Response[adminv1.UpdateCalendarResponse], error) {
-	serviceID, err := requireKeyString("service_id", req.Msg.GetServiceId())
+func (h *CalendarHandler) UpdateCalendar(ctx context.Context, req *adminv1.UpdateCalendarRequest) (*adminv1.UpdateCalendarResponse, error) {
+	serviceID, err := requireKeyString("service_id", req.GetServiceId())
 	if err != nil {
 		return nil, err
 	}
-	s, err := updateFields(req.Msg, req.Msg.GetUpdateMask(), "service_id")
+	s, err := updateFields(req, req.GetUpdateMask(), "service_id")
 	if err != nil {
 		return nil, err
 	}
-	m, err := calendarFromProto(req.Msg, s)
+	m, err := calendarFromProto(req, s)
 	if err != nil {
 		return nil, err
 	}
@@ -131,16 +130,16 @@ func (h *CalendarHandler) UpdateCalendar(ctx context.Context, req *connect.Reque
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.UpdateCalendarResponse{Calendar: calendarToProto(updated)}), nil
+	return &adminv1.UpdateCalendarResponse{Calendar: calendarToProto(updated)}, nil
 }
 
-func (h *CalendarHandler) DeleteCalendar(ctx context.Context, req *connect.Request[adminv1.DeleteCalendarRequest]) (*connect.Response[adminv1.DeleteCalendarResponse], error) {
-	serviceID, err := requireKeyString("service_id", req.Msg.GetServiceId())
+func (h *CalendarHandler) DeleteCalendar(ctx context.Context, req *adminv1.DeleteCalendarRequest) (*adminv1.DeleteCalendarResponse, error) {
+	serviceID, err := requireKeyString("service_id", req.GetServiceId())
 	if err != nil {
 		return nil, err
 	}
 	if err := h.c.delete(ctx, []keyField{{"service_id", serviceID}}); err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.DeleteCalendarResponse{}), nil
+	return &adminv1.DeleteCalendarResponse{}, nil
 }

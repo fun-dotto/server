@@ -4,7 +4,6 @@ import (
 	"context"
 	"uuid"
 
-	"connectrpc.com/connect"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/timestamppb"
 	"gorm.io/gorm"
@@ -128,8 +127,8 @@ func notificationToProto(m model.Notification) *adminv1.Notification {
 	}
 }
 
-func (h *NotificationHandler) ListNotifications(ctx context.Context, req *connect.Request[adminv1.ListNotificationsRequest]) (*connect.Response[adminv1.ListNotificationsResponse], error) {
-	items, next, err := h.c.list(ctx, req.Msg.GetPageSize(), req.Msg.GetPageToken())
+func (h *NotificationHandler) ListNotifications(ctx context.Context, req *adminv1.ListNotificationsRequest) (*adminv1.ListNotificationsResponse, error) {
+	items, next, err := h.c.list(ctx, req.GetPageSize(), req.GetPageToken())
 	if err != nil {
 		return nil, err
 	}
@@ -137,11 +136,11 @@ func (h *NotificationHandler) ListNotifications(ctx context.Context, req *connec
 	for _, m := range items {
 		res.Notifications = append(res.Notifications, notificationToProto(m))
 	}
-	return connect.NewResponse(res), nil
+	return res, nil
 }
 
-func (h *NotificationHandler) GetNotification(ctx context.Context, req *connect.Request[adminv1.GetNotificationRequest]) (*connect.Response[adminv1.GetNotificationResponse], error) {
-	id, err := parseIDField("id", req.Msg.GetId())
+func (h *NotificationHandler) GetNotification(ctx context.Context, req *adminv1.GetNotificationRequest) (*adminv1.GetNotificationResponse, error) {
+	id, err := parseIDField("id", req.GetId())
 	if err != nil {
 		return nil, err
 	}
@@ -149,11 +148,11 @@ func (h *NotificationHandler) GetNotification(ctx context.Context, req *connect.
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.GetNotificationResponse{Notification: notificationToProto(m)}), nil
+	return &adminv1.GetNotificationResponse{Notification: notificationToProto(m)}, nil
 }
 
-func (h *NotificationHandler) CreateNotification(ctx context.Context, req *connect.Request[adminv1.CreateNotificationRequest]) (*connect.Response[adminv1.CreateNotificationResponse], error) {
-	m, err := notificationFromProto(req.Msg, nil)
+func (h *NotificationHandler) CreateNotification(ctx context.Context, req *adminv1.CreateNotificationRequest) (*adminv1.CreateNotificationResponse, error) {
+	m, err := notificationFromProto(req, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -162,19 +161,19 @@ func (h *NotificationHandler) CreateNotification(ctx context.Context, req *conne
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.CreateNotificationResponse{Notification: notificationToProto(created)}), nil
+	return &adminv1.CreateNotificationResponse{Notification: notificationToProto(created)}, nil
 }
 
-func (h *NotificationHandler) UpdateNotification(ctx context.Context, req *connect.Request[adminv1.UpdateNotificationRequest]) (*connect.Response[adminv1.UpdateNotificationResponse], error) {
-	id, err := parseIDField("id", req.Msg.GetId())
+func (h *NotificationHandler) UpdateNotification(ctx context.Context, req *adminv1.UpdateNotificationRequest) (*adminv1.UpdateNotificationResponse, error) {
+	id, err := parseIDField("id", req.GetId())
 	if err != nil {
 		return nil, err
 	}
-	s, err := updateFields(req.Msg, req.Msg.GetUpdateMask(), "id")
+	s, err := updateFields(req, req.GetUpdateMask(), "id")
 	if err != nil {
 		return nil, err
 	}
-	m, err := notificationFromProto(req.Msg, s)
+	m, err := notificationFromProto(req, s)
 	if err != nil {
 		return nil, err
 	}
@@ -182,16 +181,16 @@ func (h *NotificationHandler) UpdateNotification(ctx context.Context, req *conne
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.UpdateNotificationResponse{Notification: notificationToProto(updated)}), nil
+	return &adminv1.UpdateNotificationResponse{Notification: notificationToProto(updated)}, nil
 }
 
-func (h *NotificationHandler) DeleteNotification(ctx context.Context, req *connect.Request[adminv1.DeleteNotificationRequest]) (*connect.Response[adminv1.DeleteNotificationResponse], error) {
-	id, err := parseIDField("id", req.Msg.GetId())
+func (h *NotificationHandler) DeleteNotification(ctx context.Context, req *adminv1.DeleteNotificationRequest) (*adminv1.DeleteNotificationResponse, error) {
+	id, err := parseIDField("id", req.GetId())
 	if err != nil {
 		return nil, err
 	}
 	if err := h.c.delete(ctx, []keyField{{"id", id}}); err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.DeleteNotificationResponse{}), nil
+	return &adminv1.DeleteNotificationResponse{}, nil
 }

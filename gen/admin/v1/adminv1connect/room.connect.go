@@ -5,226 +5,246 @@
 package adminv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/fun-dotto/server/gen/admin/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// RoomServiceName is the fully-qualified name of the RoomService service.
 	RoomServiceName = "admin.v1.RoomService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// RoomServiceListRoomsProcedure is the fully-qualified name of the RoomService's ListRooms RPC.
+	// RoomServiceListRoomsProcedure is the procedure name of the RoomService's ListRooms RPC.
 	RoomServiceListRoomsProcedure = "/admin.v1.RoomService/ListRooms"
-	// RoomServiceGetRoomProcedure is the fully-qualified name of the RoomService's GetRoom RPC.
+	// RoomServiceGetRoomProcedure is the procedure name of the RoomService's GetRoom RPC.
 	RoomServiceGetRoomProcedure = "/admin.v1.RoomService/GetRoom"
-	// RoomServiceCreateRoomProcedure is the fully-qualified name of the RoomService's CreateRoom RPC.
+	// RoomServiceCreateRoomProcedure is the procedure name of the RoomService's CreateRoom RPC.
 	RoomServiceCreateRoomProcedure = "/admin.v1.RoomService/CreateRoom"
-	// RoomServiceUpdateRoomProcedure is the fully-qualified name of the RoomService's UpdateRoom RPC.
+	// RoomServiceUpdateRoomProcedure is the procedure name of the RoomService's UpdateRoom RPC.
 	RoomServiceUpdateRoomProcedure = "/admin.v1.RoomService/UpdateRoom"
-	// RoomServiceDeleteRoomProcedure is the fully-qualified name of the RoomService's DeleteRoom RPC.
+	// RoomServiceDeleteRoomProcedure is the procedure name of the RoomService's DeleteRoom RPC.
 	RoomServiceDeleteRoomProcedure = "/admin.v1.RoomService/DeleteRoom"
+)
+
+var (
+	roomServiceListRoomsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_room_proto.Services().ByName("RoomService").Methods().ByName("ListRooms"),
+			Procedure:  RoomServiceListRoomsProcedure,
+		}
+	})
+	roomServiceGetRoomSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_room_proto.Services().ByName("RoomService").Methods().ByName("GetRoom"),
+			Procedure:  RoomServiceGetRoomProcedure,
+		}
+	})
+	roomServiceCreateRoomSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_room_proto.Services().ByName("RoomService").Methods().ByName("CreateRoom"),
+			Procedure:  RoomServiceCreateRoomProcedure,
+		}
+	})
+	roomServiceUpdateRoomSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_room_proto.Services().ByName("RoomService").Methods().ByName("UpdateRoom"),
+			Procedure:  RoomServiceUpdateRoomProcedure,
+		}
+	})
+	roomServiceDeleteRoomSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_room_proto.Services().ByName("RoomService").Methods().ByName("DeleteRoom"),
+			Procedure:  RoomServiceDeleteRoomProcedure,
+		}
+	})
 )
 
 // RoomServiceClient is a client for the admin.v1.RoomService service.
 type RoomServiceClient interface {
 	// 教室の一覧を取得する。
-	ListRooms(context.Context, *connect.Request[v1.ListRoomsRequest]) (*connect.Response[v1.ListRoomsResponse], error)
+	ListRooms(context.Context, *v1.ListRoomsRequest) (*v1.ListRoomsResponse, error)
 	// 教室を取得する。
-	GetRoom(context.Context, *connect.Request[v1.GetRoomRequest]) (*connect.Response[v1.GetRoomResponse], error)
+	GetRoom(context.Context, *v1.GetRoomRequest) (*v1.GetRoomResponse, error)
 	// 教室を作成する。
-	CreateRoom(context.Context, *connect.Request[v1.CreateRoomRequest]) (*connect.Response[v1.CreateRoomResponse], error)
+	CreateRoom(context.Context, *v1.CreateRoomRequest) (*v1.CreateRoomResponse, error)
 	// 教室を更新する。
-	UpdateRoom(context.Context, *connect.Request[v1.UpdateRoomRequest]) (*connect.Response[v1.UpdateRoomResponse], error)
+	UpdateRoom(context.Context, *v1.UpdateRoomRequest) (*v1.UpdateRoomResponse, error)
 	// 教室を削除する。
-	DeleteRoom(context.Context, *connect.Request[v1.DeleteRoomRequest]) (*connect.Response[v1.DeleteRoomResponse], error)
+	DeleteRoom(context.Context, *v1.DeleteRoomRequest) (*v1.DeleteRoomResponse, error)
 }
 
-// NewRoomServiceClient constructs a client for the admin.v1.RoomService service. By default, it
-// uses the Connect protocol with the binary Protobuf Codec, asks for gzipped responses, and sends
-// uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the connect.WithGRPC() or
-// connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewRoomServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) RoomServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	roomServiceMethods := v1.File_admin_v1_room_proto.Services().ByName("RoomService").Methods()
-	return &roomServiceClient{
-		listRooms: connect.NewClient[v1.ListRoomsRequest, v1.ListRoomsResponse](
-			httpClient,
-			baseURL+RoomServiceListRoomsProcedure,
-			connect.WithSchema(roomServiceMethods.ByName("ListRooms")),
-			connect.WithClientOptions(opts...),
-		),
-		getRoom: connect.NewClient[v1.GetRoomRequest, v1.GetRoomResponse](
-			httpClient,
-			baseURL+RoomServiceGetRoomProcedure,
-			connect.WithSchema(roomServiceMethods.ByName("GetRoom")),
-			connect.WithClientOptions(opts...),
-		),
-		createRoom: connect.NewClient[v1.CreateRoomRequest, v1.CreateRoomResponse](
-			httpClient,
-			baseURL+RoomServiceCreateRoomProcedure,
-			connect.WithSchema(roomServiceMethods.ByName("CreateRoom")),
-			connect.WithClientOptions(opts...),
-		),
-		updateRoom: connect.NewClient[v1.UpdateRoomRequest, v1.UpdateRoomResponse](
-			httpClient,
-			baseURL+RoomServiceUpdateRoomProcedure,
-			connect.WithSchema(roomServiceMethods.ByName("UpdateRoom")),
-			connect.WithClientOptions(opts...),
-		),
-		deleteRoom: connect.NewClient[v1.DeleteRoomRequest, v1.DeleteRoomResponse](
-			httpClient,
-			baseURL+RoomServiceDeleteRoomProcedure,
-			connect.WithSchema(roomServiceMethods.ByName("DeleteRoom")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// roomServiceClient implements RoomServiceClient.
-type roomServiceClient struct {
-	listRooms  *connect.Client[v1.ListRoomsRequest, v1.ListRoomsResponse]
-	getRoom    *connect.Client[v1.GetRoomRequest, v1.GetRoomResponse]
-	createRoom *connect.Client[v1.CreateRoomRequest, v1.CreateRoomResponse]
-	updateRoom *connect.Client[v1.UpdateRoomRequest, v1.UpdateRoomResponse]
-	deleteRoom *connect.Client[v1.DeleteRoomRequest, v1.DeleteRoomResponse]
-}
-
-// ListRooms calls admin.v1.RoomService.ListRooms.
-func (c *roomServiceClient) ListRooms(ctx context.Context, req *connect.Request[v1.ListRoomsRequest]) (*connect.Response[v1.ListRoomsResponse], error) {
-	return c.listRooms.CallUnary(ctx, req)
-}
-
-// GetRoom calls admin.v1.RoomService.GetRoom.
-func (c *roomServiceClient) GetRoom(ctx context.Context, req *connect.Request[v1.GetRoomRequest]) (*connect.Response[v1.GetRoomResponse], error) {
-	return c.getRoom.CallUnary(ctx, req)
-}
-
-// CreateRoom calls admin.v1.RoomService.CreateRoom.
-func (c *roomServiceClient) CreateRoom(ctx context.Context, req *connect.Request[v1.CreateRoomRequest]) (*connect.Response[v1.CreateRoomResponse], error) {
-	return c.createRoom.CallUnary(ctx, req)
-}
-
-// UpdateRoom calls admin.v1.RoomService.UpdateRoom.
-func (c *roomServiceClient) UpdateRoom(ctx context.Context, req *connect.Request[v1.UpdateRoomRequest]) (*connect.Response[v1.UpdateRoomResponse], error) {
-	return c.updateRoom.CallUnary(ctx, req)
-}
-
-// DeleteRoom calls admin.v1.RoomService.DeleteRoom.
-func (c *roomServiceClient) DeleteRoom(ctx context.Context, req *connect.Request[v1.DeleteRoomRequest]) (*connect.Response[v1.DeleteRoomResponse], error) {
-	return c.deleteRoom.CallUnary(ctx, req)
+// NewRoomServiceClient constructs a client for the admin.v1.RoomService service. Multiple service
+// clients may share a single connect.Client.
+func NewRoomServiceClient(client *connect.Client) RoomServiceClient {
+	return &roomServiceClient{client: client}
 }
 
 // RoomServiceHandler is an implementation of the admin.v1.RoomService service.
 type RoomServiceHandler interface {
 	// 教室の一覧を取得する。
-	ListRooms(context.Context, *connect.Request[v1.ListRoomsRequest]) (*connect.Response[v1.ListRoomsResponse], error)
+	ListRooms(context.Context, *v1.ListRoomsRequest) (*v1.ListRoomsResponse, error)
 	// 教室を取得する。
-	GetRoom(context.Context, *connect.Request[v1.GetRoomRequest]) (*connect.Response[v1.GetRoomResponse], error)
+	GetRoom(context.Context, *v1.GetRoomRequest) (*v1.GetRoomResponse, error)
 	// 教室を作成する。
-	CreateRoom(context.Context, *connect.Request[v1.CreateRoomRequest]) (*connect.Response[v1.CreateRoomResponse], error)
+	CreateRoom(context.Context, *v1.CreateRoomRequest) (*v1.CreateRoomResponse, error)
 	// 教室を更新する。
-	UpdateRoom(context.Context, *connect.Request[v1.UpdateRoomRequest]) (*connect.Response[v1.UpdateRoomResponse], error)
+	UpdateRoom(context.Context, *v1.UpdateRoomRequest) (*v1.UpdateRoomResponse, error)
 	// 教室を削除する。
-	DeleteRoom(context.Context, *connect.Request[v1.DeleteRoomRequest]) (*connect.Response[v1.DeleteRoomResponse], error)
+	DeleteRoom(context.Context, *v1.DeleteRoomRequest) (*v1.DeleteRoomResponse, error)
 }
 
-// NewRoomServiceHandler builds an HTTP handler from the service implementation. It returns the path
-// on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewRoomServiceHandler(svc RoomServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	roomServiceMethods := v1.File_admin_v1_room_proto.Services().ByName("RoomService").Methods()
-	roomServiceListRoomsHandler := connect.NewUnaryHandler(
-		RoomServiceListRoomsProcedure,
-		svc.ListRooms,
-		connect.WithSchema(roomServiceMethods.ByName("ListRooms")),
-		connect.WithHandlerOptions(opts...),
+// RegisterRoomServiceHandler registers svc as the admin.v1.RoomService implementation on server.
+func RegisterRoomServiceHandler(server *connect.Server, svc RoomServiceHandler) {
+	adapter := roomServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: roomServiceListRoomsSpec(), Handler: adapter.listRooms},
+		connect.Method{Spec: roomServiceGetRoomSpec(), Handler: adapter.getRoom},
+		connect.Method{Spec: roomServiceCreateRoomSpec(), Handler: adapter.createRoom},
+		connect.Method{Spec: roomServiceUpdateRoomSpec(), Handler: adapter.updateRoom},
+		connect.Method{Spec: roomServiceDeleteRoomSpec(), Handler: adapter.deleteRoom},
 	)
-	roomServiceGetRoomHandler := connect.NewUnaryHandler(
-		RoomServiceGetRoomProcedure,
-		svc.GetRoom,
-		connect.WithSchema(roomServiceMethods.ByName("GetRoom")),
-		connect.WithHandlerOptions(opts...),
-	)
-	roomServiceCreateRoomHandler := connect.NewUnaryHandler(
-		RoomServiceCreateRoomProcedure,
-		svc.CreateRoom,
-		connect.WithSchema(roomServiceMethods.ByName("CreateRoom")),
-		connect.WithHandlerOptions(opts...),
-	)
-	roomServiceUpdateRoomHandler := connect.NewUnaryHandler(
-		RoomServiceUpdateRoomProcedure,
-		svc.UpdateRoom,
-		connect.WithSchema(roomServiceMethods.ByName("UpdateRoom")),
-		connect.WithHandlerOptions(opts...),
-	)
-	roomServiceDeleteRoomHandler := connect.NewUnaryHandler(
-		RoomServiceDeleteRoomProcedure,
-		svc.DeleteRoom,
-		connect.WithSchema(roomServiceMethods.ByName("DeleteRoom")),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/admin.v1.RoomService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case RoomServiceListRoomsProcedure:
-			roomServiceListRoomsHandler.ServeHTTP(w, r)
-		case RoomServiceGetRoomProcedure:
-			roomServiceGetRoomHandler.ServeHTTP(w, r)
-		case RoomServiceCreateRoomProcedure:
-			roomServiceCreateRoomHandler.ServeHTTP(w, r)
-		case RoomServiceUpdateRoomProcedure:
-			roomServiceUpdateRoomHandler.ServeHTTP(w, r)
-		case RoomServiceDeleteRoomProcedure:
-			roomServiceDeleteRoomHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedRoomServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedRoomServiceHandler struct{}
 
-func (UnimplementedRoomServiceHandler) ListRooms(context.Context, *connect.Request[v1.ListRoomsRequest]) (*connect.Response[v1.ListRoomsResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.RoomService.ListRooms is not implemented"))
+func (UnimplementedRoomServiceHandler) ListRooms(context.Context, *v1.ListRoomsRequest) (*v1.ListRoomsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.RoomService.ListRooms is not implemented")
 }
 
-func (UnimplementedRoomServiceHandler) GetRoom(context.Context, *connect.Request[v1.GetRoomRequest]) (*connect.Response[v1.GetRoomResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.RoomService.GetRoom is not implemented"))
+func (UnimplementedRoomServiceHandler) GetRoom(context.Context, *v1.GetRoomRequest) (*v1.GetRoomResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.RoomService.GetRoom is not implemented")
 }
 
-func (UnimplementedRoomServiceHandler) CreateRoom(context.Context, *connect.Request[v1.CreateRoomRequest]) (*connect.Response[v1.CreateRoomResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.RoomService.CreateRoom is not implemented"))
+func (UnimplementedRoomServiceHandler) CreateRoom(context.Context, *v1.CreateRoomRequest) (*v1.CreateRoomResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.RoomService.CreateRoom is not implemented")
 }
 
-func (UnimplementedRoomServiceHandler) UpdateRoom(context.Context, *connect.Request[v1.UpdateRoomRequest]) (*connect.Response[v1.UpdateRoomResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.RoomService.UpdateRoom is not implemented"))
+func (UnimplementedRoomServiceHandler) UpdateRoom(context.Context, *v1.UpdateRoomRequest) (*v1.UpdateRoomResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.RoomService.UpdateRoom is not implemented")
 }
 
-func (UnimplementedRoomServiceHandler) DeleteRoom(context.Context, *connect.Request[v1.DeleteRoomRequest]) (*connect.Response[v1.DeleteRoomResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.RoomService.DeleteRoom is not implemented"))
+func (UnimplementedRoomServiceHandler) DeleteRoom(context.Context, *v1.DeleteRoomRequest) (*v1.DeleteRoomResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.RoomService.DeleteRoom is not implemented")
+}
+
+type roomServiceClient struct {
+	client *connect.Client
+}
+
+func (c *roomServiceClient) ListRooms(ctx context.Context, req *v1.ListRoomsRequest) (*v1.ListRoomsResponse, error) {
+	var res v1.ListRoomsResponse
+	if err := c.client.CallUnary(ctx, roomServiceListRoomsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *roomServiceClient) GetRoom(ctx context.Context, req *v1.GetRoomRequest) (*v1.GetRoomResponse, error) {
+	var res v1.GetRoomResponse
+	if err := c.client.CallUnary(ctx, roomServiceGetRoomSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *roomServiceClient) CreateRoom(ctx context.Context, req *v1.CreateRoomRequest) (*v1.CreateRoomResponse, error) {
+	var res v1.CreateRoomResponse
+	if err := c.client.CallUnary(ctx, roomServiceCreateRoomSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *roomServiceClient) UpdateRoom(ctx context.Context, req *v1.UpdateRoomRequest) (*v1.UpdateRoomResponse, error) {
+	var res v1.UpdateRoomResponse
+	if err := c.client.CallUnary(ctx, roomServiceUpdateRoomSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *roomServiceClient) DeleteRoom(ctx context.Context, req *v1.DeleteRoomRequest) (*v1.DeleteRoomResponse, error) {
+	var res v1.DeleteRoomResponse
+	if err := c.client.CallUnary(ctx, roomServiceDeleteRoomSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type roomServiceHandler struct{ svc RoomServiceHandler }
+
+func (h roomServiceHandler) listRooms(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListRoomsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListRooms(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h roomServiceHandler) getRoom(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetRoomRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetRoom(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h roomServiceHandler) createRoom(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CreateRoomRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CreateRoom(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h roomServiceHandler) updateRoom(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UpdateRoomRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UpdateRoom(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h roomServiceHandler) deleteRoom(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeleteRoomRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteRoom(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

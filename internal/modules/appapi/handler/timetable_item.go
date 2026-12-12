@@ -3,8 +3,6 @@ package handler
 import (
 	"context"
 
-	"connectrpc.com/connect"
-
 	appv1 "github.com/fun-dotto/server/gen/app/v1"
 	"github.com/fun-dotto/server/internal/shared/model"
 	"github.com/fun-dotto/server/internal/shared/rpcerror"
@@ -41,13 +39,13 @@ func requiredSemesters(values []appv1.SubjectSemester, v *rpcerror.Violations) [
 }
 
 // ListTimetableItems は時間割の一覧を返す。
-func (h *Handler) ListTimetableItems(ctx context.Context, req *connect.Request[appv1.ListTimetableItemsRequest]) (*connect.Response[appv1.ListTimetableItemsResponse], error) {
+func (h *Handler) ListTimetableItems(ctx context.Context, req *appv1.ListTimetableItemsRequest) (*appv1.ListTimetableItemsResponse, error) {
 	var v rpcerror.Violations
-	semesters := requiredSemesters(req.Msg.GetSemesters(), &v)
+	semesters := requiredSemesters(req.GetSemesters(), &v)
 	if err := v.Err(errorDomain); err != nil {
 		return nil, err
 	}
-	year := h.defaultYear(req.Msg.Year)
+	year := h.defaultYear(req.Year)
 	records, err := h.findTimetableItems(ctx, &year, semesters)
 	if err != nil {
 		return nil, internalError(ctx, "ListTimetableItems", err)
@@ -60,7 +58,7 @@ func (h *Handler) ListTimetableItems(ctx context.Context, req *connect.Request[a
 	if err := h.attachRoomFaculties(ctx, rooms...); err != nil {
 		return nil, internalError(ctx, "ListTimetableItems", err)
 	}
-	return connect.NewResponse(&appv1.ListTimetableItemsResponse{TimetableItems: items}), nil
+	return &appv1.ListTimetableItemsResponse{TimetableItems: items}, nil
 }
 
 func toProtoTimetableItem(item model.TimetableItem) *appv1.TimetableItem {

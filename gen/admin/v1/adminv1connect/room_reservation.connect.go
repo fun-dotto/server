@@ -5,232 +5,253 @@
 package adminv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/fun-dotto/server/gen/admin/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// RoomReservationServiceName is the fully-qualified name of the RoomReservationService service.
 	RoomReservationServiceName = "admin.v1.RoomReservationService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// RoomReservationServiceListRoomReservationsProcedure is the fully-qualified name of the
+	// RoomReservationServiceListRoomReservationsProcedure is the procedure name of the
 	// RoomReservationService's ListRoomReservations RPC.
 	RoomReservationServiceListRoomReservationsProcedure = "/admin.v1.RoomReservationService/ListRoomReservations"
-	// RoomReservationServiceGetRoomReservationProcedure is the fully-qualified name of the
+	// RoomReservationServiceGetRoomReservationProcedure is the procedure name of the
 	// RoomReservationService's GetRoomReservation RPC.
 	RoomReservationServiceGetRoomReservationProcedure = "/admin.v1.RoomReservationService/GetRoomReservation"
-	// RoomReservationServiceCreateRoomReservationProcedure is the fully-qualified name of the
+	// RoomReservationServiceCreateRoomReservationProcedure is the procedure name of the
 	// RoomReservationService's CreateRoomReservation RPC.
 	RoomReservationServiceCreateRoomReservationProcedure = "/admin.v1.RoomReservationService/CreateRoomReservation"
-	// RoomReservationServiceUpdateRoomReservationProcedure is the fully-qualified name of the
+	// RoomReservationServiceUpdateRoomReservationProcedure is the procedure name of the
 	// RoomReservationService's UpdateRoomReservation RPC.
 	RoomReservationServiceUpdateRoomReservationProcedure = "/admin.v1.RoomReservationService/UpdateRoomReservation"
-	// RoomReservationServiceDeleteRoomReservationProcedure is the fully-qualified name of the
+	// RoomReservationServiceDeleteRoomReservationProcedure is the procedure name of the
 	// RoomReservationService's DeleteRoomReservation RPC.
 	RoomReservationServiceDeleteRoomReservationProcedure = "/admin.v1.RoomReservationService/DeleteRoomReservation"
+)
+
+var (
+	roomReservationServiceListRoomReservationsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_room_reservation_proto.Services().ByName("RoomReservationService").Methods().ByName("ListRoomReservations"),
+			Procedure:  RoomReservationServiceListRoomReservationsProcedure,
+		}
+	})
+	roomReservationServiceGetRoomReservationSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_room_reservation_proto.Services().ByName("RoomReservationService").Methods().ByName("GetRoomReservation"),
+			Procedure:  RoomReservationServiceGetRoomReservationProcedure,
+		}
+	})
+	roomReservationServiceCreateRoomReservationSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_room_reservation_proto.Services().ByName("RoomReservationService").Methods().ByName("CreateRoomReservation"),
+			Procedure:  RoomReservationServiceCreateRoomReservationProcedure,
+		}
+	})
+	roomReservationServiceUpdateRoomReservationSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_room_reservation_proto.Services().ByName("RoomReservationService").Methods().ByName("UpdateRoomReservation"),
+			Procedure:  RoomReservationServiceUpdateRoomReservationProcedure,
+		}
+	})
+	roomReservationServiceDeleteRoomReservationSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_room_reservation_proto.Services().ByName("RoomReservationService").Methods().ByName("DeleteRoomReservation"),
+			Procedure:  RoomReservationServiceDeleteRoomReservationProcedure,
+		}
+	})
 )
 
 // RoomReservationServiceClient is a client for the admin.v1.RoomReservationService service.
 type RoomReservationServiceClient interface {
 	// 教室の予約の一覧を取得する。
-	ListRoomReservations(context.Context, *connect.Request[v1.ListRoomReservationsRequest]) (*connect.Response[v1.ListRoomReservationsResponse], error)
+	ListRoomReservations(context.Context, *v1.ListRoomReservationsRequest) (*v1.ListRoomReservationsResponse, error)
 	// 教室の予約を取得する。
-	GetRoomReservation(context.Context, *connect.Request[v1.GetRoomReservationRequest]) (*connect.Response[v1.GetRoomReservationResponse], error)
+	GetRoomReservation(context.Context, *v1.GetRoomReservationRequest) (*v1.GetRoomReservationResponse, error)
 	// 教室の予約を作成する。
-	CreateRoomReservation(context.Context, *connect.Request[v1.CreateRoomReservationRequest]) (*connect.Response[v1.CreateRoomReservationResponse], error)
+	CreateRoomReservation(context.Context, *v1.CreateRoomReservationRequest) (*v1.CreateRoomReservationResponse, error)
 	// 教室の予約を更新する。
-	UpdateRoomReservation(context.Context, *connect.Request[v1.UpdateRoomReservationRequest]) (*connect.Response[v1.UpdateRoomReservationResponse], error)
+	UpdateRoomReservation(context.Context, *v1.UpdateRoomReservationRequest) (*v1.UpdateRoomReservationResponse, error)
 	// 教室の予約を削除する。
-	DeleteRoomReservation(context.Context, *connect.Request[v1.DeleteRoomReservationRequest]) (*connect.Response[v1.DeleteRoomReservationResponse], error)
+	DeleteRoomReservation(context.Context, *v1.DeleteRoomReservationRequest) (*v1.DeleteRoomReservationResponse, error)
 }
 
 // NewRoomReservationServiceClient constructs a client for the admin.v1.RoomReservationService
-// service. By default, it uses the Connect protocol with the binary Protobuf Codec, asks for
-// gzipped responses, and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply
-// the connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewRoomReservationServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) RoomReservationServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	roomReservationServiceMethods := v1.File_admin_v1_room_reservation_proto.Services().ByName("RoomReservationService").Methods()
-	return &roomReservationServiceClient{
-		listRoomReservations: connect.NewClient[v1.ListRoomReservationsRequest, v1.ListRoomReservationsResponse](
-			httpClient,
-			baseURL+RoomReservationServiceListRoomReservationsProcedure,
-			connect.WithSchema(roomReservationServiceMethods.ByName("ListRoomReservations")),
-			connect.WithClientOptions(opts...),
-		),
-		getRoomReservation: connect.NewClient[v1.GetRoomReservationRequest, v1.GetRoomReservationResponse](
-			httpClient,
-			baseURL+RoomReservationServiceGetRoomReservationProcedure,
-			connect.WithSchema(roomReservationServiceMethods.ByName("GetRoomReservation")),
-			connect.WithClientOptions(opts...),
-		),
-		createRoomReservation: connect.NewClient[v1.CreateRoomReservationRequest, v1.CreateRoomReservationResponse](
-			httpClient,
-			baseURL+RoomReservationServiceCreateRoomReservationProcedure,
-			connect.WithSchema(roomReservationServiceMethods.ByName("CreateRoomReservation")),
-			connect.WithClientOptions(opts...),
-		),
-		updateRoomReservation: connect.NewClient[v1.UpdateRoomReservationRequest, v1.UpdateRoomReservationResponse](
-			httpClient,
-			baseURL+RoomReservationServiceUpdateRoomReservationProcedure,
-			connect.WithSchema(roomReservationServiceMethods.ByName("UpdateRoomReservation")),
-			connect.WithClientOptions(opts...),
-		),
-		deleteRoomReservation: connect.NewClient[v1.DeleteRoomReservationRequest, v1.DeleteRoomReservationResponse](
-			httpClient,
-			baseURL+RoomReservationServiceDeleteRoomReservationProcedure,
-			connect.WithSchema(roomReservationServiceMethods.ByName("DeleteRoomReservation")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// roomReservationServiceClient implements RoomReservationServiceClient.
-type roomReservationServiceClient struct {
-	listRoomReservations  *connect.Client[v1.ListRoomReservationsRequest, v1.ListRoomReservationsResponse]
-	getRoomReservation    *connect.Client[v1.GetRoomReservationRequest, v1.GetRoomReservationResponse]
-	createRoomReservation *connect.Client[v1.CreateRoomReservationRequest, v1.CreateRoomReservationResponse]
-	updateRoomReservation *connect.Client[v1.UpdateRoomReservationRequest, v1.UpdateRoomReservationResponse]
-	deleteRoomReservation *connect.Client[v1.DeleteRoomReservationRequest, v1.DeleteRoomReservationResponse]
-}
-
-// ListRoomReservations calls admin.v1.RoomReservationService.ListRoomReservations.
-func (c *roomReservationServiceClient) ListRoomReservations(ctx context.Context, req *connect.Request[v1.ListRoomReservationsRequest]) (*connect.Response[v1.ListRoomReservationsResponse], error) {
-	return c.listRoomReservations.CallUnary(ctx, req)
-}
-
-// GetRoomReservation calls admin.v1.RoomReservationService.GetRoomReservation.
-func (c *roomReservationServiceClient) GetRoomReservation(ctx context.Context, req *connect.Request[v1.GetRoomReservationRequest]) (*connect.Response[v1.GetRoomReservationResponse], error) {
-	return c.getRoomReservation.CallUnary(ctx, req)
-}
-
-// CreateRoomReservation calls admin.v1.RoomReservationService.CreateRoomReservation.
-func (c *roomReservationServiceClient) CreateRoomReservation(ctx context.Context, req *connect.Request[v1.CreateRoomReservationRequest]) (*connect.Response[v1.CreateRoomReservationResponse], error) {
-	return c.createRoomReservation.CallUnary(ctx, req)
-}
-
-// UpdateRoomReservation calls admin.v1.RoomReservationService.UpdateRoomReservation.
-func (c *roomReservationServiceClient) UpdateRoomReservation(ctx context.Context, req *connect.Request[v1.UpdateRoomReservationRequest]) (*connect.Response[v1.UpdateRoomReservationResponse], error) {
-	return c.updateRoomReservation.CallUnary(ctx, req)
-}
-
-// DeleteRoomReservation calls admin.v1.RoomReservationService.DeleteRoomReservation.
-func (c *roomReservationServiceClient) DeleteRoomReservation(ctx context.Context, req *connect.Request[v1.DeleteRoomReservationRequest]) (*connect.Response[v1.DeleteRoomReservationResponse], error) {
-	return c.deleteRoomReservation.CallUnary(ctx, req)
+// service. Multiple service clients may share a single connect.Client.
+func NewRoomReservationServiceClient(client *connect.Client) RoomReservationServiceClient {
+	return &roomReservationServiceClient{client: client}
 }
 
 // RoomReservationServiceHandler is an implementation of the admin.v1.RoomReservationService
 // service.
 type RoomReservationServiceHandler interface {
 	// 教室の予約の一覧を取得する。
-	ListRoomReservations(context.Context, *connect.Request[v1.ListRoomReservationsRequest]) (*connect.Response[v1.ListRoomReservationsResponse], error)
+	ListRoomReservations(context.Context, *v1.ListRoomReservationsRequest) (*v1.ListRoomReservationsResponse, error)
 	// 教室の予約を取得する。
-	GetRoomReservation(context.Context, *connect.Request[v1.GetRoomReservationRequest]) (*connect.Response[v1.GetRoomReservationResponse], error)
+	GetRoomReservation(context.Context, *v1.GetRoomReservationRequest) (*v1.GetRoomReservationResponse, error)
 	// 教室の予約を作成する。
-	CreateRoomReservation(context.Context, *connect.Request[v1.CreateRoomReservationRequest]) (*connect.Response[v1.CreateRoomReservationResponse], error)
+	CreateRoomReservation(context.Context, *v1.CreateRoomReservationRequest) (*v1.CreateRoomReservationResponse, error)
 	// 教室の予約を更新する。
-	UpdateRoomReservation(context.Context, *connect.Request[v1.UpdateRoomReservationRequest]) (*connect.Response[v1.UpdateRoomReservationResponse], error)
+	UpdateRoomReservation(context.Context, *v1.UpdateRoomReservationRequest) (*v1.UpdateRoomReservationResponse, error)
 	// 教室の予約を削除する。
-	DeleteRoomReservation(context.Context, *connect.Request[v1.DeleteRoomReservationRequest]) (*connect.Response[v1.DeleteRoomReservationResponse], error)
+	DeleteRoomReservation(context.Context, *v1.DeleteRoomReservationRequest) (*v1.DeleteRoomReservationResponse, error)
 }
 
-// NewRoomReservationServiceHandler builds an HTTP handler from the service implementation. It
-// returns the path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewRoomReservationServiceHandler(svc RoomReservationServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	roomReservationServiceMethods := v1.File_admin_v1_room_reservation_proto.Services().ByName("RoomReservationService").Methods()
-	roomReservationServiceListRoomReservationsHandler := connect.NewUnaryHandler(
-		RoomReservationServiceListRoomReservationsProcedure,
-		svc.ListRoomReservations,
-		connect.WithSchema(roomReservationServiceMethods.ByName("ListRoomReservations")),
-		connect.WithHandlerOptions(opts...),
+// RegisterRoomReservationServiceHandler registers svc as the admin.v1.RoomReservationService
+// implementation on server.
+func RegisterRoomReservationServiceHandler(server *connect.Server, svc RoomReservationServiceHandler) {
+	adapter := roomReservationServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: roomReservationServiceListRoomReservationsSpec(), Handler: adapter.listRoomReservations},
+		connect.Method{Spec: roomReservationServiceGetRoomReservationSpec(), Handler: adapter.getRoomReservation},
+		connect.Method{Spec: roomReservationServiceCreateRoomReservationSpec(), Handler: adapter.createRoomReservation},
+		connect.Method{Spec: roomReservationServiceUpdateRoomReservationSpec(), Handler: adapter.updateRoomReservation},
+		connect.Method{Spec: roomReservationServiceDeleteRoomReservationSpec(), Handler: adapter.deleteRoomReservation},
 	)
-	roomReservationServiceGetRoomReservationHandler := connect.NewUnaryHandler(
-		RoomReservationServiceGetRoomReservationProcedure,
-		svc.GetRoomReservation,
-		connect.WithSchema(roomReservationServiceMethods.ByName("GetRoomReservation")),
-		connect.WithHandlerOptions(opts...),
-	)
-	roomReservationServiceCreateRoomReservationHandler := connect.NewUnaryHandler(
-		RoomReservationServiceCreateRoomReservationProcedure,
-		svc.CreateRoomReservation,
-		connect.WithSchema(roomReservationServiceMethods.ByName("CreateRoomReservation")),
-		connect.WithHandlerOptions(opts...),
-	)
-	roomReservationServiceUpdateRoomReservationHandler := connect.NewUnaryHandler(
-		RoomReservationServiceUpdateRoomReservationProcedure,
-		svc.UpdateRoomReservation,
-		connect.WithSchema(roomReservationServiceMethods.ByName("UpdateRoomReservation")),
-		connect.WithHandlerOptions(opts...),
-	)
-	roomReservationServiceDeleteRoomReservationHandler := connect.NewUnaryHandler(
-		RoomReservationServiceDeleteRoomReservationProcedure,
-		svc.DeleteRoomReservation,
-		connect.WithSchema(roomReservationServiceMethods.ByName("DeleteRoomReservation")),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/admin.v1.RoomReservationService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case RoomReservationServiceListRoomReservationsProcedure:
-			roomReservationServiceListRoomReservationsHandler.ServeHTTP(w, r)
-		case RoomReservationServiceGetRoomReservationProcedure:
-			roomReservationServiceGetRoomReservationHandler.ServeHTTP(w, r)
-		case RoomReservationServiceCreateRoomReservationProcedure:
-			roomReservationServiceCreateRoomReservationHandler.ServeHTTP(w, r)
-		case RoomReservationServiceUpdateRoomReservationProcedure:
-			roomReservationServiceUpdateRoomReservationHandler.ServeHTTP(w, r)
-		case RoomReservationServiceDeleteRoomReservationProcedure:
-			roomReservationServiceDeleteRoomReservationHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedRoomReservationServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedRoomReservationServiceHandler struct{}
 
-func (UnimplementedRoomReservationServiceHandler) ListRoomReservations(context.Context, *connect.Request[v1.ListRoomReservationsRequest]) (*connect.Response[v1.ListRoomReservationsResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.RoomReservationService.ListRoomReservations is not implemented"))
+func (UnimplementedRoomReservationServiceHandler) ListRoomReservations(context.Context, *v1.ListRoomReservationsRequest) (*v1.ListRoomReservationsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.RoomReservationService.ListRoomReservations is not implemented")
 }
 
-func (UnimplementedRoomReservationServiceHandler) GetRoomReservation(context.Context, *connect.Request[v1.GetRoomReservationRequest]) (*connect.Response[v1.GetRoomReservationResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.RoomReservationService.GetRoomReservation is not implemented"))
+func (UnimplementedRoomReservationServiceHandler) GetRoomReservation(context.Context, *v1.GetRoomReservationRequest) (*v1.GetRoomReservationResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.RoomReservationService.GetRoomReservation is not implemented")
 }
 
-func (UnimplementedRoomReservationServiceHandler) CreateRoomReservation(context.Context, *connect.Request[v1.CreateRoomReservationRequest]) (*connect.Response[v1.CreateRoomReservationResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.RoomReservationService.CreateRoomReservation is not implemented"))
+func (UnimplementedRoomReservationServiceHandler) CreateRoomReservation(context.Context, *v1.CreateRoomReservationRequest) (*v1.CreateRoomReservationResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.RoomReservationService.CreateRoomReservation is not implemented")
 }
 
-func (UnimplementedRoomReservationServiceHandler) UpdateRoomReservation(context.Context, *connect.Request[v1.UpdateRoomReservationRequest]) (*connect.Response[v1.UpdateRoomReservationResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.RoomReservationService.UpdateRoomReservation is not implemented"))
+func (UnimplementedRoomReservationServiceHandler) UpdateRoomReservation(context.Context, *v1.UpdateRoomReservationRequest) (*v1.UpdateRoomReservationResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.RoomReservationService.UpdateRoomReservation is not implemented")
 }
 
-func (UnimplementedRoomReservationServiceHandler) DeleteRoomReservation(context.Context, *connect.Request[v1.DeleteRoomReservationRequest]) (*connect.Response[v1.DeleteRoomReservationResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.RoomReservationService.DeleteRoomReservation is not implemented"))
+func (UnimplementedRoomReservationServiceHandler) DeleteRoomReservation(context.Context, *v1.DeleteRoomReservationRequest) (*v1.DeleteRoomReservationResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.RoomReservationService.DeleteRoomReservation is not implemented")
+}
+
+type roomReservationServiceClient struct {
+	client *connect.Client
+}
+
+func (c *roomReservationServiceClient) ListRoomReservations(ctx context.Context, req *v1.ListRoomReservationsRequest) (*v1.ListRoomReservationsResponse, error) {
+	var res v1.ListRoomReservationsResponse
+	if err := c.client.CallUnary(ctx, roomReservationServiceListRoomReservationsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *roomReservationServiceClient) GetRoomReservation(ctx context.Context, req *v1.GetRoomReservationRequest) (*v1.GetRoomReservationResponse, error) {
+	var res v1.GetRoomReservationResponse
+	if err := c.client.CallUnary(ctx, roomReservationServiceGetRoomReservationSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *roomReservationServiceClient) CreateRoomReservation(ctx context.Context, req *v1.CreateRoomReservationRequest) (*v1.CreateRoomReservationResponse, error) {
+	var res v1.CreateRoomReservationResponse
+	if err := c.client.CallUnary(ctx, roomReservationServiceCreateRoomReservationSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *roomReservationServiceClient) UpdateRoomReservation(ctx context.Context, req *v1.UpdateRoomReservationRequest) (*v1.UpdateRoomReservationResponse, error) {
+	var res v1.UpdateRoomReservationResponse
+	if err := c.client.CallUnary(ctx, roomReservationServiceUpdateRoomReservationSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *roomReservationServiceClient) DeleteRoomReservation(ctx context.Context, req *v1.DeleteRoomReservationRequest) (*v1.DeleteRoomReservationResponse, error) {
+	var res v1.DeleteRoomReservationResponse
+	if err := c.client.CallUnary(ctx, roomReservationServiceDeleteRoomReservationSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type roomReservationServiceHandler struct{ svc RoomReservationServiceHandler }
+
+func (h roomReservationServiceHandler) listRoomReservations(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListRoomReservationsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListRoomReservations(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h roomReservationServiceHandler) getRoomReservation(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetRoomReservationRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetRoomReservation(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h roomReservationServiceHandler) createRoomReservation(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CreateRoomReservationRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CreateRoomReservation(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h roomReservationServiceHandler) updateRoomReservation(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UpdateRoomReservationRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UpdateRoomReservation(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h roomReservationServiceHandler) deleteRoomReservation(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeleteRoomReservationRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteRoomReservation(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

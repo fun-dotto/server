@@ -6,7 +6,8 @@ import (
 	"fmt"
 	"testing"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
+	"connectrpc.com/connect/v2/connectproto"
 	"github.com/jackc/pgerrcode"
 	"github.com/jackc/pgx/v5/pgconn"
 	"google.golang.org/genproto/googleapis/rpc/errdetails"
@@ -56,7 +57,7 @@ func TestToConnectError(t *testing.T) {
 				t.Fatalf("len(details) = %d, want %d", len(details), len(tt.want))
 			}
 			for i, d := range details {
-				got, err := d.Value()
+				got, err := connectproto.UnmarshalErrorDetail(d)
 				if err != nil {
 					t.Fatalf("details[%d].Value() error = %v", i, err)
 				}

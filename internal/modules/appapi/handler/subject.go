@@ -5,16 +5,14 @@ import (
 	"strings"
 	"uuid"
 
-	"connectrpc.com/connect"
-
 	appv1 "github.com/fun-dotto/server/gen/app/v1"
 	"github.com/fun-dotto/server/internal/shared/model"
 	"github.com/fun-dotto/server/internal/shared/rpcerror"
 )
 
 // ListSubjects は科目を検索する。同一項目同士は OR、異なる項目同士は AND で絞り込む。
-func (h *Handler) ListSubjects(ctx context.Context, req *connect.Request[appv1.ListSubjectsRequest]) (*connect.Response[appv1.ListSubjectsResponse], error) {
-	m := req.Msg
+func (h *Handler) ListSubjects(ctx context.Context, req *appv1.ListSubjectsRequest) (*appv1.ListSubjectsResponse, error) {
+	m := req
 	var v rpcerror.Violations
 	grades := gradeMap.fromProtoList(m.GetGrades(), "grades", &v)
 	courses := courseMap.fromProtoList(m.GetCourses(), "courses", &v)
@@ -66,14 +64,14 @@ func (h *Handler) ListSubjects(ctx context.Context, req *connect.Request[appv1.L
 	if err := query.Order(model.SubjectOrderByLessonID).Find(&records).Error; err != nil {
 		return nil, internalError(ctx, "ListSubjects", err)
 	}
-	return connect.NewResponse(&appv1.ListSubjectsResponse{
+	return &appv1.ListSubjectsResponse{
 		Subjects: mapSlice(records, func(s model.Subject) *appv1.Subject { return toProtoSubject(&s) }),
-	}), nil
+	}, nil
 }
 
 // GetSubject は科目の詳細を返す。
-func (h *Handler) GetSubject(ctx context.Context, req *connect.Request[appv1.GetSubjectRequest]) (*connect.Response[appv1.GetSubjectResponse], error) {
-	id, err := uuid.Parse(req.Msg.GetId())
+func (h *Handler) GetSubject(ctx context.Context, req *appv1.GetSubjectRequest) (*appv1.GetSubjectResponse, error) {
+	id, err := uuid.Parse(req.GetId())
 	if err != nil {
 		return nil, invalidArgument("id", "must be a valid subject ID")
 	}
@@ -84,7 +82,7 @@ func (h *Handler) GetSubject(ctx context.Context, req *connect.Request[appv1.Get
 		}
 		return nil, internalError(ctx, "GetSubject", err)
 	}
-	return connect.NewResponse(&appv1.GetSubjectResponse{Subject: toProtoSubjectDetail(&record)}), nil
+	return &appv1.GetSubjectResponse{Subject: toProtoSubjectDetail(&record)}, nil
 }
 
 // escapeLike は LIKE のワイルドカード文字をエスケープする。

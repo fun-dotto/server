@@ -3,7 +3,6 @@ package handler
 import (
 	"context"
 
-	"connectrpc.com/connect"
 	"gorm.io/gorm"
 
 	adminv1 "github.com/fun-dotto/server/gen/admin/v1"
@@ -50,8 +49,8 @@ func facultyToProto(m model.Faculty) *adminv1.Faculty {
 	}
 }
 
-func (h *FacultyHandler) ListFaculties(ctx context.Context, req *connect.Request[adminv1.ListFacultiesRequest]) (*connect.Response[adminv1.ListFacultiesResponse], error) {
-	items, next, err := h.c.list(ctx, req.Msg.GetPageSize(), req.Msg.GetPageToken())
+func (h *FacultyHandler) ListFaculties(ctx context.Context, req *adminv1.ListFacultiesRequest) (*adminv1.ListFacultiesResponse, error) {
+	items, next, err := h.c.list(ctx, req.GetPageSize(), req.GetPageToken())
 	if err != nil {
 		return nil, err
 	}
@@ -59,11 +58,11 @@ func (h *FacultyHandler) ListFaculties(ctx context.Context, req *connect.Request
 	for _, m := range items {
 		res.Faculties = append(res.Faculties, facultyToProto(m))
 	}
-	return connect.NewResponse(res), nil
+	return res, nil
 }
 
-func (h *FacultyHandler) GetFaculty(ctx context.Context, req *connect.Request[adminv1.GetFacultyRequest]) (*connect.Response[adminv1.GetFacultyResponse], error) {
-	id, err := parseIDField("id", req.Msg.GetId())
+func (h *FacultyHandler) GetFaculty(ctx context.Context, req *adminv1.GetFacultyRequest) (*adminv1.GetFacultyResponse, error) {
+	id, err := parseIDField("id", req.GetId())
 	if err != nil {
 		return nil, err
 	}
@@ -71,11 +70,11 @@ func (h *FacultyHandler) GetFaculty(ctx context.Context, req *connect.Request[ad
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.GetFacultyResponse{Faculty: facultyToProto(m)}), nil
+	return &adminv1.GetFacultyResponse{Faculty: facultyToProto(m)}, nil
 }
 
-func (h *FacultyHandler) CreateFaculty(ctx context.Context, req *connect.Request[adminv1.CreateFacultyRequest]) (*connect.Response[adminv1.CreateFacultyResponse], error) {
-	m, err := facultyFromProto(req.Msg, nil)
+func (h *FacultyHandler) CreateFaculty(ctx context.Context, req *adminv1.CreateFacultyRequest) (*adminv1.CreateFacultyResponse, error) {
+	m, err := facultyFromProto(req, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -83,19 +82,19 @@ func (h *FacultyHandler) CreateFaculty(ctx context.Context, req *connect.Request
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.CreateFacultyResponse{Faculty: facultyToProto(created)}), nil
+	return &adminv1.CreateFacultyResponse{Faculty: facultyToProto(created)}, nil
 }
 
-func (h *FacultyHandler) UpdateFaculty(ctx context.Context, req *connect.Request[adminv1.UpdateFacultyRequest]) (*connect.Response[adminv1.UpdateFacultyResponse], error) {
-	id, err := parseIDField("id", req.Msg.GetId())
+func (h *FacultyHandler) UpdateFaculty(ctx context.Context, req *adminv1.UpdateFacultyRequest) (*adminv1.UpdateFacultyResponse, error) {
+	id, err := parseIDField("id", req.GetId())
 	if err != nil {
 		return nil, err
 	}
-	s, err := updateFields(req.Msg, req.Msg.GetUpdateMask(), "id")
+	s, err := updateFields(req, req.GetUpdateMask(), "id")
 	if err != nil {
 		return nil, err
 	}
-	m, err := facultyFromProto(req.Msg, s)
+	m, err := facultyFromProto(req, s)
 	if err != nil {
 		return nil, err
 	}
@@ -103,16 +102,16 @@ func (h *FacultyHandler) UpdateFaculty(ctx context.Context, req *connect.Request
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.UpdateFacultyResponse{Faculty: facultyToProto(updated)}), nil
+	return &adminv1.UpdateFacultyResponse{Faculty: facultyToProto(updated)}, nil
 }
 
-func (h *FacultyHandler) DeleteFaculty(ctx context.Context, req *connect.Request[adminv1.DeleteFacultyRequest]) (*connect.Response[adminv1.DeleteFacultyResponse], error) {
-	id, err := parseIDField("id", req.Msg.GetId())
+func (h *FacultyHandler) DeleteFaculty(ctx context.Context, req *adminv1.DeleteFacultyRequest) (*adminv1.DeleteFacultyResponse, error) {
+	id, err := parseIDField("id", req.GetId())
 	if err != nil {
 		return nil, err
 	}
 	if err := h.c.delete(ctx, []keyField{{"id", id}}); err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.DeleteFacultyResponse{}), nil
+	return &adminv1.DeleteFacultyResponse{}, nil
 }

@@ -3,7 +3,6 @@ package handler
 import (
 	"context"
 
-	"connectrpc.com/connect"
 	"gorm.io/gorm"
 
 	adminv1 "github.com/fun-dotto/server/gen/admin/v1"
@@ -257,8 +256,8 @@ func syllabusToProto(m model.Syllabus) *adminv1.Syllabus {
 	}
 }
 
-func (h *SyllabusHandler) ListSyllabi(ctx context.Context, req *connect.Request[adminv1.ListSyllabiRequest]) (*connect.Response[adminv1.ListSyllabiResponse], error) {
-	items, next, err := h.c.list(ctx, req.Msg.GetPageSize(), req.Msg.GetPageToken())
+func (h *SyllabusHandler) ListSyllabi(ctx context.Context, req *adminv1.ListSyllabiRequest) (*adminv1.ListSyllabiResponse, error) {
+	items, next, err := h.c.list(ctx, req.GetPageSize(), req.GetPageToken())
 	if err != nil {
 		return nil, err
 	}
@@ -266,11 +265,11 @@ func (h *SyllabusHandler) ListSyllabi(ctx context.Context, req *connect.Request[
 	for _, m := range items {
 		res.Syllabi = append(res.Syllabi, syllabusToProto(m))
 	}
-	return connect.NewResponse(res), nil
+	return res, nil
 }
 
-func (h *SyllabusHandler) GetSyllabus(ctx context.Context, req *connect.Request[adminv1.GetSyllabusRequest]) (*connect.Response[adminv1.GetSyllabusResponse], error) {
-	id, err := parseIDField("id", req.Msg.GetId())
+func (h *SyllabusHandler) GetSyllabus(ctx context.Context, req *adminv1.GetSyllabusRequest) (*adminv1.GetSyllabusResponse, error) {
+	id, err := parseIDField("id", req.GetId())
 	if err != nil {
 		return nil, err
 	}
@@ -278,11 +277,11 @@ func (h *SyllabusHandler) GetSyllabus(ctx context.Context, req *connect.Request[
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.GetSyllabusResponse{Syllabus: syllabusToProto(m)}), nil
+	return &adminv1.GetSyllabusResponse{Syllabus: syllabusToProto(m)}, nil
 }
 
-func (h *SyllabusHandler) CreateSyllabus(ctx context.Context, req *connect.Request[adminv1.CreateSyllabusRequest]) (*connect.Response[adminv1.CreateSyllabusResponse], error) {
-	m, err := syllabusFromProto(req.Msg, nil)
+func (h *SyllabusHandler) CreateSyllabus(ctx context.Context, req *adminv1.CreateSyllabusRequest) (*adminv1.CreateSyllabusResponse, error) {
+	m, err := syllabusFromProto(req, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -291,19 +290,19 @@ func (h *SyllabusHandler) CreateSyllabus(ctx context.Context, req *connect.Reque
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.CreateSyllabusResponse{Syllabus: syllabusToProto(created)}), nil
+	return &adminv1.CreateSyllabusResponse{Syllabus: syllabusToProto(created)}, nil
 }
 
-func (h *SyllabusHandler) UpdateSyllabus(ctx context.Context, req *connect.Request[adminv1.UpdateSyllabusRequest]) (*connect.Response[adminv1.UpdateSyllabusResponse], error) {
-	id, err := parseIDField("id", req.Msg.GetId())
+func (h *SyllabusHandler) UpdateSyllabus(ctx context.Context, req *adminv1.UpdateSyllabusRequest) (*adminv1.UpdateSyllabusResponse, error) {
+	id, err := parseIDField("id", req.GetId())
 	if err != nil {
 		return nil, err
 	}
-	s, err := updateFields(req.Msg, req.Msg.GetUpdateMask(), "id")
+	s, err := updateFields(req, req.GetUpdateMask(), "id")
 	if err != nil {
 		return nil, err
 	}
-	m, err := syllabusFromProto(req.Msg, s)
+	m, err := syllabusFromProto(req, s)
 	if err != nil {
 		return nil, err
 	}
@@ -311,16 +310,16 @@ func (h *SyllabusHandler) UpdateSyllabus(ctx context.Context, req *connect.Reque
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.UpdateSyllabusResponse{Syllabus: syllabusToProto(updated)}), nil
+	return &adminv1.UpdateSyllabusResponse{Syllabus: syllabusToProto(updated)}, nil
 }
 
-func (h *SyllabusHandler) DeleteSyllabus(ctx context.Context, req *connect.Request[adminv1.DeleteSyllabusRequest]) (*connect.Response[adminv1.DeleteSyllabusResponse], error) {
-	id, err := parseIDField("id", req.Msg.GetId())
+func (h *SyllabusHandler) DeleteSyllabus(ctx context.Context, req *adminv1.DeleteSyllabusRequest) (*adminv1.DeleteSyllabusResponse, error) {
+	id, err := parseIDField("id", req.GetId())
 	if err != nil {
 		return nil, err
 	}
 	if err := h.c.delete(ctx, []keyField{{"id", id}}); err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.DeleteSyllabusResponse{}), nil
+	return &adminv1.DeleteSyllabusResponse{}, nil
 }

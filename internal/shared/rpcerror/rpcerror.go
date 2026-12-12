@@ -10,7 +10,8 @@ import (
 	"errors"
 	"strings"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
+	"connectrpc.com/connect/v2/connectproto"
 	"google.golang.org/genproto/googleapis/rpc/errdetails"
 	"google.golang.org/protobuf/protoadapt"
 )
@@ -20,17 +21,17 @@ type Domain string
 
 // New は ErrorInfo（reason・domain・metadata）と details を付けた Connect のエラーを返す。
 func (d Domain) New(code connect.Code, reason, message string, metadata map[string]string, details ...protoadapt.MessageV1) *connect.Error {
-	err := connect.NewError(code, errors.New(message))
-	if detail, derr := connect.NewErrorDetail(&errdetails.ErrorInfo{
+	err := connect.NewError(code, message)
+	if detail, derr := connectproto.NewErrorDetail(&errdetails.ErrorInfo{
 		Reason:   reason,
 		Domain:   string(d),
 		Metadata: metadata,
 	}); derr == nil {
-		err.AddDetail(detail)
+		err = err.WithDetail(detail)
 	}
 	for _, detail := range details {
-		if ed, derr := connect.NewErrorDetail(protoadapt.MessageV2Of(detail)); derr == nil {
-			err.AddDetail(ed)
+		if ed, derr := connectproto.NewErrorDetail(protoadapt.MessageV2Of(detail)); derr == nil {
+			err = err.WithDetail(ed)
 		}
 	}
 	return err

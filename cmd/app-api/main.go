@@ -8,7 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
+	"connectrpc.com/connect/v2/connecthttp"
 	firebaseAdmin "firebase.google.com/go/v4"
 	"github.com/joho/godotenv"
 
@@ -94,28 +95,28 @@ func main() {
 	h := handler.New(conn, calendar, articles, articleBaseURL)
 
 	appCheck := auth.FirebaseAppCheckVerifier{Client: appCheckClient, AllowedAppIDs: allowedAppIDs()}
-	opts := connect.WithInterceptors(
+	mux := http.NewServeMux()
+	srv := connect.NewServer(
 		interceptor.Timeout(handlerTimeout),
 		interceptor.RecordError(),
 		auth.NewInterceptor(appCheck, cfAccess, service, auth.FirebaseIDTokenVerifier{Client: authClient}),
 	)
-
-	mux := http.NewServeMux()
-	mux.Handle(appv1connect.NewArticleServiceHandler(h, opts))
-	mux.Handle(appv1connect.NewCancelledClassServiceHandler(h, opts))
-	mux.Handle(appv1connect.NewCourseRegistrationServiceHandler(h, opts))
-	mux.Handle(appv1connect.NewMakeupClassServiceHandler(h, opts))
-	mux.Handle(appv1connect.NewPersonalCalendarItemServiceHandler(h, opts))
-	mux.Handle(appv1connect.NewReservationServiceHandler(h, opts))
-	mux.Handle(appv1connect.NewRoomChangeServiceHandler(h, opts))
-	mux.Handle(appv1connect.NewSubjectServiceHandler(h, opts))
-	mux.Handle(appv1connect.NewTimetableItemServiceHandler(h, opts))
-	mux.Handle(appv1connect.NewUserServiceHandler(h, opts))
-	mux.Handle(appv1connect.NewFcmTokenServiceHandler(h, opts))
+	appv1connect.RegisterArticleServiceHandler(srv, h)
+	appv1connect.RegisterCancelledClassServiceHandler(srv, h)
+	appv1connect.RegisterCourseRegistrationServiceHandler(srv, h)
+	appv1connect.RegisterMakeupClassServiceHandler(srv, h)
+	appv1connect.RegisterPersonalCalendarItemServiceHandler(srv, h)
+	appv1connect.RegisterReservationServiceHandler(srv, h)
+	appv1connect.RegisterRoomChangeServiceHandler(srv, h)
+	appv1connect.RegisterSubjectServiceHandler(srv, h)
+	appv1connect.RegisterTimetableItemServiceHandler(srv, h)
+	appv1connect.RegisterUserServiceHandler(srv, h)
+	appv1connect.RegisterFcmTokenServiceHandler(srv, h)
 	// バスの運行情報・学食のメニューは未実装（UNIMPLEMENTED を返す）。
-	mux.Handle(appv1connect.NewBusTripServiceHandler(appv1connect.UnimplementedBusTripServiceHandler{}, opts))
-	mux.Handle(appv1connect.NewBusTimetableStopServiceHandler(appv1connect.UnimplementedBusTimetableStopServiceHandler{}, opts))
-	mux.Handle(appv1connect.NewMenuItemServiceHandler(appv1connect.UnimplementedMenuItemServiceHandler{}, opts))
+	appv1connect.RegisterBusTripServiceHandler(srv, appv1connect.UnimplementedBusTripServiceHandler{})
+	appv1connect.RegisterBusTimetableStopServiceHandler(srv, appv1connect.UnimplementedBusTimetableStopServiceHandler{})
+	appv1connect.RegisterMenuItemServiceHandler(srv, appv1connect.UnimplementedMenuItemServiceHandler{})
+	connecthttp.Mount(mux, srv, connecthttp.WithReadMaxBytes(0))
 
 	if err := server.Run(logging.Middleware(mux), server.Addr()); err != nil {
 		log.Fatalf("Server exited with error: %v", err)

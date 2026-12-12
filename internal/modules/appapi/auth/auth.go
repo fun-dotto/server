@@ -5,10 +5,9 @@ import (
 	"context"
 	"errors"
 	"log/slog"
-	"net/http"
 	"strings"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"firebase.google.com/go/v4/appcheck"
 	"firebase.google.com/go/v4/auth"
 
@@ -74,29 +73,33 @@ func RequiresUser(procedure string) bool {
 // ユーザーを必要とする RPC では ID トークンを検証してユーザーを context に格納する Interceptor を返す。
 // 有効な Cloudflare Access の JWT、または許可されたサービスの Google ID トークンを持つリクエストは
 // App Check の検証を省略する。
-func NewInterceptor(appCheck AppCheckVerifier, cfAccess CFAccessVerifier, service ServiceVerifier, idToken IDTokenVerifier) connect.UnaryInterceptorFunc {
-	return func(next connect.UnaryFunc) connect.UnaryFunc {
-		return func(ctx context.Context, req connect.AnyRequest) (connect.AnyResponse, error) {
-			if !verifyService(ctx, service, req.Header()) && !verifyCFAccess(ctx, cfAccess, req.Header()) {
-				if err := verifyAppCheck(appCheck, req.Header()); err != nil {
-					return nil, err
+func NewInterceptor(appCheck AppCheckVerifier, cfAccess CFAccessVerifier, service ServiceVerifier, idToken IDTokenVerifier) connect.ServerInterceptor {
+	return func(next connect.ServerFunc) connect.ServerFunc {
+		return func(ctx context.Context, spec connect.Spec, stream connect.ServerStream) error {
+			var header *connect.Header // nil の Get は "" を返す
+			if info, ok := connect.CallInfoForServerContext(ctx); ok {
+				header = info.RequestHeader()
+			}
+			if !verifyService(ctx, service, header) && !verifyCFAccess(ctx, cfAccess, header) {
+				if err := verifyAppCheck(appCheck, header); err != nil {
+					return err
 				}
 			}
-			if RequiresUser(req.Spec().Procedure) {
-				user, err := verifyUser(ctx, idToken, req.Header())
+			if RequiresUser(spec.Procedure) {
+				user, err := verifyUser(ctx, idToken, header)
 				if err != nil {
-					return nil, err
+					return err
 				}
 				ctx = WithUser(ctx, user)
 			}
-			return next(ctx, req)
+			return next(ctx, spec, stream)
 		}
 	}
 }
 
 // verifyCFAccess は Cloudflare Access の JWT が有効かを返す。JWT がない、または不正な場合は false を返す。
 // v が nil（Cloudflare Access を使わない環境）の場合は常に false を返す。
-func verifyCFAccess(ctx context.Context, v CFAccessVerifier, h http.Header) bool {
+func verifyCFAccess(ctx context.Context, v CFAccessVerifier, h *connect.Header) bool {
 	token := h.Get(cfaccess.JWTHeader)
 	if v == nil || token == "" {
 		return false
@@ -109,7 +112,7 @@ func verifyCFAccess(ctx context.Context, v CFAccessVerifier, h http.Header) bool
 }
 
 // verifyService は呼び出し元サービスの Google ID トークンが有効かを返す。トークンがない、または不正な場合は false を返す。
-func verifyService(ctx context.Context, v ServiceVerifier, h http.Header) bool {
+func verifyService(ctx context.Context, v ServiceVerifier, h *connect.Header) bool {
 	token, ok := strings.CutPrefix(h.Get(serviceAuthHeader), "Bearer ")
 	if !ok || token == "" {
 		return false
@@ -121,7 +124,7 @@ func verifyService(ctx context.Context, v ServiceVerifier, h http.Header) bool {
 	return true
 }
 
-func verifyAppCheck(v AppCheckVerifier, h http.Header) error {
+func verifyAppCheck(v AppCheckVerifier, h *connect.Header) error {
 	token := strings.TrimPrefix(h.Get(appCheckHeader), "Bearer ")
 	if token == "" {
 		return unauthenticated("APP_CHECK_TOKEN_MISSING", appCheckHeader+" header is required")
@@ -135,7 +138,7 @@ func verifyAppCheck(v AppCheckVerifier, h http.Header) error {
 	return nil
 }
 
-func verifyUser(ctx context.Context, v IDTokenVerifier, h http.Header) (User, error) {
+func verifyUser(ctx context.Context, v IDTokenVerifier, h *connect.Header) (User, error) {
 	authorization := h.Get(authorizationHeader)
 	token, ok := strings.CutPrefix(authorization, "Bearer ")
 	if !ok || token == "" {

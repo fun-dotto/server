@@ -5,107 +5,96 @@
 package appv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/fun-dotto/server/gen/app/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// MenuItemServiceName is the fully-qualified name of the MenuItemService service.
 	MenuItemServiceName = "app.v1.MenuItemService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// MenuItemServiceListMenuItemsProcedure is the fully-qualified name of the MenuItemService's
+	// MenuItemServiceListMenuItemsProcedure is the procedure name of the MenuItemService's
 	// ListMenuItems RPC.
 	MenuItemServiceListMenuItemsProcedure = "/app.v1.MenuItemService/ListMenuItems"
+)
+
+var (
+	menuItemServiceListMenuItemsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_app_v1_menu_item_proto.Services().ByName("MenuItemService").Methods().ByName("ListMenuItems"),
+			Procedure:  MenuItemServiceListMenuItemsProcedure,
+		}
+	})
 )
 
 // MenuItemServiceClient is a client for the app.v1.MenuItemService service.
 type MenuItemServiceClient interface {
 	// メニューの一覧を取得する。
-	ListMenuItems(context.Context, *connect.Request[v1.ListMenuItemsRequest]) (*connect.Response[v1.ListMenuItemsResponse], error)
+	ListMenuItems(context.Context, *v1.ListMenuItemsRequest) (*v1.ListMenuItemsResponse, error)
 }
 
-// NewMenuItemServiceClient constructs a client for the app.v1.MenuItemService service. By default,
-// it uses the Connect protocol with the binary Protobuf Codec, asks for gzipped responses, and
-// sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the connect.WithGRPC()
-// or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewMenuItemServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) MenuItemServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	menuItemServiceMethods := v1.File_app_v1_menu_item_proto.Services().ByName("MenuItemService").Methods()
-	return &menuItemServiceClient{
-		listMenuItems: connect.NewClient[v1.ListMenuItemsRequest, v1.ListMenuItemsResponse](
-			httpClient,
-			baseURL+MenuItemServiceListMenuItemsProcedure,
-			connect.WithSchema(menuItemServiceMethods.ByName("ListMenuItems")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// menuItemServiceClient implements MenuItemServiceClient.
-type menuItemServiceClient struct {
-	listMenuItems *connect.Client[v1.ListMenuItemsRequest, v1.ListMenuItemsResponse]
-}
-
-// ListMenuItems calls app.v1.MenuItemService.ListMenuItems.
-func (c *menuItemServiceClient) ListMenuItems(ctx context.Context, req *connect.Request[v1.ListMenuItemsRequest]) (*connect.Response[v1.ListMenuItemsResponse], error) {
-	return c.listMenuItems.CallUnary(ctx, req)
+// NewMenuItemServiceClient constructs a client for the app.v1.MenuItemService service. Multiple
+// service clients may share a single connect.Client.
+func NewMenuItemServiceClient(client *connect.Client) MenuItemServiceClient {
+	return &menuItemServiceClient{client: client}
 }
 
 // MenuItemServiceHandler is an implementation of the app.v1.MenuItemService service.
 type MenuItemServiceHandler interface {
 	// メニューの一覧を取得する。
-	ListMenuItems(context.Context, *connect.Request[v1.ListMenuItemsRequest]) (*connect.Response[v1.ListMenuItemsResponse], error)
+	ListMenuItems(context.Context, *v1.ListMenuItemsRequest) (*v1.ListMenuItemsResponse, error)
 }
 
-// NewMenuItemServiceHandler builds an HTTP handler from the service implementation. It returns the
-// path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewMenuItemServiceHandler(svc MenuItemServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	menuItemServiceMethods := v1.File_app_v1_menu_item_proto.Services().ByName("MenuItemService").Methods()
-	menuItemServiceListMenuItemsHandler := connect.NewUnaryHandler(
-		MenuItemServiceListMenuItemsProcedure,
-		svc.ListMenuItems,
-		connect.WithSchema(menuItemServiceMethods.ByName("ListMenuItems")),
-		connect.WithHandlerOptions(opts...),
+// RegisterMenuItemServiceHandler registers svc as the app.v1.MenuItemService implementation on
+// server.
+func RegisterMenuItemServiceHandler(server *connect.Server, svc MenuItemServiceHandler) {
+	adapter := menuItemServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: menuItemServiceListMenuItemsSpec(), Handler: adapter.listMenuItems},
 	)
-	return "/app.v1.MenuItemService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case MenuItemServiceListMenuItemsProcedure:
-			menuItemServiceListMenuItemsHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedMenuItemServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedMenuItemServiceHandler struct{}
 
-func (UnimplementedMenuItemServiceHandler) ListMenuItems(context.Context, *connect.Request[v1.ListMenuItemsRequest]) (*connect.Response[v1.ListMenuItemsResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("app.v1.MenuItemService.ListMenuItems is not implemented"))
+func (UnimplementedMenuItemServiceHandler) ListMenuItems(context.Context, *v1.ListMenuItemsRequest) (*v1.ListMenuItemsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "app.v1.MenuItemService.ListMenuItems is not implemented")
+}
+
+type menuItemServiceClient struct {
+	client *connect.Client
+}
+
+func (c *menuItemServiceClient) ListMenuItems(ctx context.Context, req *v1.ListMenuItemsRequest) (*v1.ListMenuItemsResponse, error) {
+	var res v1.ListMenuItemsResponse
+	if err := c.client.CallUnary(ctx, menuItemServiceListMenuItemsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type menuItemServiceHandler struct{ svc MenuItemServiceHandler }
+
+func (h menuItemServiceHandler) listMenuItems(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListMenuItemsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListMenuItems(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

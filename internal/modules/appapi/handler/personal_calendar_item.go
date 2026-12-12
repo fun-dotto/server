@@ -5,8 +5,6 @@ import (
 	"sort"
 	"time"
 
-	"connectrpc.com/connect"
-
 	appv1 "github.com/fun-dotto/server/gen/app/v1"
 	"github.com/fun-dotto/server/internal/shared/academiccalendar"
 	"github.com/fun-dotto/server/internal/shared/model"
@@ -15,17 +13,17 @@ import (
 
 // ListPersonalCalendarItems はログイン中のユーザーの個人カレンダーアイテムの一覧を返す。
 // 時間割、履修情報、休講・補講・教室変更、振替授業日・休日から構築する。
-func (h *Handler) ListPersonalCalendarItems(ctx context.Context, req *connect.Request[appv1.ListPersonalCalendarItemsRequest]) (*connect.Response[appv1.ListPersonalCalendarItemsResponse], error) {
+func (h *Handler) ListPersonalCalendarItems(ctx context.Context, req *appv1.ListPersonalCalendarItemsRequest) (*appv1.ListPersonalCalendarItemsResponse, error) {
 	userID, err := currentUserID(ctx)
 	if err != nil {
 		return nil, err
 	}
 	var v rpcerror.Violations
-	if len(req.Msg.GetDates()) == 0 {
+	if len(req.GetDates()) == 0 {
 		v.Add("dates", "is required")
 	}
-	dates := make([]time.Time, 0, len(req.Msg.GetDates()))
-	for _, d := range req.Msg.GetDates() {
+	dates := make([]time.Time, 0, len(req.GetDates()))
+	for _, d := range req.GetDates() {
 		t, ok := fromProtoDate(d)
 		if !ok {
 			v.Add("dates", "must contain only valid dates")
@@ -63,7 +61,7 @@ func (h *Handler) ListPersonalCalendarItems(ctx context.Context, req *connect.Re
 	if err := h.attachRoomFaculties(ctx, rooms...); err != nil {
 		return nil, internalError(ctx, "ListPersonalCalendarItems", err)
 	}
-	return connect.NewResponse(&appv1.ListPersonalCalendarItemsResponse{PersonalCalendarItems: items}), nil
+	return &appv1.ListPersonalCalendarItemsResponse{PersonalCalendarItems: items}, nil
 }
 
 // calendarInput は個人カレンダーの構築に使うデータ。

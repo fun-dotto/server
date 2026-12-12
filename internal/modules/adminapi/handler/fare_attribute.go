@@ -3,7 +3,6 @@ package handler
 import (
 	"context"
 
-	"connectrpc.com/connect"
 	"github.com/shopspring/decimal"
 	"google.golang.org/genproto/googleapis/type/money"
 	"gorm.io/gorm"
@@ -77,8 +76,8 @@ func fareAttributeToProto(m model.FareAttribute) *adminv1.FareAttribute {
 	}
 }
 
-func (h *FareAttributeHandler) ListFareAttributes(ctx context.Context, req *connect.Request[adminv1.ListFareAttributesRequest]) (*connect.Response[adminv1.ListFareAttributesResponse], error) {
-	items, next, err := h.c.list(ctx, req.Msg.GetPageSize(), req.Msg.GetPageToken())
+func (h *FareAttributeHandler) ListFareAttributes(ctx context.Context, req *adminv1.ListFareAttributesRequest) (*adminv1.ListFareAttributesResponse, error) {
+	items, next, err := h.c.list(ctx, req.GetPageSize(), req.GetPageToken())
 	if err != nil {
 		return nil, err
 	}
@@ -86,11 +85,11 @@ func (h *FareAttributeHandler) ListFareAttributes(ctx context.Context, req *conn
 	for _, m := range items {
 		res.FareAttributes = append(res.FareAttributes, fareAttributeToProto(m))
 	}
-	return connect.NewResponse(res), nil
+	return res, nil
 }
 
-func (h *FareAttributeHandler) GetFareAttribute(ctx context.Context, req *connect.Request[adminv1.GetFareAttributeRequest]) (*connect.Response[adminv1.GetFareAttributeResponse], error) {
-	fareID, err := requireKeyString("fare_id", req.Msg.GetFareId())
+func (h *FareAttributeHandler) GetFareAttribute(ctx context.Context, req *adminv1.GetFareAttributeRequest) (*adminv1.GetFareAttributeResponse, error) {
+	fareID, err := requireKeyString("fare_id", req.GetFareId())
 	if err != nil {
 		return nil, err
 	}
@@ -98,11 +97,11 @@ func (h *FareAttributeHandler) GetFareAttribute(ctx context.Context, req *connec
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.GetFareAttributeResponse{FareAttribute: fareAttributeToProto(m)}), nil
+	return &adminv1.GetFareAttributeResponse{FareAttribute: fareAttributeToProto(m)}, nil
 }
 
-func (h *FareAttributeHandler) CreateFareAttribute(ctx context.Context, req *connect.Request[adminv1.CreateFareAttributeRequest]) (*connect.Response[adminv1.CreateFareAttributeResponse], error) {
-	m, err := fareAttributeFromProto(req.Msg, nil)
+func (h *FareAttributeHandler) CreateFareAttribute(ctx context.Context, req *adminv1.CreateFareAttributeRequest) (*adminv1.CreateFareAttributeResponse, error) {
+	m, err := fareAttributeFromProto(req, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -110,19 +109,19 @@ func (h *FareAttributeHandler) CreateFareAttribute(ctx context.Context, req *con
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.CreateFareAttributeResponse{FareAttribute: fareAttributeToProto(created)}), nil
+	return &adminv1.CreateFareAttributeResponse{FareAttribute: fareAttributeToProto(created)}, nil
 }
 
-func (h *FareAttributeHandler) UpdateFareAttribute(ctx context.Context, req *connect.Request[adminv1.UpdateFareAttributeRequest]) (*connect.Response[adminv1.UpdateFareAttributeResponse], error) {
-	fareID, err := requireKeyString("fare_id", req.Msg.GetFareId())
+func (h *FareAttributeHandler) UpdateFareAttribute(ctx context.Context, req *adminv1.UpdateFareAttributeRequest) (*adminv1.UpdateFareAttributeResponse, error) {
+	fareID, err := requireKeyString("fare_id", req.GetFareId())
 	if err != nil {
 		return nil, err
 	}
-	s, err := updateFields(req.Msg, req.Msg.GetUpdateMask(), "fare_id")
+	s, err := updateFields(req, req.GetUpdateMask(), "fare_id")
 	if err != nil {
 		return nil, err
 	}
-	m, err := fareAttributeFromProto(req.Msg, s)
+	m, err := fareAttributeFromProto(req, s)
 	if err != nil {
 		return nil, err
 	}
@@ -130,16 +129,16 @@ func (h *FareAttributeHandler) UpdateFareAttribute(ctx context.Context, req *con
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.UpdateFareAttributeResponse{FareAttribute: fareAttributeToProto(updated)}), nil
+	return &adminv1.UpdateFareAttributeResponse{FareAttribute: fareAttributeToProto(updated)}, nil
 }
 
-func (h *FareAttributeHandler) DeleteFareAttribute(ctx context.Context, req *connect.Request[adminv1.DeleteFareAttributeRequest]) (*connect.Response[adminv1.DeleteFareAttributeResponse], error) {
-	fareID, err := requireKeyString("fare_id", req.Msg.GetFareId())
+func (h *FareAttributeHandler) DeleteFareAttribute(ctx context.Context, req *adminv1.DeleteFareAttributeRequest) (*adminv1.DeleteFareAttributeResponse, error) {
+	fareID, err := requireKeyString("fare_id", req.GetFareId())
 	if err != nil {
 		return nil, err
 	}
 	if err := h.c.delete(ctx, []keyField{{"fare_id", fareID}}); err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.DeleteFareAttributeResponse{}), nil
+	return &adminv1.DeleteFareAttributeResponse{}, nil
 }

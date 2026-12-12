@@ -7,7 +7,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
+	"connectrpc.com/connect/v2/connecthttp"
 
 	appv1 "github.com/fun-dotto/server/gen/app/v1"
 	"github.com/fun-dotto/server/gen/app/v1/appv1connect"
@@ -52,27 +53,29 @@ type userHandler struct {
 	appv1connect.UnimplementedUserServiceHandler
 }
 
-func (userHandler) GetUser(ctx context.Context, _ *connect.Request[appv1.GetUserRequest]) (*connect.Response[appv1.GetUserResponse], error) {
+func (userHandler) GetUser(ctx context.Context, _ *appv1.GetUserRequest) (*appv1.GetUserResponse, error) {
 	if u, ok := UserFromContext(ctx); !ok || u.ID != "user1" {
-		return nil, connect.NewError(connect.CodeInternal, errors.New("user not in context"))
+		return nil, connect.NewError(connect.CodeInternal, "user not in context")
 	}
-	return connect.NewResponse(&appv1.GetUserResponse{User: &appv1.User{}}), nil
+	return &appv1.GetUserResponse{User: &appv1.User{}}, nil
 }
 
 type articleHandler struct {
 	appv1connect.UnimplementedArticleServiceHandler
 }
 
-func (articleHandler) ListArticles(ctx context.Context, _ *connect.Request[appv1.ListArticlesRequest]) (*connect.Response[appv1.ListArticlesResponse], error) {
-	return connect.NewResponse(&appv1.ListArticlesResponse{}), nil
+func (articleHandler) ListArticles(ctx context.Context, _ *appv1.ListArticlesRequest) (*appv1.ListArticlesResponse, error) {
+	return &appv1.ListArticlesResponse{}, nil
 }
 
 func newServer(t *testing.T) *httptest.Server {
 	t.Helper()
-	opts := connect.WithInterceptors(NewInterceptor(appCheck, fakeCFAccess{}, fakeService{}, fakeIDToken{}))
 	mux := http.NewServeMux()
-	mux.Handle(appv1connect.NewUserServiceHandler(userHandler{}, opts))
-	mux.Handle(appv1connect.NewArticleServiceHandler(articleHandler{}, opts))
+	server := connect.NewServer(NewInterceptor(appCheck, fakeCFAccess{}, fakeService{}, fakeIDToken{}))
+	appv1connect.RegisterUserServiceHandler(server, userHandler{})
+	appv1connect.RegisterArticleServiceHandler(server, articleHandler{})
+	connecthttp.Mount(mux, server)
+
 	srv := httptest.NewServer(mux)
 	t.Cleanup(srv.Close)
 	return srv
@@ -80,12 +83,12 @@ func newServer(t *testing.T) *httptest.Server {
 
 func TestInterceptor(t *testing.T) {
 	srv := newServer(t)
-	users := appv1connect.NewUserServiceClient(http.DefaultClient, srv.URL)
-	articles := appv1connect.NewArticleServiceClient(http.DefaultClient, srv.URL)
+	users := appv1connect.NewUserServiceClient(connect.NewClient(connecthttp.NewTransport(http.DefaultClient, srv.URL)))
+	articles := appv1connect.NewArticleServiceClient(connect.NewClient(connecthttp.NewTransport(http.DefaultClient, srv.URL)))
 
 	tests := []struct {
 		name     string
-		call     func(req func(http.Header)) error
+		call     func(req func(*connect.Header)) error
 		appCheck string
 		cfAccess string
 		service  string
@@ -112,7 +115,7 @@ func TestInterceptor(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			err := tt.call(func(h http.Header) {
+			err := tt.call(func(h *connect.Header) {
 				if tt.appCheck != "" {
 					h.Set(appCheckHeader, tt.appCheck)
 				}
@@ -146,56 +149,58 @@ func TestInterceptorAppIDNotAllowed(t *testing.T) {
 		}
 		return nil
 	})
-	opts := connect.WithInterceptors(NewInterceptor(appCheck, nil, fakeService{}, fakeIDToken{}))
 	mux := http.NewServeMux()
-	mux.Handle(appv1connect.NewArticleServiceHandler(articleHandler{}, opts))
+	server := connect.NewServer(NewInterceptor(appCheck, nil, fakeService{}, fakeIDToken{}))
+	appv1connect.RegisterArticleServiceHandler(server, articleHandler{})
+	connecthttp.Mount(mux, server)
 	srv := httptest.NewServer(mux)
 	t.Cleanup(srv.Close)
-	articles := appv1connect.NewArticleServiceClient(http.DefaultClient, srv.URL)
+	articles := appv1connect.NewArticleServiceClient(connect.NewClient(connecthttp.NewTransport(http.DefaultClient, srv.URL)))
 
 	call := listArticles(articles)
-	if err := call(func(h http.Header) { h.Set(appCheckHeader, "unallowed-app") }); connect.CodeOf(err) != connect.CodeUnauthenticated {
+	if err := call(func(h *connect.Header) { h.Set(appCheckHeader, "unallowed-app") }); connect.CodeOf(err) != connect.CodeUnauthenticated {
 		t.Fatalf("許可されていないアプリは UNAUTHENTICATED のはず: err = %v", err)
 	}
-	if err := call(func(h http.Header) { h.Set(appCheckHeader, "any-app") }); err != nil {
+	if err := call(func(h *connect.Header) { h.Set(appCheckHeader, "any-app") }); err != nil {
 		t.Fatalf("許可されたアプリは通るはず: %v", err)
 	}
 }
 
-func listArticles(c appv1connect.ArticleServiceClient) func(func(http.Header)) error {
-	return func(set func(http.Header)) error {
-		req := connect.NewRequest(&appv1.ListArticlesRequest{})
-		set(req.Header())
-		_, err := c.ListArticles(context.Background(), req)
+func listArticles(c appv1connect.ArticleServiceClient) func(func(*connect.Header)) error {
+	return func(set func(*connect.Header)) error {
+		ctx, info := connect.NewClientContext(context.Background())
+		set(info.RequestHeader())
+		_, err := c.ListArticles(ctx, &appv1.ListArticlesRequest{})
 		return err
 	}
 }
 
-func getUser(c appv1connect.UserServiceClient) func(func(http.Header)) error {
-	return func(set func(http.Header)) error {
-		req := connect.NewRequest(&appv1.GetUserRequest{})
-		set(req.Header())
-		_, err := c.GetUser(context.Background(), req)
+func getUser(c appv1connect.UserServiceClient) func(func(*connect.Header)) error {
+	return func(set func(*connect.Header)) error {
+		ctx, info := connect.NewClientContext(context.Background())
+		set(info.RequestHeader())
+		_, err := c.GetUser(ctx, &appv1.GetUserRequest{})
 		return err
 	}
 }
 
 func TestInterceptorWithoutCFAccess(t *testing.T) {
-	opts := connect.WithInterceptors(NewInterceptor(appCheck, nil, fakeService{}, fakeIDToken{}))
 	mux := http.NewServeMux()
-	mux.Handle(appv1connect.NewArticleServiceHandler(articleHandler{}, opts))
+	server := connect.NewServer(NewInterceptor(appCheck, nil, fakeService{}, fakeIDToken{}))
+	appv1connect.RegisterArticleServiceHandler(server, articleHandler{})
+	connecthttp.Mount(mux, server)
 	srv := httptest.NewServer(mux)
 	t.Cleanup(srv.Close)
-	articles := appv1connect.NewArticleServiceClient(http.DefaultClient, srv.URL)
+	articles := appv1connect.NewArticleServiceClient(connect.NewClient(connecthttp.NewTransport(http.DefaultClient, srv.URL)))
 
 	call := listArticles(articles)
-	if err := call(func(h http.Header) { h.Set(cfaccess.JWTHeader, "valid-cf") }); connect.CodeOf(err) != connect.CodeUnauthenticated {
+	if err := call(func(h *connect.Header) { h.Set(cfaccess.JWTHeader, "valid-cf") }); connect.CodeOf(err) != connect.CodeUnauthenticated {
 		t.Fatalf("Cloudflare Access を使わない場合は JWT があっても App Check が必要: err = %v", err)
 	}
-	if err := call(func(h http.Header) { h.Set(appCheckHeader, "valid-app") }); err != nil {
+	if err := call(func(h *connect.Header) { h.Set(appCheckHeader, "valid-app") }); err != nil {
 		t.Fatalf("App Check で通るはず: %v", err)
 	}
-	if err := call(func(h http.Header) { h.Set(serviceAuthHeader, "Bearer valid-svc") }); err != nil {
+	if err := call(func(h *connect.Header) { h.Set(serviceAuthHeader, "Bearer valid-svc") }); err != nil {
 		t.Fatalf("サービスの ID トークンで通るはず: %v", err)
 	}
 }

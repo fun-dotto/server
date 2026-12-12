@@ -5,231 +5,252 @@
 package adminv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/fun-dotto/server/gen/admin/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// CancelledClassServiceName is the fully-qualified name of the CancelledClassService service.
 	CancelledClassServiceName = "admin.v1.CancelledClassService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// CancelledClassServiceListCancelledClassesProcedure is the fully-qualified name of the
+	// CancelledClassServiceListCancelledClassesProcedure is the procedure name of the
 	// CancelledClassService's ListCancelledClasses RPC.
 	CancelledClassServiceListCancelledClassesProcedure = "/admin.v1.CancelledClassService/ListCancelledClasses"
-	// CancelledClassServiceGetCancelledClassProcedure is the fully-qualified name of the
+	// CancelledClassServiceGetCancelledClassProcedure is the procedure name of the
 	// CancelledClassService's GetCancelledClass RPC.
 	CancelledClassServiceGetCancelledClassProcedure = "/admin.v1.CancelledClassService/GetCancelledClass"
-	// CancelledClassServiceCreateCancelledClassProcedure is the fully-qualified name of the
+	// CancelledClassServiceCreateCancelledClassProcedure is the procedure name of the
 	// CancelledClassService's CreateCancelledClass RPC.
 	CancelledClassServiceCreateCancelledClassProcedure = "/admin.v1.CancelledClassService/CreateCancelledClass"
-	// CancelledClassServiceUpdateCancelledClassProcedure is the fully-qualified name of the
+	// CancelledClassServiceUpdateCancelledClassProcedure is the procedure name of the
 	// CancelledClassService's UpdateCancelledClass RPC.
 	CancelledClassServiceUpdateCancelledClassProcedure = "/admin.v1.CancelledClassService/UpdateCancelledClass"
-	// CancelledClassServiceDeleteCancelledClassProcedure is the fully-qualified name of the
+	// CancelledClassServiceDeleteCancelledClassProcedure is the procedure name of the
 	// CancelledClassService's DeleteCancelledClass RPC.
 	CancelledClassServiceDeleteCancelledClassProcedure = "/admin.v1.CancelledClassService/DeleteCancelledClass"
+)
+
+var (
+	cancelledClassServiceListCancelledClassesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_cancelled_class_proto.Services().ByName("CancelledClassService").Methods().ByName("ListCancelledClasses"),
+			Procedure:  CancelledClassServiceListCancelledClassesProcedure,
+		}
+	})
+	cancelledClassServiceGetCancelledClassSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_cancelled_class_proto.Services().ByName("CancelledClassService").Methods().ByName("GetCancelledClass"),
+			Procedure:  CancelledClassServiceGetCancelledClassProcedure,
+		}
+	})
+	cancelledClassServiceCreateCancelledClassSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_cancelled_class_proto.Services().ByName("CancelledClassService").Methods().ByName("CreateCancelledClass"),
+			Procedure:  CancelledClassServiceCreateCancelledClassProcedure,
+		}
+	})
+	cancelledClassServiceUpdateCancelledClassSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_cancelled_class_proto.Services().ByName("CancelledClassService").Methods().ByName("UpdateCancelledClass"),
+			Procedure:  CancelledClassServiceUpdateCancelledClassProcedure,
+		}
+	})
+	cancelledClassServiceDeleteCancelledClassSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_cancelled_class_proto.Services().ByName("CancelledClassService").Methods().ByName("DeleteCancelledClass"),
+			Procedure:  CancelledClassServiceDeleteCancelledClassProcedure,
+		}
+	})
 )
 
 // CancelledClassServiceClient is a client for the admin.v1.CancelledClassService service.
 type CancelledClassServiceClient interface {
 	// 休講の一覧を取得する。
-	ListCancelledClasses(context.Context, *connect.Request[v1.ListCancelledClassesRequest]) (*connect.Response[v1.ListCancelledClassesResponse], error)
+	ListCancelledClasses(context.Context, *v1.ListCancelledClassesRequest) (*v1.ListCancelledClassesResponse, error)
 	// 休講を取得する。
-	GetCancelledClass(context.Context, *connect.Request[v1.GetCancelledClassRequest]) (*connect.Response[v1.GetCancelledClassResponse], error)
+	GetCancelledClass(context.Context, *v1.GetCancelledClassRequest) (*v1.GetCancelledClassResponse, error)
 	// 休講を作成する。
-	CreateCancelledClass(context.Context, *connect.Request[v1.CreateCancelledClassRequest]) (*connect.Response[v1.CreateCancelledClassResponse], error)
+	CreateCancelledClass(context.Context, *v1.CreateCancelledClassRequest) (*v1.CreateCancelledClassResponse, error)
 	// 休講を更新する。
-	UpdateCancelledClass(context.Context, *connect.Request[v1.UpdateCancelledClassRequest]) (*connect.Response[v1.UpdateCancelledClassResponse], error)
+	UpdateCancelledClass(context.Context, *v1.UpdateCancelledClassRequest) (*v1.UpdateCancelledClassResponse, error)
 	// 休講を削除する。
-	DeleteCancelledClass(context.Context, *connect.Request[v1.DeleteCancelledClassRequest]) (*connect.Response[v1.DeleteCancelledClassResponse], error)
+	DeleteCancelledClass(context.Context, *v1.DeleteCancelledClassRequest) (*v1.DeleteCancelledClassResponse, error)
 }
 
 // NewCancelledClassServiceClient constructs a client for the admin.v1.CancelledClassService
-// service. By default, it uses the Connect protocol with the binary Protobuf Codec, asks for
-// gzipped responses, and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply
-// the connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewCancelledClassServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) CancelledClassServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	cancelledClassServiceMethods := v1.File_admin_v1_cancelled_class_proto.Services().ByName("CancelledClassService").Methods()
-	return &cancelledClassServiceClient{
-		listCancelledClasses: connect.NewClient[v1.ListCancelledClassesRequest, v1.ListCancelledClassesResponse](
-			httpClient,
-			baseURL+CancelledClassServiceListCancelledClassesProcedure,
-			connect.WithSchema(cancelledClassServiceMethods.ByName("ListCancelledClasses")),
-			connect.WithClientOptions(opts...),
-		),
-		getCancelledClass: connect.NewClient[v1.GetCancelledClassRequest, v1.GetCancelledClassResponse](
-			httpClient,
-			baseURL+CancelledClassServiceGetCancelledClassProcedure,
-			connect.WithSchema(cancelledClassServiceMethods.ByName("GetCancelledClass")),
-			connect.WithClientOptions(opts...),
-		),
-		createCancelledClass: connect.NewClient[v1.CreateCancelledClassRequest, v1.CreateCancelledClassResponse](
-			httpClient,
-			baseURL+CancelledClassServiceCreateCancelledClassProcedure,
-			connect.WithSchema(cancelledClassServiceMethods.ByName("CreateCancelledClass")),
-			connect.WithClientOptions(opts...),
-		),
-		updateCancelledClass: connect.NewClient[v1.UpdateCancelledClassRequest, v1.UpdateCancelledClassResponse](
-			httpClient,
-			baseURL+CancelledClassServiceUpdateCancelledClassProcedure,
-			connect.WithSchema(cancelledClassServiceMethods.ByName("UpdateCancelledClass")),
-			connect.WithClientOptions(opts...),
-		),
-		deleteCancelledClass: connect.NewClient[v1.DeleteCancelledClassRequest, v1.DeleteCancelledClassResponse](
-			httpClient,
-			baseURL+CancelledClassServiceDeleteCancelledClassProcedure,
-			connect.WithSchema(cancelledClassServiceMethods.ByName("DeleteCancelledClass")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// cancelledClassServiceClient implements CancelledClassServiceClient.
-type cancelledClassServiceClient struct {
-	listCancelledClasses *connect.Client[v1.ListCancelledClassesRequest, v1.ListCancelledClassesResponse]
-	getCancelledClass    *connect.Client[v1.GetCancelledClassRequest, v1.GetCancelledClassResponse]
-	createCancelledClass *connect.Client[v1.CreateCancelledClassRequest, v1.CreateCancelledClassResponse]
-	updateCancelledClass *connect.Client[v1.UpdateCancelledClassRequest, v1.UpdateCancelledClassResponse]
-	deleteCancelledClass *connect.Client[v1.DeleteCancelledClassRequest, v1.DeleteCancelledClassResponse]
-}
-
-// ListCancelledClasses calls admin.v1.CancelledClassService.ListCancelledClasses.
-func (c *cancelledClassServiceClient) ListCancelledClasses(ctx context.Context, req *connect.Request[v1.ListCancelledClassesRequest]) (*connect.Response[v1.ListCancelledClassesResponse], error) {
-	return c.listCancelledClasses.CallUnary(ctx, req)
-}
-
-// GetCancelledClass calls admin.v1.CancelledClassService.GetCancelledClass.
-func (c *cancelledClassServiceClient) GetCancelledClass(ctx context.Context, req *connect.Request[v1.GetCancelledClassRequest]) (*connect.Response[v1.GetCancelledClassResponse], error) {
-	return c.getCancelledClass.CallUnary(ctx, req)
-}
-
-// CreateCancelledClass calls admin.v1.CancelledClassService.CreateCancelledClass.
-func (c *cancelledClassServiceClient) CreateCancelledClass(ctx context.Context, req *connect.Request[v1.CreateCancelledClassRequest]) (*connect.Response[v1.CreateCancelledClassResponse], error) {
-	return c.createCancelledClass.CallUnary(ctx, req)
-}
-
-// UpdateCancelledClass calls admin.v1.CancelledClassService.UpdateCancelledClass.
-func (c *cancelledClassServiceClient) UpdateCancelledClass(ctx context.Context, req *connect.Request[v1.UpdateCancelledClassRequest]) (*connect.Response[v1.UpdateCancelledClassResponse], error) {
-	return c.updateCancelledClass.CallUnary(ctx, req)
-}
-
-// DeleteCancelledClass calls admin.v1.CancelledClassService.DeleteCancelledClass.
-func (c *cancelledClassServiceClient) DeleteCancelledClass(ctx context.Context, req *connect.Request[v1.DeleteCancelledClassRequest]) (*connect.Response[v1.DeleteCancelledClassResponse], error) {
-	return c.deleteCancelledClass.CallUnary(ctx, req)
+// service. Multiple service clients may share a single connect.Client.
+func NewCancelledClassServiceClient(client *connect.Client) CancelledClassServiceClient {
+	return &cancelledClassServiceClient{client: client}
 }
 
 // CancelledClassServiceHandler is an implementation of the admin.v1.CancelledClassService service.
 type CancelledClassServiceHandler interface {
 	// 休講の一覧を取得する。
-	ListCancelledClasses(context.Context, *connect.Request[v1.ListCancelledClassesRequest]) (*connect.Response[v1.ListCancelledClassesResponse], error)
+	ListCancelledClasses(context.Context, *v1.ListCancelledClassesRequest) (*v1.ListCancelledClassesResponse, error)
 	// 休講を取得する。
-	GetCancelledClass(context.Context, *connect.Request[v1.GetCancelledClassRequest]) (*connect.Response[v1.GetCancelledClassResponse], error)
+	GetCancelledClass(context.Context, *v1.GetCancelledClassRequest) (*v1.GetCancelledClassResponse, error)
 	// 休講を作成する。
-	CreateCancelledClass(context.Context, *connect.Request[v1.CreateCancelledClassRequest]) (*connect.Response[v1.CreateCancelledClassResponse], error)
+	CreateCancelledClass(context.Context, *v1.CreateCancelledClassRequest) (*v1.CreateCancelledClassResponse, error)
 	// 休講を更新する。
-	UpdateCancelledClass(context.Context, *connect.Request[v1.UpdateCancelledClassRequest]) (*connect.Response[v1.UpdateCancelledClassResponse], error)
+	UpdateCancelledClass(context.Context, *v1.UpdateCancelledClassRequest) (*v1.UpdateCancelledClassResponse, error)
 	// 休講を削除する。
-	DeleteCancelledClass(context.Context, *connect.Request[v1.DeleteCancelledClassRequest]) (*connect.Response[v1.DeleteCancelledClassResponse], error)
+	DeleteCancelledClass(context.Context, *v1.DeleteCancelledClassRequest) (*v1.DeleteCancelledClassResponse, error)
 }
 
-// NewCancelledClassServiceHandler builds an HTTP handler from the service implementation. It
-// returns the path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewCancelledClassServiceHandler(svc CancelledClassServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	cancelledClassServiceMethods := v1.File_admin_v1_cancelled_class_proto.Services().ByName("CancelledClassService").Methods()
-	cancelledClassServiceListCancelledClassesHandler := connect.NewUnaryHandler(
-		CancelledClassServiceListCancelledClassesProcedure,
-		svc.ListCancelledClasses,
-		connect.WithSchema(cancelledClassServiceMethods.ByName("ListCancelledClasses")),
-		connect.WithHandlerOptions(opts...),
+// RegisterCancelledClassServiceHandler registers svc as the admin.v1.CancelledClassService
+// implementation on server.
+func RegisterCancelledClassServiceHandler(server *connect.Server, svc CancelledClassServiceHandler) {
+	adapter := cancelledClassServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: cancelledClassServiceListCancelledClassesSpec(), Handler: adapter.listCancelledClasses},
+		connect.Method{Spec: cancelledClassServiceGetCancelledClassSpec(), Handler: adapter.getCancelledClass},
+		connect.Method{Spec: cancelledClassServiceCreateCancelledClassSpec(), Handler: adapter.createCancelledClass},
+		connect.Method{Spec: cancelledClassServiceUpdateCancelledClassSpec(), Handler: adapter.updateCancelledClass},
+		connect.Method{Spec: cancelledClassServiceDeleteCancelledClassSpec(), Handler: adapter.deleteCancelledClass},
 	)
-	cancelledClassServiceGetCancelledClassHandler := connect.NewUnaryHandler(
-		CancelledClassServiceGetCancelledClassProcedure,
-		svc.GetCancelledClass,
-		connect.WithSchema(cancelledClassServiceMethods.ByName("GetCancelledClass")),
-		connect.WithHandlerOptions(opts...),
-	)
-	cancelledClassServiceCreateCancelledClassHandler := connect.NewUnaryHandler(
-		CancelledClassServiceCreateCancelledClassProcedure,
-		svc.CreateCancelledClass,
-		connect.WithSchema(cancelledClassServiceMethods.ByName("CreateCancelledClass")),
-		connect.WithHandlerOptions(opts...),
-	)
-	cancelledClassServiceUpdateCancelledClassHandler := connect.NewUnaryHandler(
-		CancelledClassServiceUpdateCancelledClassProcedure,
-		svc.UpdateCancelledClass,
-		connect.WithSchema(cancelledClassServiceMethods.ByName("UpdateCancelledClass")),
-		connect.WithHandlerOptions(opts...),
-	)
-	cancelledClassServiceDeleteCancelledClassHandler := connect.NewUnaryHandler(
-		CancelledClassServiceDeleteCancelledClassProcedure,
-		svc.DeleteCancelledClass,
-		connect.WithSchema(cancelledClassServiceMethods.ByName("DeleteCancelledClass")),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/admin.v1.CancelledClassService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case CancelledClassServiceListCancelledClassesProcedure:
-			cancelledClassServiceListCancelledClassesHandler.ServeHTTP(w, r)
-		case CancelledClassServiceGetCancelledClassProcedure:
-			cancelledClassServiceGetCancelledClassHandler.ServeHTTP(w, r)
-		case CancelledClassServiceCreateCancelledClassProcedure:
-			cancelledClassServiceCreateCancelledClassHandler.ServeHTTP(w, r)
-		case CancelledClassServiceUpdateCancelledClassProcedure:
-			cancelledClassServiceUpdateCancelledClassHandler.ServeHTTP(w, r)
-		case CancelledClassServiceDeleteCancelledClassProcedure:
-			cancelledClassServiceDeleteCancelledClassHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedCancelledClassServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedCancelledClassServiceHandler struct{}
 
-func (UnimplementedCancelledClassServiceHandler) ListCancelledClasses(context.Context, *connect.Request[v1.ListCancelledClassesRequest]) (*connect.Response[v1.ListCancelledClassesResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.CancelledClassService.ListCancelledClasses is not implemented"))
+func (UnimplementedCancelledClassServiceHandler) ListCancelledClasses(context.Context, *v1.ListCancelledClassesRequest) (*v1.ListCancelledClassesResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.CancelledClassService.ListCancelledClasses is not implemented")
 }
 
-func (UnimplementedCancelledClassServiceHandler) GetCancelledClass(context.Context, *connect.Request[v1.GetCancelledClassRequest]) (*connect.Response[v1.GetCancelledClassResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.CancelledClassService.GetCancelledClass is not implemented"))
+func (UnimplementedCancelledClassServiceHandler) GetCancelledClass(context.Context, *v1.GetCancelledClassRequest) (*v1.GetCancelledClassResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.CancelledClassService.GetCancelledClass is not implemented")
 }
 
-func (UnimplementedCancelledClassServiceHandler) CreateCancelledClass(context.Context, *connect.Request[v1.CreateCancelledClassRequest]) (*connect.Response[v1.CreateCancelledClassResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.CancelledClassService.CreateCancelledClass is not implemented"))
+func (UnimplementedCancelledClassServiceHandler) CreateCancelledClass(context.Context, *v1.CreateCancelledClassRequest) (*v1.CreateCancelledClassResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.CancelledClassService.CreateCancelledClass is not implemented")
 }
 
-func (UnimplementedCancelledClassServiceHandler) UpdateCancelledClass(context.Context, *connect.Request[v1.UpdateCancelledClassRequest]) (*connect.Response[v1.UpdateCancelledClassResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.CancelledClassService.UpdateCancelledClass is not implemented"))
+func (UnimplementedCancelledClassServiceHandler) UpdateCancelledClass(context.Context, *v1.UpdateCancelledClassRequest) (*v1.UpdateCancelledClassResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.CancelledClassService.UpdateCancelledClass is not implemented")
 }
 
-func (UnimplementedCancelledClassServiceHandler) DeleteCancelledClass(context.Context, *connect.Request[v1.DeleteCancelledClassRequest]) (*connect.Response[v1.DeleteCancelledClassResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.CancelledClassService.DeleteCancelledClass is not implemented"))
+func (UnimplementedCancelledClassServiceHandler) DeleteCancelledClass(context.Context, *v1.DeleteCancelledClassRequest) (*v1.DeleteCancelledClassResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.CancelledClassService.DeleteCancelledClass is not implemented")
+}
+
+type cancelledClassServiceClient struct {
+	client *connect.Client
+}
+
+func (c *cancelledClassServiceClient) ListCancelledClasses(ctx context.Context, req *v1.ListCancelledClassesRequest) (*v1.ListCancelledClassesResponse, error) {
+	var res v1.ListCancelledClassesResponse
+	if err := c.client.CallUnary(ctx, cancelledClassServiceListCancelledClassesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *cancelledClassServiceClient) GetCancelledClass(ctx context.Context, req *v1.GetCancelledClassRequest) (*v1.GetCancelledClassResponse, error) {
+	var res v1.GetCancelledClassResponse
+	if err := c.client.CallUnary(ctx, cancelledClassServiceGetCancelledClassSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *cancelledClassServiceClient) CreateCancelledClass(ctx context.Context, req *v1.CreateCancelledClassRequest) (*v1.CreateCancelledClassResponse, error) {
+	var res v1.CreateCancelledClassResponse
+	if err := c.client.CallUnary(ctx, cancelledClassServiceCreateCancelledClassSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *cancelledClassServiceClient) UpdateCancelledClass(ctx context.Context, req *v1.UpdateCancelledClassRequest) (*v1.UpdateCancelledClassResponse, error) {
+	var res v1.UpdateCancelledClassResponse
+	if err := c.client.CallUnary(ctx, cancelledClassServiceUpdateCancelledClassSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *cancelledClassServiceClient) DeleteCancelledClass(ctx context.Context, req *v1.DeleteCancelledClassRequest) (*v1.DeleteCancelledClassResponse, error) {
+	var res v1.DeleteCancelledClassResponse
+	if err := c.client.CallUnary(ctx, cancelledClassServiceDeleteCancelledClassSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type cancelledClassServiceHandler struct{ svc CancelledClassServiceHandler }
+
+func (h cancelledClassServiceHandler) listCancelledClasses(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListCancelledClassesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListCancelledClasses(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h cancelledClassServiceHandler) getCancelledClass(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetCancelledClassRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetCancelledClass(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h cancelledClassServiceHandler) createCancelledClass(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CreateCancelledClassRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CreateCancelledClass(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h cancelledClassServiceHandler) updateCancelledClass(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UpdateCancelledClassRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UpdateCancelledClass(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h cancelledClassServiceHandler) deleteCancelledClass(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeleteCancelledClassRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteCancelledClass(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

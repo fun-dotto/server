@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"slices"
 
-	"connectrpc.com/connect"
 	"google.golang.org/genproto/googleapis/type/dayofweek"
 	"google.golang.org/protobuf/proto"
 	"gorm.io/gorm"
@@ -109,8 +108,8 @@ func timetableItemToProto(m model.TimetableItem) *adminv1.TimetableItem {
 	return t
 }
 
-func (h *TimetableItemHandler) ListTimetableItems(ctx context.Context, req *connect.Request[adminv1.ListTimetableItemsRequest]) (*connect.Response[adminv1.ListTimetableItemsResponse], error) {
-	items, next, err := h.c.list(ctx, req.Msg.GetPageSize(), req.Msg.GetPageToken())
+func (h *TimetableItemHandler) ListTimetableItems(ctx context.Context, req *adminv1.ListTimetableItemsRequest) (*adminv1.ListTimetableItemsResponse, error) {
+	items, next, err := h.c.list(ctx, req.GetPageSize(), req.GetPageToken())
 	if err != nil {
 		return nil, err
 	}
@@ -118,11 +117,11 @@ func (h *TimetableItemHandler) ListTimetableItems(ctx context.Context, req *conn
 	for _, m := range items {
 		res.TimetableItems = append(res.TimetableItems, timetableItemToProto(m))
 	}
-	return connect.NewResponse(res), nil
+	return res, nil
 }
 
-func (h *TimetableItemHandler) GetTimetableItem(ctx context.Context, req *connect.Request[adminv1.GetTimetableItemRequest]) (*connect.Response[adminv1.GetTimetableItemResponse], error) {
-	id, err := parseIDField("id", req.Msg.GetId())
+func (h *TimetableItemHandler) GetTimetableItem(ctx context.Context, req *adminv1.GetTimetableItemRequest) (*adminv1.GetTimetableItemResponse, error) {
+	id, err := parseIDField("id", req.GetId())
 	if err != nil {
 		return nil, err
 	}
@@ -130,11 +129,11 @@ func (h *TimetableItemHandler) GetTimetableItem(ctx context.Context, req *connec
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.GetTimetableItemResponse{TimetableItem: timetableItemToProto(m)}), nil
+	return &adminv1.GetTimetableItemResponse{TimetableItem: timetableItemToProto(m)}, nil
 }
 
-func (h *TimetableItemHandler) CreateTimetableItem(ctx context.Context, req *connect.Request[adminv1.CreateTimetableItemRequest]) (*connect.Response[adminv1.CreateTimetableItemResponse], error) {
-	m, err := timetableItemFromProto(req.Msg, nil)
+func (h *TimetableItemHandler) CreateTimetableItem(ctx context.Context, req *adminv1.CreateTimetableItemRequest) (*adminv1.CreateTimetableItemResponse, error) {
+	m, err := timetableItemFromProto(req, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -142,19 +141,19 @@ func (h *TimetableItemHandler) CreateTimetableItem(ctx context.Context, req *con
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.CreateTimetableItemResponse{TimetableItem: timetableItemToProto(created)}), nil
+	return &adminv1.CreateTimetableItemResponse{TimetableItem: timetableItemToProto(created)}, nil
 }
 
-func (h *TimetableItemHandler) UpdateTimetableItem(ctx context.Context, req *connect.Request[adminv1.UpdateTimetableItemRequest]) (*connect.Response[adminv1.UpdateTimetableItemResponse], error) {
-	id, err := parseIDField("id", req.Msg.GetId())
+func (h *TimetableItemHandler) UpdateTimetableItem(ctx context.Context, req *adminv1.UpdateTimetableItemRequest) (*adminv1.UpdateTimetableItemResponse, error) {
+	id, err := parseIDField("id", req.GetId())
 	if err != nil {
 		return nil, err
 	}
-	s, err := updateFields(req.Msg, req.Msg.GetUpdateMask(), "id")
+	s, err := updateFields(req, req.GetUpdateMask(), "id")
 	if err != nil {
 		return nil, err
 	}
-	m, err := timetableItemFromProto(req.Msg, s)
+	m, err := timetableItemFromProto(req, s)
 	if err != nil {
 		return nil, err
 	}
@@ -162,16 +161,16 @@ func (h *TimetableItemHandler) UpdateTimetableItem(ctx context.Context, req *con
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.UpdateTimetableItemResponse{TimetableItem: timetableItemToProto(updated)}), nil
+	return &adminv1.UpdateTimetableItemResponse{TimetableItem: timetableItemToProto(updated)}, nil
 }
 
-func (h *TimetableItemHandler) DeleteTimetableItem(ctx context.Context, req *connect.Request[adminv1.DeleteTimetableItemRequest]) (*connect.Response[adminv1.DeleteTimetableItemResponse], error) {
-	id, err := parseIDField("id", req.Msg.GetId())
+func (h *TimetableItemHandler) DeleteTimetableItem(ctx context.Context, req *adminv1.DeleteTimetableItemRequest) (*adminv1.DeleteTimetableItemResponse, error) {
+	id, err := parseIDField("id", req.GetId())
 	if err != nil {
 		return nil, err
 	}
 	if err := h.c.delete(ctx, []keyField{{"id", id}}); err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.DeleteTimetableItemResponse{}), nil
+	return &adminv1.DeleteTimetableItemResponse{}, nil
 }

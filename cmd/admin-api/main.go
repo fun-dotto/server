@@ -6,7 +6,8 @@ import (
 	"os"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
+	"connectrpc.com/connect/v2/connecthttp"
 	"github.com/joho/godotenv"
 
 	"github.com/fun-dotto/server/gen/admin/v1/adminv1connect"
@@ -43,33 +44,33 @@ func main() {
 		}
 	}()
 
-	opts := connect.WithInterceptors(interceptor.Timeout(handlerTimeout), interceptor.RecordError())
-
 	mux := http.NewServeMux()
-	mux.Handle(adminv1connect.NewCalendarServiceHandler(handler.NewCalendarHandler(conn), opts))
-	mux.Handle(adminv1connect.NewCalendarDateServiceHandler(handler.NewCalendarDateHandler(conn), opts))
-	mux.Handle(adminv1connect.NewCancelledClassServiceHandler(handler.NewCancelledClassHandler(conn), opts))
-	mux.Handle(adminv1connect.NewCourseRegistrationServiceHandler(handler.NewCourseRegistrationHandler(conn), opts))
-	mux.Handle(adminv1connect.NewFacultyServiceHandler(handler.NewFacultyHandler(conn), opts))
-	mux.Handle(adminv1connect.NewFacultyRoomServiceHandler(handler.NewFacultyRoomHandler(conn), opts))
-	mux.Handle(adminv1connect.NewFareAttributeServiceHandler(handler.NewFareAttributeHandler(conn), opts))
-	mux.Handle(adminv1connect.NewFareRuleServiceHandler(handler.NewFareRuleHandler(conn), opts))
-	mux.Handle(adminv1connect.NewFcmTokenServiceHandler(handler.NewFcmTokenHandler(conn), opts))
-	mux.Handle(adminv1connect.NewMakeupClassServiceHandler(handler.NewMakeupClassHandler(conn), opts))
-	mux.Handle(adminv1connect.NewNotificationServiceHandler(handler.NewNotificationHandler(conn), opts))
-	mux.Handle(adminv1connect.NewNotificationTargetUserServiceHandler(handler.NewNotificationTargetUserHandler(conn), opts))
-	mux.Handle(adminv1connect.NewRoomServiceHandler(handler.NewRoomHandler(conn), opts))
-	mux.Handle(adminv1connect.NewRoomChangeServiceHandler(handler.NewRoomChangeHandler(conn), opts))
-	mux.Handle(adminv1connect.NewRoomReservationServiceHandler(handler.NewRoomReservationHandler(conn), opts))
-	mux.Handle(adminv1connect.NewRouteServiceHandler(handler.NewRouteHandler(conn), opts))
-	mux.Handle(adminv1connect.NewStopServiceHandler(handler.NewStopHandler(conn), opts))
-	mux.Handle(adminv1connect.NewStopTimeServiceHandler(handler.NewStopTimeHandler(conn), opts))
-	mux.Handle(adminv1connect.NewSubjectServiceHandler(handler.NewSubjectHandler(conn), opts))
-	mux.Handle(adminv1connect.NewSyllabusServiceHandler(handler.NewSyllabusHandler(conn), opts))
-	mux.Handle(adminv1connect.NewTimetableItemServiceHandler(handler.NewTimetableItemHandler(conn), opts))
-	mux.Handle(adminv1connect.NewTripServiceHandler(handler.NewTripHandler(conn), opts))
-	mux.Handle(adminv1connect.NewUserServiceHandler(handler.NewUserHandler(conn), opts))
-	mux.Handle(adminv1connect.NewZoneServiceHandler(handler.NewZoneHandler(conn), opts))
+	srv := connect.NewServer(interceptor.Timeout(handlerTimeout), interceptor.RecordError())
+	adminv1connect.RegisterCalendarServiceHandler(srv, handler.NewCalendarHandler(conn))
+	adminv1connect.RegisterCalendarDateServiceHandler(srv, handler.NewCalendarDateHandler(conn))
+	adminv1connect.RegisterCancelledClassServiceHandler(srv, handler.NewCancelledClassHandler(conn))
+	adminv1connect.RegisterCourseRegistrationServiceHandler(srv, handler.NewCourseRegistrationHandler(conn))
+	adminv1connect.RegisterFacultyServiceHandler(srv, handler.NewFacultyHandler(conn))
+	adminv1connect.RegisterFacultyRoomServiceHandler(srv, handler.NewFacultyRoomHandler(conn))
+	adminv1connect.RegisterFareAttributeServiceHandler(srv, handler.NewFareAttributeHandler(conn))
+	adminv1connect.RegisterFareRuleServiceHandler(srv, handler.NewFareRuleHandler(conn))
+	adminv1connect.RegisterFcmTokenServiceHandler(srv, handler.NewFcmTokenHandler(conn))
+	adminv1connect.RegisterMakeupClassServiceHandler(srv, handler.NewMakeupClassHandler(conn))
+	adminv1connect.RegisterNotificationServiceHandler(srv, handler.NewNotificationHandler(conn))
+	adminv1connect.RegisterNotificationTargetUserServiceHandler(srv, handler.NewNotificationTargetUserHandler(conn))
+	adminv1connect.RegisterRoomServiceHandler(srv, handler.NewRoomHandler(conn))
+	adminv1connect.RegisterRoomChangeServiceHandler(srv, handler.NewRoomChangeHandler(conn))
+	adminv1connect.RegisterRoomReservationServiceHandler(srv, handler.NewRoomReservationHandler(conn))
+	adminv1connect.RegisterRouteServiceHandler(srv, handler.NewRouteHandler(conn))
+	adminv1connect.RegisterStopServiceHandler(srv, handler.NewStopHandler(conn))
+	adminv1connect.RegisterStopTimeServiceHandler(srv, handler.NewStopTimeHandler(conn))
+	adminv1connect.RegisterSubjectServiceHandler(srv, handler.NewSubjectHandler(conn))
+	adminv1connect.RegisterSyllabusServiceHandler(srv, handler.NewSyllabusHandler(conn))
+	adminv1connect.RegisterTimetableItemServiceHandler(srv, handler.NewTimetableItemHandler(conn))
+	adminv1connect.RegisterTripServiceHandler(srv, handler.NewTripHandler(conn))
+	adminv1connect.RegisterUserServiceHandler(srv, handler.NewUserHandler(conn))
+	adminv1connect.RegisterZoneServiceHandler(srv, handler.NewZoneHandler(conn))
+	connecthttp.Mount(mux, srv, connecthttp.WithReadMaxBytes(0))
 
 	if err := server.Run(logging.Middleware(cfAccess.Middleware(mux)), server.Addr()); err != nil {
 		log.Fatalf("Server exited with error: %v", err)

@@ -3,7 +3,6 @@ package handler
 import (
 	"context"
 
-	"connectrpc.com/connect"
 	"gorm.io/gorm"
 
 	adminv1 "github.com/fun-dotto/server/gen/admin/v1"
@@ -61,8 +60,8 @@ func roomToProto(m model.Room) *adminv1.Room {
 	}
 }
 
-func (h *RoomHandler) ListRooms(ctx context.Context, req *connect.Request[adminv1.ListRoomsRequest]) (*connect.Response[adminv1.ListRoomsResponse], error) {
-	items, next, err := h.c.list(ctx, req.Msg.GetPageSize(), req.Msg.GetPageToken())
+func (h *RoomHandler) ListRooms(ctx context.Context, req *adminv1.ListRoomsRequest) (*adminv1.ListRoomsResponse, error) {
+	items, next, err := h.c.list(ctx, req.GetPageSize(), req.GetPageToken())
 	if err != nil {
 		return nil, err
 	}
@@ -70,11 +69,11 @@ func (h *RoomHandler) ListRooms(ctx context.Context, req *connect.Request[adminv
 	for _, m := range items {
 		res.Rooms = append(res.Rooms, roomToProto(m))
 	}
-	return connect.NewResponse(res), nil
+	return res, nil
 }
 
-func (h *RoomHandler) GetRoom(ctx context.Context, req *connect.Request[adminv1.GetRoomRequest]) (*connect.Response[adminv1.GetRoomResponse], error) {
-	id, err := parseIDField("id", req.Msg.GetId())
+func (h *RoomHandler) GetRoom(ctx context.Context, req *adminv1.GetRoomRequest) (*adminv1.GetRoomResponse, error) {
+	id, err := parseIDField("id", req.GetId())
 	if err != nil {
 		return nil, err
 	}
@@ -82,11 +81,11 @@ func (h *RoomHandler) GetRoom(ctx context.Context, req *connect.Request[adminv1.
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.GetRoomResponse{Room: roomToProto(m)}), nil
+	return &adminv1.GetRoomResponse{Room: roomToProto(m)}, nil
 }
 
-func (h *RoomHandler) CreateRoom(ctx context.Context, req *connect.Request[adminv1.CreateRoomRequest]) (*connect.Response[adminv1.CreateRoomResponse], error) {
-	m, err := roomFromProto(req.Msg, nil)
+func (h *RoomHandler) CreateRoom(ctx context.Context, req *adminv1.CreateRoomRequest) (*adminv1.CreateRoomResponse, error) {
+	m, err := roomFromProto(req, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -94,19 +93,19 @@ func (h *RoomHandler) CreateRoom(ctx context.Context, req *connect.Request[admin
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.CreateRoomResponse{Room: roomToProto(created)}), nil
+	return &adminv1.CreateRoomResponse{Room: roomToProto(created)}, nil
 }
 
-func (h *RoomHandler) UpdateRoom(ctx context.Context, req *connect.Request[adminv1.UpdateRoomRequest]) (*connect.Response[adminv1.UpdateRoomResponse], error) {
-	id, err := parseIDField("id", req.Msg.GetId())
+func (h *RoomHandler) UpdateRoom(ctx context.Context, req *adminv1.UpdateRoomRequest) (*adminv1.UpdateRoomResponse, error) {
+	id, err := parseIDField("id", req.GetId())
 	if err != nil {
 		return nil, err
 	}
-	s, err := updateFields(req.Msg, req.Msg.GetUpdateMask(), "id")
+	s, err := updateFields(req, req.GetUpdateMask(), "id")
 	if err != nil {
 		return nil, err
 	}
-	m, err := roomFromProto(req.Msg, s)
+	m, err := roomFromProto(req, s)
 	if err != nil {
 		return nil, err
 	}
@@ -114,16 +113,16 @@ func (h *RoomHandler) UpdateRoom(ctx context.Context, req *connect.Request[admin
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.UpdateRoomResponse{Room: roomToProto(updated)}), nil
+	return &adminv1.UpdateRoomResponse{Room: roomToProto(updated)}, nil
 }
 
-func (h *RoomHandler) DeleteRoom(ctx context.Context, req *connect.Request[adminv1.DeleteRoomRequest]) (*connect.Response[adminv1.DeleteRoomResponse], error) {
-	id, err := parseIDField("id", req.Msg.GetId())
+func (h *RoomHandler) DeleteRoom(ctx context.Context, req *adminv1.DeleteRoomRequest) (*adminv1.DeleteRoomResponse, error) {
+	id, err := parseIDField("id", req.GetId())
 	if err != nil {
 		return nil, err
 	}
 	if err := h.c.delete(ctx, []keyField{{"id", id}}); err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.DeleteRoomResponse{}), nil
+	return &adminv1.DeleteRoomResponse{}, nil
 }

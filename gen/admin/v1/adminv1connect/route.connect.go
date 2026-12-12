@@ -5,229 +5,246 @@
 package adminv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/fun-dotto/server/gen/admin/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// RouteServiceName is the fully-qualified name of the RouteService service.
 	RouteServiceName = "admin.v1.RouteService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// RouteServiceListRoutesProcedure is the fully-qualified name of the RouteService's ListRoutes RPC.
+	// RouteServiceListRoutesProcedure is the procedure name of the RouteService's ListRoutes RPC.
 	RouteServiceListRoutesProcedure = "/admin.v1.RouteService/ListRoutes"
-	// RouteServiceGetRouteProcedure is the fully-qualified name of the RouteService's GetRoute RPC.
+	// RouteServiceGetRouteProcedure is the procedure name of the RouteService's GetRoute RPC.
 	RouteServiceGetRouteProcedure = "/admin.v1.RouteService/GetRoute"
-	// RouteServiceCreateRouteProcedure is the fully-qualified name of the RouteService's CreateRoute
-	// RPC.
+	// RouteServiceCreateRouteProcedure is the procedure name of the RouteService's CreateRoute RPC.
 	RouteServiceCreateRouteProcedure = "/admin.v1.RouteService/CreateRoute"
-	// RouteServiceUpdateRouteProcedure is the fully-qualified name of the RouteService's UpdateRoute
-	// RPC.
+	// RouteServiceUpdateRouteProcedure is the procedure name of the RouteService's UpdateRoute RPC.
 	RouteServiceUpdateRouteProcedure = "/admin.v1.RouteService/UpdateRoute"
-	// RouteServiceDeleteRouteProcedure is the fully-qualified name of the RouteService's DeleteRoute
-	// RPC.
+	// RouteServiceDeleteRouteProcedure is the procedure name of the RouteService's DeleteRoute RPC.
 	RouteServiceDeleteRouteProcedure = "/admin.v1.RouteService/DeleteRoute"
+)
+
+var (
+	routeServiceListRoutesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_route_proto.Services().ByName("RouteService").Methods().ByName("ListRoutes"),
+			Procedure:  RouteServiceListRoutesProcedure,
+		}
+	})
+	routeServiceGetRouteSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_route_proto.Services().ByName("RouteService").Methods().ByName("GetRoute"),
+			Procedure:  RouteServiceGetRouteProcedure,
+		}
+	})
+	routeServiceCreateRouteSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_route_proto.Services().ByName("RouteService").Methods().ByName("CreateRoute"),
+			Procedure:  RouteServiceCreateRouteProcedure,
+		}
+	})
+	routeServiceUpdateRouteSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_route_proto.Services().ByName("RouteService").Methods().ByName("UpdateRoute"),
+			Procedure:  RouteServiceUpdateRouteProcedure,
+		}
+	})
+	routeServiceDeleteRouteSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_route_proto.Services().ByName("RouteService").Methods().ByName("DeleteRoute"),
+			Procedure:  RouteServiceDeleteRouteProcedure,
+		}
+	})
 )
 
 // RouteServiceClient is a client for the admin.v1.RouteService service.
 type RouteServiceClient interface {
 	// 経路情報（GTFS の routes）の一覧を取得する。
-	ListRoutes(context.Context, *connect.Request[v1.ListRoutesRequest]) (*connect.Response[v1.ListRoutesResponse], error)
+	ListRoutes(context.Context, *v1.ListRoutesRequest) (*v1.ListRoutesResponse, error)
 	// 経路情報（GTFS の routes）を取得する。
-	GetRoute(context.Context, *connect.Request[v1.GetRouteRequest]) (*connect.Response[v1.GetRouteResponse], error)
+	GetRoute(context.Context, *v1.GetRouteRequest) (*v1.GetRouteResponse, error)
 	// 経路情報（GTFS の routes）を作成する。
-	CreateRoute(context.Context, *connect.Request[v1.CreateRouteRequest]) (*connect.Response[v1.CreateRouteResponse], error)
+	CreateRoute(context.Context, *v1.CreateRouteRequest) (*v1.CreateRouteResponse, error)
 	// 経路情報（GTFS の routes）を更新する。
-	UpdateRoute(context.Context, *connect.Request[v1.UpdateRouteRequest]) (*connect.Response[v1.UpdateRouteResponse], error)
+	UpdateRoute(context.Context, *v1.UpdateRouteRequest) (*v1.UpdateRouteResponse, error)
 	// 経路情報（GTFS の routes）を削除する。
-	DeleteRoute(context.Context, *connect.Request[v1.DeleteRouteRequest]) (*connect.Response[v1.DeleteRouteResponse], error)
+	DeleteRoute(context.Context, *v1.DeleteRouteRequest) (*v1.DeleteRouteResponse, error)
 }
 
-// NewRouteServiceClient constructs a client for the admin.v1.RouteService service. By default, it
-// uses the Connect protocol with the binary Protobuf Codec, asks for gzipped responses, and sends
-// uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the connect.WithGRPC() or
-// connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewRouteServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) RouteServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	routeServiceMethods := v1.File_admin_v1_route_proto.Services().ByName("RouteService").Methods()
-	return &routeServiceClient{
-		listRoutes: connect.NewClient[v1.ListRoutesRequest, v1.ListRoutesResponse](
-			httpClient,
-			baseURL+RouteServiceListRoutesProcedure,
-			connect.WithSchema(routeServiceMethods.ByName("ListRoutes")),
-			connect.WithClientOptions(opts...),
-		),
-		getRoute: connect.NewClient[v1.GetRouteRequest, v1.GetRouteResponse](
-			httpClient,
-			baseURL+RouteServiceGetRouteProcedure,
-			connect.WithSchema(routeServiceMethods.ByName("GetRoute")),
-			connect.WithClientOptions(opts...),
-		),
-		createRoute: connect.NewClient[v1.CreateRouteRequest, v1.CreateRouteResponse](
-			httpClient,
-			baseURL+RouteServiceCreateRouteProcedure,
-			connect.WithSchema(routeServiceMethods.ByName("CreateRoute")),
-			connect.WithClientOptions(opts...),
-		),
-		updateRoute: connect.NewClient[v1.UpdateRouteRequest, v1.UpdateRouteResponse](
-			httpClient,
-			baseURL+RouteServiceUpdateRouteProcedure,
-			connect.WithSchema(routeServiceMethods.ByName("UpdateRoute")),
-			connect.WithClientOptions(opts...),
-		),
-		deleteRoute: connect.NewClient[v1.DeleteRouteRequest, v1.DeleteRouteResponse](
-			httpClient,
-			baseURL+RouteServiceDeleteRouteProcedure,
-			connect.WithSchema(routeServiceMethods.ByName("DeleteRoute")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// routeServiceClient implements RouteServiceClient.
-type routeServiceClient struct {
-	listRoutes  *connect.Client[v1.ListRoutesRequest, v1.ListRoutesResponse]
-	getRoute    *connect.Client[v1.GetRouteRequest, v1.GetRouteResponse]
-	createRoute *connect.Client[v1.CreateRouteRequest, v1.CreateRouteResponse]
-	updateRoute *connect.Client[v1.UpdateRouteRequest, v1.UpdateRouteResponse]
-	deleteRoute *connect.Client[v1.DeleteRouteRequest, v1.DeleteRouteResponse]
-}
-
-// ListRoutes calls admin.v1.RouteService.ListRoutes.
-func (c *routeServiceClient) ListRoutes(ctx context.Context, req *connect.Request[v1.ListRoutesRequest]) (*connect.Response[v1.ListRoutesResponse], error) {
-	return c.listRoutes.CallUnary(ctx, req)
-}
-
-// GetRoute calls admin.v1.RouteService.GetRoute.
-func (c *routeServiceClient) GetRoute(ctx context.Context, req *connect.Request[v1.GetRouteRequest]) (*connect.Response[v1.GetRouteResponse], error) {
-	return c.getRoute.CallUnary(ctx, req)
-}
-
-// CreateRoute calls admin.v1.RouteService.CreateRoute.
-func (c *routeServiceClient) CreateRoute(ctx context.Context, req *connect.Request[v1.CreateRouteRequest]) (*connect.Response[v1.CreateRouteResponse], error) {
-	return c.createRoute.CallUnary(ctx, req)
-}
-
-// UpdateRoute calls admin.v1.RouteService.UpdateRoute.
-func (c *routeServiceClient) UpdateRoute(ctx context.Context, req *connect.Request[v1.UpdateRouteRequest]) (*connect.Response[v1.UpdateRouteResponse], error) {
-	return c.updateRoute.CallUnary(ctx, req)
-}
-
-// DeleteRoute calls admin.v1.RouteService.DeleteRoute.
-func (c *routeServiceClient) DeleteRoute(ctx context.Context, req *connect.Request[v1.DeleteRouteRequest]) (*connect.Response[v1.DeleteRouteResponse], error) {
-	return c.deleteRoute.CallUnary(ctx, req)
+// NewRouteServiceClient constructs a client for the admin.v1.RouteService service. Multiple service
+// clients may share a single connect.Client.
+func NewRouteServiceClient(client *connect.Client) RouteServiceClient {
+	return &routeServiceClient{client: client}
 }
 
 // RouteServiceHandler is an implementation of the admin.v1.RouteService service.
 type RouteServiceHandler interface {
 	// 経路情報（GTFS の routes）の一覧を取得する。
-	ListRoutes(context.Context, *connect.Request[v1.ListRoutesRequest]) (*connect.Response[v1.ListRoutesResponse], error)
+	ListRoutes(context.Context, *v1.ListRoutesRequest) (*v1.ListRoutesResponse, error)
 	// 経路情報（GTFS の routes）を取得する。
-	GetRoute(context.Context, *connect.Request[v1.GetRouteRequest]) (*connect.Response[v1.GetRouteResponse], error)
+	GetRoute(context.Context, *v1.GetRouteRequest) (*v1.GetRouteResponse, error)
 	// 経路情報（GTFS の routes）を作成する。
-	CreateRoute(context.Context, *connect.Request[v1.CreateRouteRequest]) (*connect.Response[v1.CreateRouteResponse], error)
+	CreateRoute(context.Context, *v1.CreateRouteRequest) (*v1.CreateRouteResponse, error)
 	// 経路情報（GTFS の routes）を更新する。
-	UpdateRoute(context.Context, *connect.Request[v1.UpdateRouteRequest]) (*connect.Response[v1.UpdateRouteResponse], error)
+	UpdateRoute(context.Context, *v1.UpdateRouteRequest) (*v1.UpdateRouteResponse, error)
 	// 経路情報（GTFS の routes）を削除する。
-	DeleteRoute(context.Context, *connect.Request[v1.DeleteRouteRequest]) (*connect.Response[v1.DeleteRouteResponse], error)
+	DeleteRoute(context.Context, *v1.DeleteRouteRequest) (*v1.DeleteRouteResponse, error)
 }
 
-// NewRouteServiceHandler builds an HTTP handler from the service implementation. It returns the
-// path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewRouteServiceHandler(svc RouteServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	routeServiceMethods := v1.File_admin_v1_route_proto.Services().ByName("RouteService").Methods()
-	routeServiceListRoutesHandler := connect.NewUnaryHandler(
-		RouteServiceListRoutesProcedure,
-		svc.ListRoutes,
-		connect.WithSchema(routeServiceMethods.ByName("ListRoutes")),
-		connect.WithHandlerOptions(opts...),
+// RegisterRouteServiceHandler registers svc as the admin.v1.RouteService implementation on server.
+func RegisterRouteServiceHandler(server *connect.Server, svc RouteServiceHandler) {
+	adapter := routeServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: routeServiceListRoutesSpec(), Handler: adapter.listRoutes},
+		connect.Method{Spec: routeServiceGetRouteSpec(), Handler: adapter.getRoute},
+		connect.Method{Spec: routeServiceCreateRouteSpec(), Handler: adapter.createRoute},
+		connect.Method{Spec: routeServiceUpdateRouteSpec(), Handler: adapter.updateRoute},
+		connect.Method{Spec: routeServiceDeleteRouteSpec(), Handler: adapter.deleteRoute},
 	)
-	routeServiceGetRouteHandler := connect.NewUnaryHandler(
-		RouteServiceGetRouteProcedure,
-		svc.GetRoute,
-		connect.WithSchema(routeServiceMethods.ByName("GetRoute")),
-		connect.WithHandlerOptions(opts...),
-	)
-	routeServiceCreateRouteHandler := connect.NewUnaryHandler(
-		RouteServiceCreateRouteProcedure,
-		svc.CreateRoute,
-		connect.WithSchema(routeServiceMethods.ByName("CreateRoute")),
-		connect.WithHandlerOptions(opts...),
-	)
-	routeServiceUpdateRouteHandler := connect.NewUnaryHandler(
-		RouteServiceUpdateRouteProcedure,
-		svc.UpdateRoute,
-		connect.WithSchema(routeServiceMethods.ByName("UpdateRoute")),
-		connect.WithHandlerOptions(opts...),
-	)
-	routeServiceDeleteRouteHandler := connect.NewUnaryHandler(
-		RouteServiceDeleteRouteProcedure,
-		svc.DeleteRoute,
-		connect.WithSchema(routeServiceMethods.ByName("DeleteRoute")),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/admin.v1.RouteService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case RouteServiceListRoutesProcedure:
-			routeServiceListRoutesHandler.ServeHTTP(w, r)
-		case RouteServiceGetRouteProcedure:
-			routeServiceGetRouteHandler.ServeHTTP(w, r)
-		case RouteServiceCreateRouteProcedure:
-			routeServiceCreateRouteHandler.ServeHTTP(w, r)
-		case RouteServiceUpdateRouteProcedure:
-			routeServiceUpdateRouteHandler.ServeHTTP(w, r)
-		case RouteServiceDeleteRouteProcedure:
-			routeServiceDeleteRouteHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedRouteServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedRouteServiceHandler struct{}
 
-func (UnimplementedRouteServiceHandler) ListRoutes(context.Context, *connect.Request[v1.ListRoutesRequest]) (*connect.Response[v1.ListRoutesResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.RouteService.ListRoutes is not implemented"))
+func (UnimplementedRouteServiceHandler) ListRoutes(context.Context, *v1.ListRoutesRequest) (*v1.ListRoutesResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.RouteService.ListRoutes is not implemented")
 }
 
-func (UnimplementedRouteServiceHandler) GetRoute(context.Context, *connect.Request[v1.GetRouteRequest]) (*connect.Response[v1.GetRouteResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.RouteService.GetRoute is not implemented"))
+func (UnimplementedRouteServiceHandler) GetRoute(context.Context, *v1.GetRouteRequest) (*v1.GetRouteResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.RouteService.GetRoute is not implemented")
 }
 
-func (UnimplementedRouteServiceHandler) CreateRoute(context.Context, *connect.Request[v1.CreateRouteRequest]) (*connect.Response[v1.CreateRouteResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.RouteService.CreateRoute is not implemented"))
+func (UnimplementedRouteServiceHandler) CreateRoute(context.Context, *v1.CreateRouteRequest) (*v1.CreateRouteResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.RouteService.CreateRoute is not implemented")
 }
 
-func (UnimplementedRouteServiceHandler) UpdateRoute(context.Context, *connect.Request[v1.UpdateRouteRequest]) (*connect.Response[v1.UpdateRouteResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.RouteService.UpdateRoute is not implemented"))
+func (UnimplementedRouteServiceHandler) UpdateRoute(context.Context, *v1.UpdateRouteRequest) (*v1.UpdateRouteResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.RouteService.UpdateRoute is not implemented")
 }
 
-func (UnimplementedRouteServiceHandler) DeleteRoute(context.Context, *connect.Request[v1.DeleteRouteRequest]) (*connect.Response[v1.DeleteRouteResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.RouteService.DeleteRoute is not implemented"))
+func (UnimplementedRouteServiceHandler) DeleteRoute(context.Context, *v1.DeleteRouteRequest) (*v1.DeleteRouteResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.RouteService.DeleteRoute is not implemented")
+}
+
+type routeServiceClient struct {
+	client *connect.Client
+}
+
+func (c *routeServiceClient) ListRoutes(ctx context.Context, req *v1.ListRoutesRequest) (*v1.ListRoutesResponse, error) {
+	var res v1.ListRoutesResponse
+	if err := c.client.CallUnary(ctx, routeServiceListRoutesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *routeServiceClient) GetRoute(ctx context.Context, req *v1.GetRouteRequest) (*v1.GetRouteResponse, error) {
+	var res v1.GetRouteResponse
+	if err := c.client.CallUnary(ctx, routeServiceGetRouteSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *routeServiceClient) CreateRoute(ctx context.Context, req *v1.CreateRouteRequest) (*v1.CreateRouteResponse, error) {
+	var res v1.CreateRouteResponse
+	if err := c.client.CallUnary(ctx, routeServiceCreateRouteSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *routeServiceClient) UpdateRoute(ctx context.Context, req *v1.UpdateRouteRequest) (*v1.UpdateRouteResponse, error) {
+	var res v1.UpdateRouteResponse
+	if err := c.client.CallUnary(ctx, routeServiceUpdateRouteSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *routeServiceClient) DeleteRoute(ctx context.Context, req *v1.DeleteRouteRequest) (*v1.DeleteRouteResponse, error) {
+	var res v1.DeleteRouteResponse
+	if err := c.client.CallUnary(ctx, routeServiceDeleteRouteSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type routeServiceHandler struct{ svc RouteServiceHandler }
+
+func (h routeServiceHandler) listRoutes(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListRoutesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListRoutes(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h routeServiceHandler) getRoute(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetRouteRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetRoute(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h routeServiceHandler) createRoute(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CreateRouteRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CreateRoute(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h routeServiceHandler) updateRoute(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UpdateRouteRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UpdateRoute(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h routeServiceHandler) deleteRoute(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeleteRouteRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteRoute(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

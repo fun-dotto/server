@@ -7,7 +7,6 @@ require (
 	cloud.google.com/go/cloudsqlconn v1.27.2
 	cloud.google.com/go/compute/metadata v0.10.0
 	connectrpc.com/connect/v2 v2.2.0
-	connectrpc.com/connect/v2 v2.2.0
 	firebase.google.com/go/v4 v4.19.0
 	github.com/go-jose/go-jose/v4 v4.1.9
 	github.com/jackc/pgerrcode v0.0.0-20250907135507-afb5586c32a6
@@ -48,6 +47,7 @@ require (
 	github.com/bufbuild/protocompile v0.14.1 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/cncf/xds/go v0.0.0-20260202195803-dba9d589def2 // indirect
+	github.com/coder/websocket v1.8.15 // indirect
 	github.com/envoyproxy/go-control-plane/envoy v1.39.1-0.20260819172001-e6e3fd93e4be // indirect
 	github.com/envoyproxy/protoc-gen-validate v1.3.3 // indirect
 	github.com/felixge/httpsnoop v1.1.0 // indirect

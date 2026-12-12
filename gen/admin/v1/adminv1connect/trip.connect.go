@@ -5,226 +5,246 @@
 package adminv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/fun-dotto/server/gen/admin/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// TripServiceName is the fully-qualified name of the TripService service.
 	TripServiceName = "admin.v1.TripService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// TripServiceListTripsProcedure is the fully-qualified name of the TripService's ListTrips RPC.
+	// TripServiceListTripsProcedure is the procedure name of the TripService's ListTrips RPC.
 	TripServiceListTripsProcedure = "/admin.v1.TripService/ListTrips"
-	// TripServiceGetTripProcedure is the fully-qualified name of the TripService's GetTrip RPC.
+	// TripServiceGetTripProcedure is the procedure name of the TripService's GetTrip RPC.
 	TripServiceGetTripProcedure = "/admin.v1.TripService/GetTrip"
-	// TripServiceCreateTripProcedure is the fully-qualified name of the TripService's CreateTrip RPC.
+	// TripServiceCreateTripProcedure is the procedure name of the TripService's CreateTrip RPC.
 	TripServiceCreateTripProcedure = "/admin.v1.TripService/CreateTrip"
-	// TripServiceUpdateTripProcedure is the fully-qualified name of the TripService's UpdateTrip RPC.
+	// TripServiceUpdateTripProcedure is the procedure name of the TripService's UpdateTrip RPC.
 	TripServiceUpdateTripProcedure = "/admin.v1.TripService/UpdateTrip"
-	// TripServiceDeleteTripProcedure is the fully-qualified name of the TripService's DeleteTrip RPC.
+	// TripServiceDeleteTripProcedure is the procedure name of the TripService's DeleteTrip RPC.
 	TripServiceDeleteTripProcedure = "/admin.v1.TripService/DeleteTrip"
+)
+
+var (
+	tripServiceListTripsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_trip_proto.Services().ByName("TripService").Methods().ByName("ListTrips"),
+			Procedure:  TripServiceListTripsProcedure,
+		}
+	})
+	tripServiceGetTripSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_trip_proto.Services().ByName("TripService").Methods().ByName("GetTrip"),
+			Procedure:  TripServiceGetTripProcedure,
+		}
+	})
+	tripServiceCreateTripSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_trip_proto.Services().ByName("TripService").Methods().ByName("CreateTrip"),
+			Procedure:  TripServiceCreateTripProcedure,
+		}
+	})
+	tripServiceUpdateTripSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_trip_proto.Services().ByName("TripService").Methods().ByName("UpdateTrip"),
+			Procedure:  TripServiceUpdateTripProcedure,
+		}
+	})
+	tripServiceDeleteTripSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_trip_proto.Services().ByName("TripService").Methods().ByName("DeleteTrip"),
+			Procedure:  TripServiceDeleteTripProcedure,
+		}
+	})
 )
 
 // TripServiceClient is a client for the admin.v1.TripService service.
 type TripServiceClient interface {
 	// 便情報（GTFS の trips）の一覧を取得する。
-	ListTrips(context.Context, *connect.Request[v1.ListTripsRequest]) (*connect.Response[v1.ListTripsResponse], error)
+	ListTrips(context.Context, *v1.ListTripsRequest) (*v1.ListTripsResponse, error)
 	// 便情報（GTFS の trips）を取得する。
-	GetTrip(context.Context, *connect.Request[v1.GetTripRequest]) (*connect.Response[v1.GetTripResponse], error)
+	GetTrip(context.Context, *v1.GetTripRequest) (*v1.GetTripResponse, error)
 	// 便情報（GTFS の trips）を作成する。
-	CreateTrip(context.Context, *connect.Request[v1.CreateTripRequest]) (*connect.Response[v1.CreateTripResponse], error)
+	CreateTrip(context.Context, *v1.CreateTripRequest) (*v1.CreateTripResponse, error)
 	// 便情報（GTFS の trips）を更新する。
-	UpdateTrip(context.Context, *connect.Request[v1.UpdateTripRequest]) (*connect.Response[v1.UpdateTripResponse], error)
+	UpdateTrip(context.Context, *v1.UpdateTripRequest) (*v1.UpdateTripResponse, error)
 	// 便情報（GTFS の trips）を削除する。
-	DeleteTrip(context.Context, *connect.Request[v1.DeleteTripRequest]) (*connect.Response[v1.DeleteTripResponse], error)
+	DeleteTrip(context.Context, *v1.DeleteTripRequest) (*v1.DeleteTripResponse, error)
 }
 
-// NewTripServiceClient constructs a client for the admin.v1.TripService service. By default, it
-// uses the Connect protocol with the binary Protobuf Codec, asks for gzipped responses, and sends
-// uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the connect.WithGRPC() or
-// connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewTripServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) TripServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	tripServiceMethods := v1.File_admin_v1_trip_proto.Services().ByName("TripService").Methods()
-	return &tripServiceClient{
-		listTrips: connect.NewClient[v1.ListTripsRequest, v1.ListTripsResponse](
-			httpClient,
-			baseURL+TripServiceListTripsProcedure,
-			connect.WithSchema(tripServiceMethods.ByName("ListTrips")),
-			connect.WithClientOptions(opts...),
-		),
-		getTrip: connect.NewClient[v1.GetTripRequest, v1.GetTripResponse](
-			httpClient,
-			baseURL+TripServiceGetTripProcedure,
-			connect.WithSchema(tripServiceMethods.ByName("GetTrip")),
-			connect.WithClientOptions(opts...),
-		),
-		createTrip: connect.NewClient[v1.CreateTripRequest, v1.CreateTripResponse](
-			httpClient,
-			baseURL+TripServiceCreateTripProcedure,
-			connect.WithSchema(tripServiceMethods.ByName("CreateTrip")),
-			connect.WithClientOptions(opts...),
-		),
-		updateTrip: connect.NewClient[v1.UpdateTripRequest, v1.UpdateTripResponse](
-			httpClient,
-			baseURL+TripServiceUpdateTripProcedure,
-			connect.WithSchema(tripServiceMethods.ByName("UpdateTrip")),
-			connect.WithClientOptions(opts...),
-		),
-		deleteTrip: connect.NewClient[v1.DeleteTripRequest, v1.DeleteTripResponse](
-			httpClient,
-			baseURL+TripServiceDeleteTripProcedure,
-			connect.WithSchema(tripServiceMethods.ByName("DeleteTrip")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// tripServiceClient implements TripServiceClient.
-type tripServiceClient struct {
-	listTrips  *connect.Client[v1.ListTripsRequest, v1.ListTripsResponse]
-	getTrip    *connect.Client[v1.GetTripRequest, v1.GetTripResponse]
-	createTrip *connect.Client[v1.CreateTripRequest, v1.CreateTripResponse]
-	updateTrip *connect.Client[v1.UpdateTripRequest, v1.UpdateTripResponse]
-	deleteTrip *connect.Client[v1.DeleteTripRequest, v1.DeleteTripResponse]
-}
-
-// ListTrips calls admin.v1.TripService.ListTrips.
-func (c *tripServiceClient) ListTrips(ctx context.Context, req *connect.Request[v1.ListTripsRequest]) (*connect.Response[v1.ListTripsResponse], error) {
-	return c.listTrips.CallUnary(ctx, req)
-}
-
-// GetTrip calls admin.v1.TripService.GetTrip.
-func (c *tripServiceClient) GetTrip(ctx context.Context, req *connect.Request[v1.GetTripRequest]) (*connect.Response[v1.GetTripResponse], error) {
-	return c.getTrip.CallUnary(ctx, req)
-}
-
-// CreateTrip calls admin.v1.TripService.CreateTrip.
-func (c *tripServiceClient) CreateTrip(ctx context.Context, req *connect.Request[v1.CreateTripRequest]) (*connect.Response[v1.CreateTripResponse], error) {
-	return c.createTrip.CallUnary(ctx, req)
-}
-
-// UpdateTrip calls admin.v1.TripService.UpdateTrip.
-func (c *tripServiceClient) UpdateTrip(ctx context.Context, req *connect.Request[v1.UpdateTripRequest]) (*connect.Response[v1.UpdateTripResponse], error) {
-	return c.updateTrip.CallUnary(ctx, req)
-}
-
-// DeleteTrip calls admin.v1.TripService.DeleteTrip.
-func (c *tripServiceClient) DeleteTrip(ctx context.Context, req *connect.Request[v1.DeleteTripRequest]) (*connect.Response[v1.DeleteTripResponse], error) {
-	return c.deleteTrip.CallUnary(ctx, req)
+// NewTripServiceClient constructs a client for the admin.v1.TripService service. Multiple service
+// clients may share a single connect.Client.
+func NewTripServiceClient(client *connect.Client) TripServiceClient {
+	return &tripServiceClient{client: client}
 }
 
 // TripServiceHandler is an implementation of the admin.v1.TripService service.
 type TripServiceHandler interface {
 	// 便情報（GTFS の trips）の一覧を取得する。
-	ListTrips(context.Context, *connect.Request[v1.ListTripsRequest]) (*connect.Response[v1.ListTripsResponse], error)
+	ListTrips(context.Context, *v1.ListTripsRequest) (*v1.ListTripsResponse, error)
 	// 便情報（GTFS の trips）を取得する。
-	GetTrip(context.Context, *connect.Request[v1.GetTripRequest]) (*connect.Response[v1.GetTripResponse], error)
+	GetTrip(context.Context, *v1.GetTripRequest) (*v1.GetTripResponse, error)
 	// 便情報（GTFS の trips）を作成する。
-	CreateTrip(context.Context, *connect.Request[v1.CreateTripRequest]) (*connect.Response[v1.CreateTripResponse], error)
+	CreateTrip(context.Context, *v1.CreateTripRequest) (*v1.CreateTripResponse, error)
 	// 便情報（GTFS の trips）を更新する。
-	UpdateTrip(context.Context, *connect.Request[v1.UpdateTripRequest]) (*connect.Response[v1.UpdateTripResponse], error)
+	UpdateTrip(context.Context, *v1.UpdateTripRequest) (*v1.UpdateTripResponse, error)
 	// 便情報（GTFS の trips）を削除する。
-	DeleteTrip(context.Context, *connect.Request[v1.DeleteTripRequest]) (*connect.Response[v1.DeleteTripResponse], error)
+	DeleteTrip(context.Context, *v1.DeleteTripRequest) (*v1.DeleteTripResponse, error)
 }
 
-// NewTripServiceHandler builds an HTTP handler from the service implementation. It returns the path
-// on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewTripServiceHandler(svc TripServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	tripServiceMethods := v1.File_admin_v1_trip_proto.Services().ByName("TripService").Methods()
-	tripServiceListTripsHandler := connect.NewUnaryHandler(
-		TripServiceListTripsProcedure,
-		svc.ListTrips,
-		connect.WithSchema(tripServiceMethods.ByName("ListTrips")),
-		connect.WithHandlerOptions(opts...),
+// RegisterTripServiceHandler registers svc as the admin.v1.TripService implementation on server.
+func RegisterTripServiceHandler(server *connect.Server, svc TripServiceHandler) {
+	adapter := tripServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: tripServiceListTripsSpec(), Handler: adapter.listTrips},
+		connect.Method{Spec: tripServiceGetTripSpec(), Handler: adapter.getTrip},
+		connect.Method{Spec: tripServiceCreateTripSpec(), Handler: adapter.createTrip},
+		connect.Method{Spec: tripServiceUpdateTripSpec(), Handler: adapter.updateTrip},
+		connect.Method{Spec: tripServiceDeleteTripSpec(), Handler: adapter.deleteTrip},
 	)
-	tripServiceGetTripHandler := connect.NewUnaryHandler(
-		TripServiceGetTripProcedure,
-		svc.GetTrip,
-		connect.WithSchema(tripServiceMethods.ByName("GetTrip")),
-		connect.WithHandlerOptions(opts...),
-	)
-	tripServiceCreateTripHandler := connect.NewUnaryHandler(
-		TripServiceCreateTripProcedure,
-		svc.CreateTrip,
-		connect.WithSchema(tripServiceMethods.ByName("CreateTrip")),
-		connect.WithHandlerOptions(opts...),
-	)
-	tripServiceUpdateTripHandler := connect.NewUnaryHandler(
-		TripServiceUpdateTripProcedure,
-		svc.UpdateTrip,
-		connect.WithSchema(tripServiceMethods.ByName("UpdateTrip")),
-		connect.WithHandlerOptions(opts...),
-	)
-	tripServiceDeleteTripHandler := connect.NewUnaryHandler(
-		TripServiceDeleteTripProcedure,
-		svc.DeleteTrip,
-		connect.WithSchema(tripServiceMethods.ByName("DeleteTrip")),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/admin.v1.TripService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case TripServiceListTripsProcedure:
-			tripServiceListTripsHandler.ServeHTTP(w, r)
-		case TripServiceGetTripProcedure:
-			tripServiceGetTripHandler.ServeHTTP(w, r)
-		case TripServiceCreateTripProcedure:
-			tripServiceCreateTripHandler.ServeHTTP(w, r)
-		case TripServiceUpdateTripProcedure:
-			tripServiceUpdateTripHandler.ServeHTTP(w, r)
-		case TripServiceDeleteTripProcedure:
-			tripServiceDeleteTripHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedTripServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedTripServiceHandler struct{}
 
-func (UnimplementedTripServiceHandler) ListTrips(context.Context, *connect.Request[v1.ListTripsRequest]) (*connect.Response[v1.ListTripsResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.TripService.ListTrips is not implemented"))
+func (UnimplementedTripServiceHandler) ListTrips(context.Context, *v1.ListTripsRequest) (*v1.ListTripsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.TripService.ListTrips is not implemented")
 }
 
-func (UnimplementedTripServiceHandler) GetTrip(context.Context, *connect.Request[v1.GetTripRequest]) (*connect.Response[v1.GetTripResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.TripService.GetTrip is not implemented"))
+func (UnimplementedTripServiceHandler) GetTrip(context.Context, *v1.GetTripRequest) (*v1.GetTripResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.TripService.GetTrip is not implemented")
 }
 
-func (UnimplementedTripServiceHandler) CreateTrip(context.Context, *connect.Request[v1.CreateTripRequest]) (*connect.Response[v1.CreateTripResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.TripService.CreateTrip is not implemented"))
+func (UnimplementedTripServiceHandler) CreateTrip(context.Context, *v1.CreateTripRequest) (*v1.CreateTripResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.TripService.CreateTrip is not implemented")
 }
 
-func (UnimplementedTripServiceHandler) UpdateTrip(context.Context, *connect.Request[v1.UpdateTripRequest]) (*connect.Response[v1.UpdateTripResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.TripService.UpdateTrip is not implemented"))
+func (UnimplementedTripServiceHandler) UpdateTrip(context.Context, *v1.UpdateTripRequest) (*v1.UpdateTripResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.TripService.UpdateTrip is not implemented")
 }
 
-func (UnimplementedTripServiceHandler) DeleteTrip(context.Context, *connect.Request[v1.DeleteTripRequest]) (*connect.Response[v1.DeleteTripResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.TripService.DeleteTrip is not implemented"))
+func (UnimplementedTripServiceHandler) DeleteTrip(context.Context, *v1.DeleteTripRequest) (*v1.DeleteTripResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.TripService.DeleteTrip is not implemented")
+}
+
+type tripServiceClient struct {
+	client *connect.Client
+}
+
+func (c *tripServiceClient) ListTrips(ctx context.Context, req *v1.ListTripsRequest) (*v1.ListTripsResponse, error) {
+	var res v1.ListTripsResponse
+	if err := c.client.CallUnary(ctx, tripServiceListTripsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *tripServiceClient) GetTrip(ctx context.Context, req *v1.GetTripRequest) (*v1.GetTripResponse, error) {
+	var res v1.GetTripResponse
+	if err := c.client.CallUnary(ctx, tripServiceGetTripSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *tripServiceClient) CreateTrip(ctx context.Context, req *v1.CreateTripRequest) (*v1.CreateTripResponse, error) {
+	var res v1.CreateTripResponse
+	if err := c.client.CallUnary(ctx, tripServiceCreateTripSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *tripServiceClient) UpdateTrip(ctx context.Context, req *v1.UpdateTripRequest) (*v1.UpdateTripResponse, error) {
+	var res v1.UpdateTripResponse
+	if err := c.client.CallUnary(ctx, tripServiceUpdateTripSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *tripServiceClient) DeleteTrip(ctx context.Context, req *v1.DeleteTripRequest) (*v1.DeleteTripResponse, error) {
+	var res v1.DeleteTripResponse
+	if err := c.client.CallUnary(ctx, tripServiceDeleteTripSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type tripServiceHandler struct{ svc TripServiceHandler }
+
+func (h tripServiceHandler) listTrips(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListTripsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListTrips(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h tripServiceHandler) getTrip(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetTripRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetTrip(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h tripServiceHandler) createTrip(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CreateTripRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CreateTrip(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h tripServiceHandler) updateTrip(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UpdateTripRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UpdateTrip(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h tripServiceHandler) deleteTrip(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeleteTripRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteTrip(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

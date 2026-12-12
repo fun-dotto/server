@@ -3,7 +3,6 @@ package handler
 import (
 	"context"
 
-	"connectrpc.com/connect"
 	"gorm.io/gorm"
 
 	adminv1 "github.com/fun-dotto/server/gen/admin/v1"
@@ -40,8 +39,8 @@ func zoneToProto(m model.Zone) *adminv1.Zone {
 	return &adminv1.Zone{ZoneId: m.ZoneID}
 }
 
-func (h *ZoneHandler) ListZones(ctx context.Context, req *connect.Request[adminv1.ListZonesRequest]) (*connect.Response[adminv1.ListZonesResponse], error) {
-	items, next, err := h.c.list(ctx, req.Msg.GetPageSize(), req.Msg.GetPageToken())
+func (h *ZoneHandler) ListZones(ctx context.Context, req *adminv1.ListZonesRequest) (*adminv1.ListZonesResponse, error) {
+	items, next, err := h.c.list(ctx, req.GetPageSize(), req.GetPageToken())
 	if err != nil {
 		return nil, err
 	}
@@ -49,11 +48,11 @@ func (h *ZoneHandler) ListZones(ctx context.Context, req *connect.Request[adminv
 	for _, m := range items {
 		res.Zones = append(res.Zones, zoneToProto(m))
 	}
-	return connect.NewResponse(res), nil
+	return res, nil
 }
 
-func (h *ZoneHandler) GetZone(ctx context.Context, req *connect.Request[adminv1.GetZoneRequest]) (*connect.Response[adminv1.GetZoneResponse], error) {
-	zoneID, err := requireKeyString("zone_id", req.Msg.GetZoneId())
+func (h *ZoneHandler) GetZone(ctx context.Context, req *adminv1.GetZoneRequest) (*adminv1.GetZoneResponse, error) {
+	zoneID, err := requireKeyString("zone_id", req.GetZoneId())
 	if err != nil {
 		return nil, err
 	}
@@ -61,11 +60,11 @@ func (h *ZoneHandler) GetZone(ctx context.Context, req *connect.Request[adminv1.
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.GetZoneResponse{Zone: zoneToProto(m)}), nil
+	return &adminv1.GetZoneResponse{Zone: zoneToProto(m)}, nil
 }
 
-func (h *ZoneHandler) CreateZone(ctx context.Context, req *connect.Request[adminv1.CreateZoneRequest]) (*connect.Response[adminv1.CreateZoneResponse], error) {
-	m, err := zoneFromProto(req.Msg, nil)
+func (h *ZoneHandler) CreateZone(ctx context.Context, req *adminv1.CreateZoneRequest) (*adminv1.CreateZoneResponse, error) {
+	m, err := zoneFromProto(req, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -73,19 +72,19 @@ func (h *ZoneHandler) CreateZone(ctx context.Context, req *connect.Request[admin
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.CreateZoneResponse{Zone: zoneToProto(created)}), nil
+	return &adminv1.CreateZoneResponse{Zone: zoneToProto(created)}, nil
 }
 
-func (h *ZoneHandler) UpdateZone(ctx context.Context, req *connect.Request[adminv1.UpdateZoneRequest]) (*connect.Response[adminv1.UpdateZoneResponse], error) {
-	zoneID, err := requireKeyString("zone_id", req.Msg.GetZoneId())
+func (h *ZoneHandler) UpdateZone(ctx context.Context, req *adminv1.UpdateZoneRequest) (*adminv1.UpdateZoneResponse, error) {
+	zoneID, err := requireKeyString("zone_id", req.GetZoneId())
 	if err != nil {
 		return nil, err
 	}
-	s, err := updateFields(req.Msg, req.Msg.GetUpdateMask(), "zone_id")
+	s, err := updateFields(req, req.GetUpdateMask(), "zone_id")
 	if err != nil {
 		return nil, err
 	}
-	m, err := zoneFromProto(req.Msg, s)
+	m, err := zoneFromProto(req, s)
 	if err != nil {
 		return nil, err
 	}
@@ -93,16 +92,16 @@ func (h *ZoneHandler) UpdateZone(ctx context.Context, req *connect.Request[admin
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.UpdateZoneResponse{Zone: zoneToProto(updated)}), nil
+	return &adminv1.UpdateZoneResponse{Zone: zoneToProto(updated)}, nil
 }
 
-func (h *ZoneHandler) DeleteZone(ctx context.Context, req *connect.Request[adminv1.DeleteZoneRequest]) (*connect.Response[adminv1.DeleteZoneResponse], error) {
-	zoneID, err := requireKeyString("zone_id", req.Msg.GetZoneId())
+func (h *ZoneHandler) DeleteZone(ctx context.Context, req *adminv1.DeleteZoneRequest) (*adminv1.DeleteZoneResponse, error) {
+	zoneID, err := requireKeyString("zone_id", req.GetZoneId())
 	if err != nil {
 		return nil, err
 	}
 	if err := h.c.delete(ctx, []keyField{{"zone_id", zoneID}}); err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.DeleteZoneResponse{}), nil
+	return &adminv1.DeleteZoneResponse{}, nil
 }

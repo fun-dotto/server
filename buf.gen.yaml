@@ -2,7 +2,7 @@ version: v2
 # TODO: OpenAPI廃止後に有効化
 # clean: true
 plugins:
-  - remote: buf.build/connectrpc/go:v1.21.0
+  - remote: buf.build/connectrpc/go:v2.0.0
     out: gen
     opt:
       - paths=source_relative

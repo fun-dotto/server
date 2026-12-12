@@ -5,226 +5,246 @@
 package adminv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/fun-dotto/server/gen/admin/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// StopServiceName is the fully-qualified name of the StopService service.
 	StopServiceName = "admin.v1.StopService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// StopServiceListStopsProcedure is the fully-qualified name of the StopService's ListStops RPC.
+	// StopServiceListStopsProcedure is the procedure name of the StopService's ListStops RPC.
 	StopServiceListStopsProcedure = "/admin.v1.StopService/ListStops"
-	// StopServiceGetStopProcedure is the fully-qualified name of the StopService's GetStop RPC.
+	// StopServiceGetStopProcedure is the procedure name of the StopService's GetStop RPC.
 	StopServiceGetStopProcedure = "/admin.v1.StopService/GetStop"
-	// StopServiceCreateStopProcedure is the fully-qualified name of the StopService's CreateStop RPC.
+	// StopServiceCreateStopProcedure is the procedure name of the StopService's CreateStop RPC.
 	StopServiceCreateStopProcedure = "/admin.v1.StopService/CreateStop"
-	// StopServiceUpdateStopProcedure is the fully-qualified name of the StopService's UpdateStop RPC.
+	// StopServiceUpdateStopProcedure is the procedure name of the StopService's UpdateStop RPC.
 	StopServiceUpdateStopProcedure = "/admin.v1.StopService/UpdateStop"
-	// StopServiceDeleteStopProcedure is the fully-qualified name of the StopService's DeleteStop RPC.
+	// StopServiceDeleteStopProcedure is the procedure name of the StopService's DeleteStop RPC.
 	StopServiceDeleteStopProcedure = "/admin.v1.StopService/DeleteStop"
+)
+
+var (
+	stopServiceListStopsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_stop_proto.Services().ByName("StopService").Methods().ByName("ListStops"),
+			Procedure:  StopServiceListStopsProcedure,
+		}
+	})
+	stopServiceGetStopSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_stop_proto.Services().ByName("StopService").Methods().ByName("GetStop"),
+			Procedure:  StopServiceGetStopProcedure,
+		}
+	})
+	stopServiceCreateStopSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_stop_proto.Services().ByName("StopService").Methods().ByName("CreateStop"),
+			Procedure:  StopServiceCreateStopProcedure,
+		}
+	})
+	stopServiceUpdateStopSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_stop_proto.Services().ByName("StopService").Methods().ByName("UpdateStop"),
+			Procedure:  StopServiceUpdateStopProcedure,
+		}
+	})
+	stopServiceDeleteStopSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_stop_proto.Services().ByName("StopService").Methods().ByName("DeleteStop"),
+			Procedure:  StopServiceDeleteStopProcedure,
+		}
+	})
 )
 
 // StopServiceClient is a client for the admin.v1.StopService service.
 type StopServiceClient interface {
 	// 停留所・標柱情報（GTFS の stops）の一覧を取得する。
-	ListStops(context.Context, *connect.Request[v1.ListStopsRequest]) (*connect.Response[v1.ListStopsResponse], error)
+	ListStops(context.Context, *v1.ListStopsRequest) (*v1.ListStopsResponse, error)
 	// 停留所・標柱情報（GTFS の stops）を取得する。
-	GetStop(context.Context, *connect.Request[v1.GetStopRequest]) (*connect.Response[v1.GetStopResponse], error)
+	GetStop(context.Context, *v1.GetStopRequest) (*v1.GetStopResponse, error)
 	// 停留所・標柱情報（GTFS の stops）を作成する。
-	CreateStop(context.Context, *connect.Request[v1.CreateStopRequest]) (*connect.Response[v1.CreateStopResponse], error)
+	CreateStop(context.Context, *v1.CreateStopRequest) (*v1.CreateStopResponse, error)
 	// 停留所・標柱情報（GTFS の stops）を更新する。
-	UpdateStop(context.Context, *connect.Request[v1.UpdateStopRequest]) (*connect.Response[v1.UpdateStopResponse], error)
+	UpdateStop(context.Context, *v1.UpdateStopRequest) (*v1.UpdateStopResponse, error)
 	// 停留所・標柱情報（GTFS の stops）を削除する。
-	DeleteStop(context.Context, *connect.Request[v1.DeleteStopRequest]) (*connect.Response[v1.DeleteStopResponse], error)
+	DeleteStop(context.Context, *v1.DeleteStopRequest) (*v1.DeleteStopResponse, error)
 }
 
-// NewStopServiceClient constructs a client for the admin.v1.StopService service. By default, it
-// uses the Connect protocol with the binary Protobuf Codec, asks for gzipped responses, and sends
-// uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the connect.WithGRPC() or
-// connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewStopServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) StopServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	stopServiceMethods := v1.File_admin_v1_stop_proto.Services().ByName("StopService").Methods()
-	return &stopServiceClient{
-		listStops: connect.NewClient[v1.ListStopsRequest, v1.ListStopsResponse](
-			httpClient,
-			baseURL+StopServiceListStopsProcedure,
-			connect.WithSchema(stopServiceMethods.ByName("ListStops")),
-			connect.WithClientOptions(opts...),
-		),
-		getStop: connect.NewClient[v1.GetStopRequest, v1.GetStopResponse](
-			httpClient,
-			baseURL+StopServiceGetStopProcedure,
-			connect.WithSchema(stopServiceMethods.ByName("GetStop")),
-			connect.WithClientOptions(opts...),
-		),
-		createStop: connect.NewClient[v1.CreateStopRequest, v1.CreateStopResponse](
-			httpClient,
-			baseURL+StopServiceCreateStopProcedure,
-			connect.WithSchema(stopServiceMethods.ByName("CreateStop")),
-			connect.WithClientOptions(opts...),
-		),
-		updateStop: connect.NewClient[v1.UpdateStopRequest, v1.UpdateStopResponse](
-			httpClient,
-			baseURL+StopServiceUpdateStopProcedure,
-			connect.WithSchema(stopServiceMethods.ByName("UpdateStop")),
-			connect.WithClientOptions(opts...),
-		),
-		deleteStop: connect.NewClient[v1.DeleteStopRequest, v1.DeleteStopResponse](
-			httpClient,
-			baseURL+StopServiceDeleteStopProcedure,
-			connect.WithSchema(stopServiceMethods.ByName("DeleteStop")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// stopServiceClient implements StopServiceClient.
-type stopServiceClient struct {
-	listStops  *connect.Client[v1.ListStopsRequest, v1.ListStopsResponse]
-	getStop    *connect.Client[v1.GetStopRequest, v1.GetStopResponse]
-	createStop *connect.Client[v1.CreateStopRequest, v1.CreateStopResponse]
-	updateStop *connect.Client[v1.UpdateStopRequest, v1.UpdateStopResponse]
-	deleteStop *connect.Client[v1.DeleteStopRequest, v1.DeleteStopResponse]
-}
-
-// ListStops calls admin.v1.StopService.ListStops.
-func (c *stopServiceClient) ListStops(ctx context.Context, req *connect.Request[v1.ListStopsRequest]) (*connect.Response[v1.ListStopsResponse], error) {
-	return c.listStops.CallUnary(ctx, req)
-}
-
-// GetStop calls admin.v1.StopService.GetStop.
-func (c *stopServiceClient) GetStop(ctx context.Context, req *connect.Request[v1.GetStopRequest]) (*connect.Response[v1.GetStopResponse], error) {
-	return c.getStop.CallUnary(ctx, req)
-}
-
-// CreateStop calls admin.v1.StopService.CreateStop.
-func (c *stopServiceClient) CreateStop(ctx context.Context, req *connect.Request[v1.CreateStopRequest]) (*connect.Response[v1.CreateStopResponse], error) {
-	return c.createStop.CallUnary(ctx, req)
-}
-
-// UpdateStop calls admin.v1.StopService.UpdateStop.
-func (c *stopServiceClient) UpdateStop(ctx context.Context, req *connect.Request[v1.UpdateStopRequest]) (*connect.Response[v1.UpdateStopResponse], error) {
-	return c.updateStop.CallUnary(ctx, req)
-}
-
-// DeleteStop calls admin.v1.StopService.DeleteStop.
-func (c *stopServiceClient) DeleteStop(ctx context.Context, req *connect.Request[v1.DeleteStopRequest]) (*connect.Response[v1.DeleteStopResponse], error) {
-	return c.deleteStop.CallUnary(ctx, req)
+// NewStopServiceClient constructs a client for the admin.v1.StopService service. Multiple service
+// clients may share a single connect.Client.
+func NewStopServiceClient(client *connect.Client) StopServiceClient {
+	return &stopServiceClient{client: client}
 }
 
 // StopServiceHandler is an implementation of the admin.v1.StopService service.
 type StopServiceHandler interface {
 	// 停留所・標柱情報（GTFS の stops）の一覧を取得する。
-	ListStops(context.Context, *connect.Request[v1.ListStopsRequest]) (*connect.Response[v1.ListStopsResponse], error)
+	ListStops(context.Context, *v1.ListStopsRequest) (*v1.ListStopsResponse, error)
 	// 停留所・標柱情報（GTFS の stops）を取得する。
-	GetStop(context.Context, *connect.Request[v1.GetStopRequest]) (*connect.Response[v1.GetStopResponse], error)
+	GetStop(context.Context, *v1.GetStopRequest) (*v1.GetStopResponse, error)
 	// 停留所・標柱情報（GTFS の stops）を作成する。
-	CreateStop(context.Context, *connect.Request[v1.CreateStopRequest]) (*connect.Response[v1.CreateStopResponse], error)
+	CreateStop(context.Context, *v1.CreateStopRequest) (*v1.CreateStopResponse, error)
 	// 停留所・標柱情報（GTFS の stops）を更新する。
-	UpdateStop(context.Context, *connect.Request[v1.UpdateStopRequest]) (*connect.Response[v1.UpdateStopResponse], error)
+	UpdateStop(context.Context, *v1.UpdateStopRequest) (*v1.UpdateStopResponse, error)
 	// 停留所・標柱情報（GTFS の stops）を削除する。
-	DeleteStop(context.Context, *connect.Request[v1.DeleteStopRequest]) (*connect.Response[v1.DeleteStopResponse], error)
+	DeleteStop(context.Context, *v1.DeleteStopRequest) (*v1.DeleteStopResponse, error)
 }
 
-// NewStopServiceHandler builds an HTTP handler from the service implementation. It returns the path
-// on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewStopServiceHandler(svc StopServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	stopServiceMethods := v1.File_admin_v1_stop_proto.Services().ByName("StopService").Methods()
-	stopServiceListStopsHandler := connect.NewUnaryHandler(
-		StopServiceListStopsProcedure,
-		svc.ListStops,
-		connect.WithSchema(stopServiceMethods.ByName("ListStops")),
-		connect.WithHandlerOptions(opts...),
+// RegisterStopServiceHandler registers svc as the admin.v1.StopService implementation on server.
+func RegisterStopServiceHandler(server *connect.Server, svc StopServiceHandler) {
+	adapter := stopServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: stopServiceListStopsSpec(), Handler: adapter.listStops},
+		connect.Method{Spec: stopServiceGetStopSpec(), Handler: adapter.getStop},
+		connect.Method{Spec: stopServiceCreateStopSpec(), Handler: adapter.createStop},
+		connect.Method{Spec: stopServiceUpdateStopSpec(), Handler: adapter.updateStop},
+		connect.Method{Spec: stopServiceDeleteStopSpec(), Handler: adapter.deleteStop},
 	)
-	stopServiceGetStopHandler := connect.NewUnaryHandler(
-		StopServiceGetStopProcedure,
-		svc.GetStop,
-		connect.WithSchema(stopServiceMethods.ByName("GetStop")),
-		connect.WithHandlerOptions(opts...),
-	)
-	stopServiceCreateStopHandler := connect.NewUnaryHandler(
-		StopServiceCreateStopProcedure,
-		svc.CreateStop,
-		connect.WithSchema(stopServiceMethods.ByName("CreateStop")),
-		connect.WithHandlerOptions(opts...),
-	)
-	stopServiceUpdateStopHandler := connect.NewUnaryHandler(
-		StopServiceUpdateStopProcedure,
-		svc.UpdateStop,
-		connect.WithSchema(stopServiceMethods.ByName("UpdateStop")),
-		connect.WithHandlerOptions(opts...),
-	)
-	stopServiceDeleteStopHandler := connect.NewUnaryHandler(
-		StopServiceDeleteStopProcedure,
-		svc.DeleteStop,
-		connect.WithSchema(stopServiceMethods.ByName("DeleteStop")),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/admin.v1.StopService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case StopServiceListStopsProcedure:
-			stopServiceListStopsHandler.ServeHTTP(w, r)
-		case StopServiceGetStopProcedure:
-			stopServiceGetStopHandler.ServeHTTP(w, r)
-		case StopServiceCreateStopProcedure:
-			stopServiceCreateStopHandler.ServeHTTP(w, r)
-		case StopServiceUpdateStopProcedure:
-			stopServiceUpdateStopHandler.ServeHTTP(w, r)
-		case StopServiceDeleteStopProcedure:
-			stopServiceDeleteStopHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedStopServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedStopServiceHandler struct{}
 
-func (UnimplementedStopServiceHandler) ListStops(context.Context, *connect.Request[v1.ListStopsRequest]) (*connect.Response[v1.ListStopsResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.StopService.ListStops is not implemented"))
+func (UnimplementedStopServiceHandler) ListStops(context.Context, *v1.ListStopsRequest) (*v1.ListStopsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.StopService.ListStops is not implemented")
 }
 
-func (UnimplementedStopServiceHandler) GetStop(context.Context, *connect.Request[v1.GetStopRequest]) (*connect.Response[v1.GetStopResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.StopService.GetStop is not implemented"))
+func (UnimplementedStopServiceHandler) GetStop(context.Context, *v1.GetStopRequest) (*v1.GetStopResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.StopService.GetStop is not implemented")
 }
 
-func (UnimplementedStopServiceHandler) CreateStop(context.Context, *connect.Request[v1.CreateStopRequest]) (*connect.Response[v1.CreateStopResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.StopService.CreateStop is not implemented"))
+func (UnimplementedStopServiceHandler) CreateStop(context.Context, *v1.CreateStopRequest) (*v1.CreateStopResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.StopService.CreateStop is not implemented")
 }
 
-func (UnimplementedStopServiceHandler) UpdateStop(context.Context, *connect.Request[v1.UpdateStopRequest]) (*connect.Response[v1.UpdateStopResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.StopService.UpdateStop is not implemented"))
+func (UnimplementedStopServiceHandler) UpdateStop(context.Context, *v1.UpdateStopRequest) (*v1.UpdateStopResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.StopService.UpdateStop is not implemented")
 }
 
-func (UnimplementedStopServiceHandler) DeleteStop(context.Context, *connect.Request[v1.DeleteStopRequest]) (*connect.Response[v1.DeleteStopResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.StopService.DeleteStop is not implemented"))
+func (UnimplementedStopServiceHandler) DeleteStop(context.Context, *v1.DeleteStopRequest) (*v1.DeleteStopResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.StopService.DeleteStop is not implemented")
+}
+
+type stopServiceClient struct {
+	client *connect.Client
+}
+
+func (c *stopServiceClient) ListStops(ctx context.Context, req *v1.ListStopsRequest) (*v1.ListStopsResponse, error) {
+	var res v1.ListStopsResponse
+	if err := c.client.CallUnary(ctx, stopServiceListStopsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *stopServiceClient) GetStop(ctx context.Context, req *v1.GetStopRequest) (*v1.GetStopResponse, error) {
+	var res v1.GetStopResponse
+	if err := c.client.CallUnary(ctx, stopServiceGetStopSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *stopServiceClient) CreateStop(ctx context.Context, req *v1.CreateStopRequest) (*v1.CreateStopResponse, error) {
+	var res v1.CreateStopResponse
+	if err := c.client.CallUnary(ctx, stopServiceCreateStopSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *stopServiceClient) UpdateStop(ctx context.Context, req *v1.UpdateStopRequest) (*v1.UpdateStopResponse, error) {
+	var res v1.UpdateStopResponse
+	if err := c.client.CallUnary(ctx, stopServiceUpdateStopSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *stopServiceClient) DeleteStop(ctx context.Context, req *v1.DeleteStopRequest) (*v1.DeleteStopResponse, error) {
+	var res v1.DeleteStopResponse
+	if err := c.client.CallUnary(ctx, stopServiceDeleteStopSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type stopServiceHandler struct{ svc StopServiceHandler }
+
+func (h stopServiceHandler) listStops(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListStopsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListStops(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h stopServiceHandler) getStop(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetStopRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetStop(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h stopServiceHandler) createStop(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CreateStopRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CreateStop(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h stopServiceHandler) updateStop(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UpdateStopRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UpdateStop(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h stopServiceHandler) deleteStop(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeleteStopRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteStop(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

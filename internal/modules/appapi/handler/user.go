@@ -3,7 +3,7 @@ package handler
 import (
 	"context"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"github.com/jackc/pgerrcode"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
@@ -16,7 +16,7 @@ import (
 )
 
 // GetUser はログイン中のユーザーを返す。
-func (h *Handler) GetUser(ctx context.Context, _ *connect.Request[appv1.GetUserRequest]) (*connect.Response[appv1.GetUserResponse], error) {
+func (h *Handler) GetUser(ctx context.Context, _ *appv1.GetUserRequest) (*appv1.GetUserResponse, error) {
 	userID, err := currentUserID(ctx)
 	if err != nil {
 		return nil, err
@@ -28,16 +28,16 @@ func (h *Handler) GetUser(ctx context.Context, _ *connect.Request[appv1.GetUserR
 		}
 		return nil, internalError(ctx, "GetUser", err)
 	}
-	return connect.NewResponse(&appv1.GetUserResponse{User: toProtoUser(record)}), nil
+	return &appv1.GetUserResponse{User: toProtoUser(record)}, nil
 }
 
 // UpdateUser はログイン中のユーザーを更新する。存在しない場合は作成する。
-func (h *Handler) UpdateUser(ctx context.Context, req *connect.Request[appv1.UpdateUserRequest]) (*connect.Response[appv1.UpdateUserResponse], error) {
+func (h *Handler) UpdateUser(ctx context.Context, req *appv1.UpdateUserRequest) (*appv1.UpdateUserResponse, error) {
 	user, ok := auth.UserFromContext(ctx)
 	if !ok {
 		return nil, unauthenticated()
 	}
-	m := req.Msg
+	m := req
 
 	// update_mask が空の場合は値が入っているフィールドをすべて更新する。
 	paths := map[string]bool{"grade": m.Grade != nil, "course": m.Course != nil, "class": m.Class != nil}
@@ -85,7 +85,7 @@ func (h *Handler) UpdateUser(ctx context.Context, req *connect.Request[appv1.Upd
 	if err != nil {
 		return nil, internalError(ctx, "UpdateUser", err)
 	}
-	return connect.NewResponse(&appv1.UpdateUserResponse{User: toProtoUser(record)}), nil
+	return &appv1.UpdateUserResponse{User: toProtoUser(record)}, nil
 }
 
 // optionalFromProto は optional な enum を DB の文字列に変換する。未設定・UNSPECIFIED の場合は nil（値を消す）。
@@ -115,12 +115,12 @@ func toProtoUser(u model.User) *appv1.User {
 
 // RegisterFcmToken はログイン中のユーザーの FCM トークンを登録する。
 // 存在しない場合は作成し、存在する場合は更新日時を更新する。他のユーザーのトークンの場合は PERMISSION_DENIED を返す。
-func (h *Handler) RegisterFcmToken(ctx context.Context, req *connect.Request[appv1.RegisterFcmTokenRequest]) (*connect.Response[appv1.RegisterFcmTokenResponse], error) {
+func (h *Handler) RegisterFcmToken(ctx context.Context, req *appv1.RegisterFcmTokenRequest) (*appv1.RegisterFcmTokenResponse, error) {
 	userID, err := currentUserID(ctx)
 	if err != nil {
 		return nil, err
 	}
-	token := req.Msg.GetToken()
+	token := req.GetToken()
 	if token == "" {
 		return nil, invalidArgument("token", "is required")
 	}
@@ -155,9 +155,9 @@ func (h *Handler) RegisterFcmToken(ctx context.Context, req *connect.Request[app
 		}
 		return nil, internalError(ctx, "RegisterFcmToken", err)
 	}
-	return connect.NewResponse(&appv1.RegisterFcmTokenResponse{FcmToken: &appv1.FcmToken{
+	return &appv1.RegisterFcmTokenResponse{FcmToken: &appv1.FcmToken{
 		Token:     record.Token,
 		CreatedAt: toTimestamp(record.CreatedAt),
 		UpdatedAt: toTimestamp(record.UpdatedAt),
-	}}), nil
+	}}, nil
 }

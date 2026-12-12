@@ -5,20 +5,11 @@
 package adminv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/fun-dotto/server/gen/admin/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// NotificationTargetUserServiceName is the fully-qualified name of the
@@ -26,217 +17,246 @@ const (
 	NotificationTargetUserServiceName = "admin.v1.NotificationTargetUserService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// NotificationTargetUserServiceListNotificationTargetUsersProcedure is the fully-qualified name of
-	// the NotificationTargetUserService's ListNotificationTargetUsers RPC.
+	// NotificationTargetUserServiceListNotificationTargetUsersProcedure is the procedure name of the
+	// NotificationTargetUserService's ListNotificationTargetUsers RPC.
 	NotificationTargetUserServiceListNotificationTargetUsersProcedure = "/admin.v1.NotificationTargetUserService/ListNotificationTargetUsers"
-	// NotificationTargetUserServiceGetNotificationTargetUserProcedure is the fully-qualified name of
-	// the NotificationTargetUserService's GetNotificationTargetUser RPC.
+	// NotificationTargetUserServiceGetNotificationTargetUserProcedure is the procedure name of the
+	// NotificationTargetUserService's GetNotificationTargetUser RPC.
 	NotificationTargetUserServiceGetNotificationTargetUserProcedure = "/admin.v1.NotificationTargetUserService/GetNotificationTargetUser"
-	// NotificationTargetUserServiceCreateNotificationTargetUserProcedure is the fully-qualified name of
-	// the NotificationTargetUserService's CreateNotificationTargetUser RPC.
+	// NotificationTargetUserServiceCreateNotificationTargetUserProcedure is the procedure name of the
+	// NotificationTargetUserService's CreateNotificationTargetUser RPC.
 	NotificationTargetUserServiceCreateNotificationTargetUserProcedure = "/admin.v1.NotificationTargetUserService/CreateNotificationTargetUser"
-	// NotificationTargetUserServiceUpdateNotificationTargetUserProcedure is the fully-qualified name of
-	// the NotificationTargetUserService's UpdateNotificationTargetUser RPC.
+	// NotificationTargetUserServiceUpdateNotificationTargetUserProcedure is the procedure name of the
+	// NotificationTargetUserService's UpdateNotificationTargetUser RPC.
 	NotificationTargetUserServiceUpdateNotificationTargetUserProcedure = "/admin.v1.NotificationTargetUserService/UpdateNotificationTargetUser"
-	// NotificationTargetUserServiceDeleteNotificationTargetUserProcedure is the fully-qualified name of
-	// the NotificationTargetUserService's DeleteNotificationTargetUser RPC.
+	// NotificationTargetUserServiceDeleteNotificationTargetUserProcedure is the procedure name of the
+	// NotificationTargetUserService's DeleteNotificationTargetUser RPC.
 	NotificationTargetUserServiceDeleteNotificationTargetUserProcedure = "/admin.v1.NotificationTargetUserService/DeleteNotificationTargetUser"
+)
+
+var (
+	notificationTargetUserServiceListNotificationTargetUsersSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_notification_target_user_proto.Services().ByName("NotificationTargetUserService").Methods().ByName("ListNotificationTargetUsers"),
+			Procedure:  NotificationTargetUserServiceListNotificationTargetUsersProcedure,
+		}
+	})
+	notificationTargetUserServiceGetNotificationTargetUserSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_notification_target_user_proto.Services().ByName("NotificationTargetUserService").Methods().ByName("GetNotificationTargetUser"),
+			Procedure:  NotificationTargetUserServiceGetNotificationTargetUserProcedure,
+		}
+	})
+	notificationTargetUserServiceCreateNotificationTargetUserSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_notification_target_user_proto.Services().ByName("NotificationTargetUserService").Methods().ByName("CreateNotificationTargetUser"),
+			Procedure:  NotificationTargetUserServiceCreateNotificationTargetUserProcedure,
+		}
+	})
+	notificationTargetUserServiceUpdateNotificationTargetUserSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_notification_target_user_proto.Services().ByName("NotificationTargetUserService").Methods().ByName("UpdateNotificationTargetUser"),
+			Procedure:  NotificationTargetUserServiceUpdateNotificationTargetUserProcedure,
+		}
+	})
+	notificationTargetUserServiceDeleteNotificationTargetUserSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_admin_v1_notification_target_user_proto.Services().ByName("NotificationTargetUserService").Methods().ByName("DeleteNotificationTargetUser"),
+			Procedure:  NotificationTargetUserServiceDeleteNotificationTargetUserProcedure,
+		}
+	})
 )
 
 // NotificationTargetUserServiceClient is a client for the admin.v1.NotificationTargetUserService
 // service.
 type NotificationTargetUserServiceClient interface {
 	// 通知の対象ユーザーの一覧を取得する。
-	ListNotificationTargetUsers(context.Context, *connect.Request[v1.ListNotificationTargetUsersRequest]) (*connect.Response[v1.ListNotificationTargetUsersResponse], error)
+	ListNotificationTargetUsers(context.Context, *v1.ListNotificationTargetUsersRequest) (*v1.ListNotificationTargetUsersResponse, error)
 	// 通知の対象ユーザーを取得する。
-	GetNotificationTargetUser(context.Context, *connect.Request[v1.GetNotificationTargetUserRequest]) (*connect.Response[v1.GetNotificationTargetUserResponse], error)
+	GetNotificationTargetUser(context.Context, *v1.GetNotificationTargetUserRequest) (*v1.GetNotificationTargetUserResponse, error)
 	// 通知の対象ユーザーを作成する。
-	CreateNotificationTargetUser(context.Context, *connect.Request[v1.CreateNotificationTargetUserRequest]) (*connect.Response[v1.CreateNotificationTargetUserResponse], error)
+	CreateNotificationTargetUser(context.Context, *v1.CreateNotificationTargetUserRequest) (*v1.CreateNotificationTargetUserResponse, error)
 	// 通知の対象ユーザーを更新する。
-	UpdateNotificationTargetUser(context.Context, *connect.Request[v1.UpdateNotificationTargetUserRequest]) (*connect.Response[v1.UpdateNotificationTargetUserResponse], error)
+	UpdateNotificationTargetUser(context.Context, *v1.UpdateNotificationTargetUserRequest) (*v1.UpdateNotificationTargetUserResponse, error)
 	// 通知の対象ユーザーを削除する。
-	DeleteNotificationTargetUser(context.Context, *connect.Request[v1.DeleteNotificationTargetUserRequest]) (*connect.Response[v1.DeleteNotificationTargetUserResponse], error)
+	DeleteNotificationTargetUser(context.Context, *v1.DeleteNotificationTargetUserRequest) (*v1.DeleteNotificationTargetUserResponse, error)
 }
 
 // NewNotificationTargetUserServiceClient constructs a client for the
-// admin.v1.NotificationTargetUserService service. By default, it uses the Connect protocol with the
-// binary Protobuf Codec, asks for gzipped responses, and sends uncompressed requests. To use the
-// gRPC or gRPC-Web protocols, supply the connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewNotificationTargetUserServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) NotificationTargetUserServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	notificationTargetUserServiceMethods := v1.File_admin_v1_notification_target_user_proto.Services().ByName("NotificationTargetUserService").Methods()
-	return &notificationTargetUserServiceClient{
-		listNotificationTargetUsers: connect.NewClient[v1.ListNotificationTargetUsersRequest, v1.ListNotificationTargetUsersResponse](
-			httpClient,
-			baseURL+NotificationTargetUserServiceListNotificationTargetUsersProcedure,
-			connect.WithSchema(notificationTargetUserServiceMethods.ByName("ListNotificationTargetUsers")),
-			connect.WithClientOptions(opts...),
-		),
-		getNotificationTargetUser: connect.NewClient[v1.GetNotificationTargetUserRequest, v1.GetNotificationTargetUserResponse](
-			httpClient,
-			baseURL+NotificationTargetUserServiceGetNotificationTargetUserProcedure,
-			connect.WithSchema(notificationTargetUserServiceMethods.ByName("GetNotificationTargetUser")),
-			connect.WithClientOptions(opts...),
-		),
-		createNotificationTargetUser: connect.NewClient[v1.CreateNotificationTargetUserRequest, v1.CreateNotificationTargetUserResponse](
-			httpClient,
-			baseURL+NotificationTargetUserServiceCreateNotificationTargetUserProcedure,
-			connect.WithSchema(notificationTargetUserServiceMethods.ByName("CreateNotificationTargetUser")),
-			connect.WithClientOptions(opts...),
-		),
-		updateNotificationTargetUser: connect.NewClient[v1.UpdateNotificationTargetUserRequest, v1.UpdateNotificationTargetUserResponse](
-			httpClient,
-			baseURL+NotificationTargetUserServiceUpdateNotificationTargetUserProcedure,
-			connect.WithSchema(notificationTargetUserServiceMethods.ByName("UpdateNotificationTargetUser")),
-			connect.WithClientOptions(opts...),
-		),
-		deleteNotificationTargetUser: connect.NewClient[v1.DeleteNotificationTargetUserRequest, v1.DeleteNotificationTargetUserResponse](
-			httpClient,
-			baseURL+NotificationTargetUserServiceDeleteNotificationTargetUserProcedure,
-			connect.WithSchema(notificationTargetUserServiceMethods.ByName("DeleteNotificationTargetUser")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// notificationTargetUserServiceClient implements NotificationTargetUserServiceClient.
-type notificationTargetUserServiceClient struct {
-	listNotificationTargetUsers  *connect.Client[v1.ListNotificationTargetUsersRequest, v1.ListNotificationTargetUsersResponse]
-	getNotificationTargetUser    *connect.Client[v1.GetNotificationTargetUserRequest, v1.GetNotificationTargetUserResponse]
-	createNotificationTargetUser *connect.Client[v1.CreateNotificationTargetUserRequest, v1.CreateNotificationTargetUserResponse]
-	updateNotificationTargetUser *connect.Client[v1.UpdateNotificationTargetUserRequest, v1.UpdateNotificationTargetUserResponse]
-	deleteNotificationTargetUser *connect.Client[v1.DeleteNotificationTargetUserRequest, v1.DeleteNotificationTargetUserResponse]
-}
-
-// ListNotificationTargetUsers calls
-// admin.v1.NotificationTargetUserService.ListNotificationTargetUsers.
-func (c *notificationTargetUserServiceClient) ListNotificationTargetUsers(ctx context.Context, req *connect.Request[v1.ListNotificationTargetUsersRequest]) (*connect.Response[v1.ListNotificationTargetUsersResponse], error) {
-	return c.listNotificationTargetUsers.CallUnary(ctx, req)
-}
-
-// GetNotificationTargetUser calls admin.v1.NotificationTargetUserService.GetNotificationTargetUser.
-func (c *notificationTargetUserServiceClient) GetNotificationTargetUser(ctx context.Context, req *connect.Request[v1.GetNotificationTargetUserRequest]) (*connect.Response[v1.GetNotificationTargetUserResponse], error) {
-	return c.getNotificationTargetUser.CallUnary(ctx, req)
-}
-
-// CreateNotificationTargetUser calls
-// admin.v1.NotificationTargetUserService.CreateNotificationTargetUser.
-func (c *notificationTargetUserServiceClient) CreateNotificationTargetUser(ctx context.Context, req *connect.Request[v1.CreateNotificationTargetUserRequest]) (*connect.Response[v1.CreateNotificationTargetUserResponse], error) {
-	return c.createNotificationTargetUser.CallUnary(ctx, req)
-}
-
-// UpdateNotificationTargetUser calls
-// admin.v1.NotificationTargetUserService.UpdateNotificationTargetUser.
-func (c *notificationTargetUserServiceClient) UpdateNotificationTargetUser(ctx context.Context, req *connect.Request[v1.UpdateNotificationTargetUserRequest]) (*connect.Response[v1.UpdateNotificationTargetUserResponse], error) {
-	return c.updateNotificationTargetUser.CallUnary(ctx, req)
-}
-
-// DeleteNotificationTargetUser calls
-// admin.v1.NotificationTargetUserService.DeleteNotificationTargetUser.
-func (c *notificationTargetUserServiceClient) DeleteNotificationTargetUser(ctx context.Context, req *connect.Request[v1.DeleteNotificationTargetUserRequest]) (*connect.Response[v1.DeleteNotificationTargetUserResponse], error) {
-	return c.deleteNotificationTargetUser.CallUnary(ctx, req)
+// admin.v1.NotificationTargetUserService service. Multiple service clients may share a single
+// connect.Client.
+func NewNotificationTargetUserServiceClient(client *connect.Client) NotificationTargetUserServiceClient {
+	return &notificationTargetUserServiceClient{client: client}
 }
 
 // NotificationTargetUserServiceHandler is an implementation of the
 // admin.v1.NotificationTargetUserService service.
 type NotificationTargetUserServiceHandler interface {
 	// 通知の対象ユーザーの一覧を取得する。
-	ListNotificationTargetUsers(context.Context, *connect.Request[v1.ListNotificationTargetUsersRequest]) (*connect.Response[v1.ListNotificationTargetUsersResponse], error)
+	ListNotificationTargetUsers(context.Context, *v1.ListNotificationTargetUsersRequest) (*v1.ListNotificationTargetUsersResponse, error)
 	// 通知の対象ユーザーを取得する。
-	GetNotificationTargetUser(context.Context, *connect.Request[v1.GetNotificationTargetUserRequest]) (*connect.Response[v1.GetNotificationTargetUserResponse], error)
+	GetNotificationTargetUser(context.Context, *v1.GetNotificationTargetUserRequest) (*v1.GetNotificationTargetUserResponse, error)
 	// 通知の対象ユーザーを作成する。
-	CreateNotificationTargetUser(context.Context, *connect.Request[v1.CreateNotificationTargetUserRequest]) (*connect.Response[v1.CreateNotificationTargetUserResponse], error)
+	CreateNotificationTargetUser(context.Context, *v1.CreateNotificationTargetUserRequest) (*v1.CreateNotificationTargetUserResponse, error)
 	// 通知の対象ユーザーを更新する。
-	UpdateNotificationTargetUser(context.Context, *connect.Request[v1.UpdateNotificationTargetUserRequest]) (*connect.Response[v1.UpdateNotificationTargetUserResponse], error)
+	UpdateNotificationTargetUser(context.Context, *v1.UpdateNotificationTargetUserRequest) (*v1.UpdateNotificationTargetUserResponse, error)
 	// 通知の対象ユーザーを削除する。
-	DeleteNotificationTargetUser(context.Context, *connect.Request[v1.DeleteNotificationTargetUserRequest]) (*connect.Response[v1.DeleteNotificationTargetUserResponse], error)
+	DeleteNotificationTargetUser(context.Context, *v1.DeleteNotificationTargetUserRequest) (*v1.DeleteNotificationTargetUserResponse, error)
 }
 
-// NewNotificationTargetUserServiceHandler builds an HTTP handler from the service implementation.
-// It returns the path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewNotificationTargetUserServiceHandler(svc NotificationTargetUserServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	notificationTargetUserServiceMethods := v1.File_admin_v1_notification_target_user_proto.Services().ByName("NotificationTargetUserService").Methods()
-	notificationTargetUserServiceListNotificationTargetUsersHandler := connect.NewUnaryHandler(
-		NotificationTargetUserServiceListNotificationTargetUsersProcedure,
-		svc.ListNotificationTargetUsers,
-		connect.WithSchema(notificationTargetUserServiceMethods.ByName("ListNotificationTargetUsers")),
-		connect.WithHandlerOptions(opts...),
+// RegisterNotificationTargetUserServiceHandler registers svc as the
+// admin.v1.NotificationTargetUserService implementation on server.
+func RegisterNotificationTargetUserServiceHandler(server *connect.Server, svc NotificationTargetUserServiceHandler) {
+	adapter := notificationTargetUserServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: notificationTargetUserServiceListNotificationTargetUsersSpec(), Handler: adapter.listNotificationTargetUsers},
+		connect.Method{Spec: notificationTargetUserServiceGetNotificationTargetUserSpec(), Handler: adapter.getNotificationTargetUser},
+		connect.Method{Spec: notificationTargetUserServiceCreateNotificationTargetUserSpec(), Handler: adapter.createNotificationTargetUser},
+		connect.Method{Spec: notificationTargetUserServiceUpdateNotificationTargetUserSpec(), Handler: adapter.updateNotificationTargetUser},
+		connect.Method{Spec: notificationTargetUserServiceDeleteNotificationTargetUserSpec(), Handler: adapter.deleteNotificationTargetUser},
 	)
-	notificationTargetUserServiceGetNotificationTargetUserHandler := connect.NewUnaryHandler(
-		NotificationTargetUserServiceGetNotificationTargetUserProcedure,
-		svc.GetNotificationTargetUser,
-		connect.WithSchema(notificationTargetUserServiceMethods.ByName("GetNotificationTargetUser")),
-		connect.WithHandlerOptions(opts...),
-	)
-	notificationTargetUserServiceCreateNotificationTargetUserHandler := connect.NewUnaryHandler(
-		NotificationTargetUserServiceCreateNotificationTargetUserProcedure,
-		svc.CreateNotificationTargetUser,
-		connect.WithSchema(notificationTargetUserServiceMethods.ByName("CreateNotificationTargetUser")),
-		connect.WithHandlerOptions(opts...),
-	)
-	notificationTargetUserServiceUpdateNotificationTargetUserHandler := connect.NewUnaryHandler(
-		NotificationTargetUserServiceUpdateNotificationTargetUserProcedure,
-		svc.UpdateNotificationTargetUser,
-		connect.WithSchema(notificationTargetUserServiceMethods.ByName("UpdateNotificationTargetUser")),
-		connect.WithHandlerOptions(opts...),
-	)
-	notificationTargetUserServiceDeleteNotificationTargetUserHandler := connect.NewUnaryHandler(
-		NotificationTargetUserServiceDeleteNotificationTargetUserProcedure,
-		svc.DeleteNotificationTargetUser,
-		connect.WithSchema(notificationTargetUserServiceMethods.ByName("DeleteNotificationTargetUser")),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/admin.v1.NotificationTargetUserService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case NotificationTargetUserServiceListNotificationTargetUsersProcedure:
-			notificationTargetUserServiceListNotificationTargetUsersHandler.ServeHTTP(w, r)
-		case NotificationTargetUserServiceGetNotificationTargetUserProcedure:
-			notificationTargetUserServiceGetNotificationTargetUserHandler.ServeHTTP(w, r)
-		case NotificationTargetUserServiceCreateNotificationTargetUserProcedure:
-			notificationTargetUserServiceCreateNotificationTargetUserHandler.ServeHTTP(w, r)
-		case NotificationTargetUserServiceUpdateNotificationTargetUserProcedure:
-			notificationTargetUserServiceUpdateNotificationTargetUserHandler.ServeHTTP(w, r)
-		case NotificationTargetUserServiceDeleteNotificationTargetUserProcedure:
-			notificationTargetUserServiceDeleteNotificationTargetUserHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedNotificationTargetUserServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedNotificationTargetUserServiceHandler struct{}
 
-func (UnimplementedNotificationTargetUserServiceHandler) ListNotificationTargetUsers(context.Context, *connect.Request[v1.ListNotificationTargetUsersRequest]) (*connect.Response[v1.ListNotificationTargetUsersResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.NotificationTargetUserService.ListNotificationTargetUsers is not implemented"))
+func (UnimplementedNotificationTargetUserServiceHandler) ListNotificationTargetUsers(context.Context, *v1.ListNotificationTargetUsersRequest) (*v1.ListNotificationTargetUsersResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.NotificationTargetUserService.ListNotificationTargetUsers is not implemented")
 }
 
-func (UnimplementedNotificationTargetUserServiceHandler) GetNotificationTargetUser(context.Context, *connect.Request[v1.GetNotificationTargetUserRequest]) (*connect.Response[v1.GetNotificationTargetUserResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.NotificationTargetUserService.GetNotificationTargetUser is not implemented"))
+func (UnimplementedNotificationTargetUserServiceHandler) GetNotificationTargetUser(context.Context, *v1.GetNotificationTargetUserRequest) (*v1.GetNotificationTargetUserResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.NotificationTargetUserService.GetNotificationTargetUser is not implemented")
 }
 
-func (UnimplementedNotificationTargetUserServiceHandler) CreateNotificationTargetUser(context.Context, *connect.Request[v1.CreateNotificationTargetUserRequest]) (*connect.Response[v1.CreateNotificationTargetUserResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.NotificationTargetUserService.CreateNotificationTargetUser is not implemented"))
+func (UnimplementedNotificationTargetUserServiceHandler) CreateNotificationTargetUser(context.Context, *v1.CreateNotificationTargetUserRequest) (*v1.CreateNotificationTargetUserResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.NotificationTargetUserService.CreateNotificationTargetUser is not implemented")
 }
 
-func (UnimplementedNotificationTargetUserServiceHandler) UpdateNotificationTargetUser(context.Context, *connect.Request[v1.UpdateNotificationTargetUserRequest]) (*connect.Response[v1.UpdateNotificationTargetUserResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.NotificationTargetUserService.UpdateNotificationTargetUser is not implemented"))
+func (UnimplementedNotificationTargetUserServiceHandler) UpdateNotificationTargetUser(context.Context, *v1.UpdateNotificationTargetUserRequest) (*v1.UpdateNotificationTargetUserResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.NotificationTargetUserService.UpdateNotificationTargetUser is not implemented")
 }
 
-func (UnimplementedNotificationTargetUserServiceHandler) DeleteNotificationTargetUser(context.Context, *connect.Request[v1.DeleteNotificationTargetUserRequest]) (*connect.Response[v1.DeleteNotificationTargetUserResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("admin.v1.NotificationTargetUserService.DeleteNotificationTargetUser is not implemented"))
+func (UnimplementedNotificationTargetUserServiceHandler) DeleteNotificationTargetUser(context.Context, *v1.DeleteNotificationTargetUserRequest) (*v1.DeleteNotificationTargetUserResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "admin.v1.NotificationTargetUserService.DeleteNotificationTargetUser is not implemented")
+}
+
+type notificationTargetUserServiceClient struct {
+	client *connect.Client
+}
+
+func (c *notificationTargetUserServiceClient) ListNotificationTargetUsers(ctx context.Context, req *v1.ListNotificationTargetUsersRequest) (*v1.ListNotificationTargetUsersResponse, error) {
+	var res v1.ListNotificationTargetUsersResponse
+	if err := c.client.CallUnary(ctx, notificationTargetUserServiceListNotificationTargetUsersSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *notificationTargetUserServiceClient) GetNotificationTargetUser(ctx context.Context, req *v1.GetNotificationTargetUserRequest) (*v1.GetNotificationTargetUserResponse, error) {
+	var res v1.GetNotificationTargetUserResponse
+	if err := c.client.CallUnary(ctx, notificationTargetUserServiceGetNotificationTargetUserSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *notificationTargetUserServiceClient) CreateNotificationTargetUser(ctx context.Context, req *v1.CreateNotificationTargetUserRequest) (*v1.CreateNotificationTargetUserResponse, error) {
+	var res v1.CreateNotificationTargetUserResponse
+	if err := c.client.CallUnary(ctx, notificationTargetUserServiceCreateNotificationTargetUserSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *notificationTargetUserServiceClient) UpdateNotificationTargetUser(ctx context.Context, req *v1.UpdateNotificationTargetUserRequest) (*v1.UpdateNotificationTargetUserResponse, error) {
+	var res v1.UpdateNotificationTargetUserResponse
+	if err := c.client.CallUnary(ctx, notificationTargetUserServiceUpdateNotificationTargetUserSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *notificationTargetUserServiceClient) DeleteNotificationTargetUser(ctx context.Context, req *v1.DeleteNotificationTargetUserRequest) (*v1.DeleteNotificationTargetUserResponse, error) {
+	var res v1.DeleteNotificationTargetUserResponse
+	if err := c.client.CallUnary(ctx, notificationTargetUserServiceDeleteNotificationTargetUserSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type notificationTargetUserServiceHandler struct {
+	svc NotificationTargetUserServiceHandler
+}
+
+func (h notificationTargetUserServiceHandler) listNotificationTargetUsers(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListNotificationTargetUsersRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListNotificationTargetUsers(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h notificationTargetUserServiceHandler) getNotificationTargetUser(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetNotificationTargetUserRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetNotificationTargetUser(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h notificationTargetUserServiceHandler) createNotificationTargetUser(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CreateNotificationTargetUserRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CreateNotificationTargetUser(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h notificationTargetUserServiceHandler) updateNotificationTargetUser(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UpdateNotificationTargetUserRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UpdateNotificationTargetUser(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h notificationTargetUserServiceHandler) deleteNotificationTargetUser(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeleteNotificationTargetUserRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteNotificationTargetUser(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }
