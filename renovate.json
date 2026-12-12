@@ -11,7 +11,7 @@
       "enabled": false
     },
     {
-      "description": "Go modulesのメジャーアップデートは自動マージしない（モジュールパスの変更にimport・tool指定が追従せず、CIもbootstrapのgo mod tidyで吸収して検知できないため）",
+      "description": "Go modulesのメジャーアップデートは自動マージしない（モジュールパスの変更にimport・tool指定が追従せず、goのメジャーバージョンはimportパスの書き換えが必要なため）",
       "matchManagers": ["gomod"],
       "matchUpdateTypes": ["major"],
       "automerge": false

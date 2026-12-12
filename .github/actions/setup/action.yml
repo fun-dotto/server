@@ -1,18 +1,44 @@
 name: Setup
-description: mise でツールを入れ、Go のキャッシュを復元して依存を取得する
+description: mise.toml と同じバージョンの Go を入れ、Go のキャッシュを復元して依存を取得する
 inputs:
   save-mod-cache:
     description: Go のモジュールのキャッシュを保存するか。全ジョブで同じキーになるため、1 ジョブだけ true にする
     required: false
     default: "false"
+outputs:
+  golangci-lint:
+    description: golangci-lint のバージョン
+    value: ${{ steps.versions.outputs.golangci-lint }}
+  buf:
+    description: buf のバージョン
+    value: ${{ steps.versions.outputs.buf }}
+  actionlint:
+    description: actionlint のバージョン
+    value: ${{ steps.versions.outputs.actionlint }}
+  zizmor:
+    description: zizmor のバージョン
+    value: ${{ steps.versions.outputs.zizmor }}
+  govulncheck:
+    description: govulncheck のバージョン
+    value: ${{ steps.versions.outputs.govulncheck }}
 runs:
   using: composite
   steps:
-    - name: Setup mise
-      uses: jdx/mise-action@2d8d4cafcbd33be2ea37d2b6f5ad595363d1f1ca # v5.1.1
+    - name: Read tool versions
+      id: versions
+      uses: ./.github/actions/tool-versions
+
+    # キャッシュは下で GOCACHE / GOMODCACHE を個別に扱うため、setup-go のキャッシュは使わない
+    - name: Setup Go
+      uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
       with:
-        github_token: ${{ github.token }}
-        cache: true
+        go-version: ${{ steps.versions.outputs.go }}
+        cache: false
+
+    # go.mod の要求で別の Go に切り替わるのを防ぐ（mise.toml の GOTOOLCHAIN と同じ）
+    - name: Pin Go toolchain
+      shell: bash
+      run: echo "GOTOOLCHAIN=local" >> "$GITHUB_ENV"
 
     # PR・merge queue で保存したキャッシュは他のブランチから使えないため、main への push と定期実行でのみ保存する
     - name: Get Go cache settings
@@ -67,7 +93,7 @@ runs:
         key: ${{ steps.go-env.outputs.build-key }}
         restore-keys: ${{ steps.go-env.outputs.build-restore-key }}
 
-    # mise bootstrap は go.mod を書き換えるため使わない
+    # コミットされた go.mod のまま検証するため、go mod tidy（mise bootstrap）は実行しない
     - name: Download Go modules
       shell: bash
       run: go mod download

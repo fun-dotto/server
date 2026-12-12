@@ -23,52 +23,54 @@ concurrency:
 permissions:
   contents: read
 
+# CI では mise を使わない。ツールのバージョンは mise.toml から読み、各ステップのコマンドは mise.toml のタスクと揃える
 jobs:
   test:
     name: Test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Setup
         uses: ./.github/actions/setup
 
       # 復元したキャッシュのテスト結果で失敗を見逃さないよう、毎回実行する
       - name: Run unit tests
-        run: mise run test -count=1
+        run: go test -v -count=1 ./...
 
   build:
     name: Build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Setup
         uses: ./.github/actions/setup
 
       - name: Build all binaries
-        run: mise run build
+        run: |
+          for cmd in admin-api app-api build-class-change-notifications-job dispatch-notifications-job; do
+            go build -tags timetzdata -trimpath -ldflags='-s -w' -o "./bin/${cmd}" "./cmd/${cmd}"
+          done
 
   lint:
     name: Lint
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       # go mod tidy -diff が追加で取得するモジュールも含めるため、Lint で保存する
       - name: Setup
+        id: setup
         uses: ./.github/actions/setup
         with:
           save-mod-cache: true
-
-      - name: gofmt
-        run: |
-          unformatted="$(gofmt -l .)"
-          if [ -n "$unformatted" ]; then
-            echo "::error::以下のファイルが gofmt されていません:"
-            echo "$unformatted"
-            exit 1
-          fi
 
       - name: go mod tidy
         run: |
@@ -77,17 +79,58 @@ jobs:
             exit 1
           fi
 
-      - name: Lint
-        run: mise run lint
+      - name: Setup buf
+        uses: bufbuild/buf-action@37ac33d8960807670a6e9719080e885197b09cc6 # v1.7.0
+        with:
+          version: ${{ steps.setup.outputs.buf }}
+          setup_only: true
+
+      - name: Lint proto
+        run: |
+          buf format --diff --exit-code
+          buf lint
+          mkdir -p ./bin
+          buf build -o ./bin/proto.binpb
+          cd proto
+          # shellcheck disable=SC2046
+          go tool api-linter --config ../api-linter.yaml --descriptor-set-in ../bin/proto.binpb --set-exit-status \
+            $(find . -name '*.proto' | sed 's|^./||' | sort)
+
+      - name: Lint actions
+        env:
+          ACTIONLINT_VERSION: ${{ steps.setup.outputs.actionlint }}
+          ZIZMOR_VERSION: ${{ steps.setup.outputs.zizmor }}
+        run: |
+          go run "github.com/rhysd/actionlint/cmd/actionlint@v${ACTIONLINT_VERSION}"
+          # GH_TOKEN を渡さず、オフラインの監査だけを行う
+          pipx run "zizmor==${ZIZMOR_VERSION}" .github
+
+      - name: Setup golangci-lint
+        uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
+        with:
+          version: v${{ steps.setup.outputs.golangci-lint }}
+          install-only: true
+
+      - name: Lint Go
+        run: |
+          golangci-lint fmt --diff
+          golangci-lint run
+          go build -o ./bin/gormuuidlint ./cmd/gormuuidlint
+          go vet -vettool=./bin/gormuuidlint ./...
 
   vulncheck:
     name: Vulncheck
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Setup
+        id: setup
         uses: ./.github/actions/setup
 
       - name: govulncheck
-        run: mise run vulncheck
+        env:
+          GOVULNCHECK_VERSION: ${{ steps.setup.outputs.govulncheck }}
+        run: go run "golang.org/x/vuln/cmd/govulncheck@v${GOVULNCHECK_VERSION}" ./...
