@@ -177,10 +177,10 @@ OTel の初期化を 1 か所にまとめ、全 `cmd`（API・ジョブ）から
 shutdown, err := telemetry.Setup(ctx, "app-api")
 ```
 
-- **Resource**: `service.name`（`cmd` 名）、`service.version`（イメージのコミット SHA。ビルド時に `-ldflags` で埋め込む）、`deployment.environment.name`（環境変数 `ENV`）、`service.instance.id`（Cloud Run のインスタンス ID、Job は実行 ID とタスク番号）。
+- **Resource**: `service.name`（`cmd` 名）、`service.version`（Cloud Run のリビジョン名 `K_REVISION`、Job は実行名 `CLOUD_RUN_EXECUTION`。デプロイごとに一意になる）、`service.instance.id`（プロセスの起動時に生成するランダムな ID）。`deployment.environment.name` は標準の環境変数 `OTEL_RESOURCE_ATTRIBUTES` で Cloud Run に設定する（例: `deployment.environment.name=prd`）。
 - **Exporter**: OTLP/gRPC。送信先は標準の環境変数 `OTEL_EXPORTER_OTLP_ENDPOINT` で指定する。**未設定の場合は no-op にする**（ローカル開発・テストで何も起動しなくて済むように）。
 - **トレース**: `BatchSpanProcessor`。サンプラーは `parentbased_traceidratio` とし、比率は `OTEL_TRACES_SAMPLER_ARG` で環境ごとに設定する（初期値: 全環境 1.0。prd のトラフィックは 1 日 2 万リクエスト未満のため、全件残しても Cloud Trace の無料枠にほぼ収まる。「その他の費用」参照）。
-- **プロパゲーター**: W3C Trace Context + Baggage。Cloud Run のフロントエンドが付ける `traceparent` を親にするため、Cloud Run が作るスパンとアプリのスパンが 1 つのトレースになる。
+- **プロパゲーター**: W3C Trace Context + Baggage。Cloud Run のフロントエンドが付ける `traceparent` を親にするため、Cloud Run が作るスパンとアプリのスパンが 1 つのトレースになる。エクスポーターを作らない場合もプロパゲーターは設定し、ログを Cloud Run のトレースに紐づける（従来の `X-Cloud-Trace-Context` のパースは廃止する）。
 - **メトリクス**: `PeriodicReader`（30 秒間隔）、**累積（cumulative）テンポラリティ**。Prometheus の OTLP 受信は累積を前提とするため。また、`admin-api` / `app-api` はリクエストベース課金で、リクエスト外では CPU が絞られ定期送信が遅れることがあるが、累積値なら遅れても欠損にならない（次の送信で追いつく）。メトリクスの鮮度のためだけにインスタンスベース課金へは切り替えない。
 - **ランタイム**: `go.opentelemetry.io/contrib/instrumentation/runtime` で Go のランタイムメトリクス（GC、ゴルーチン数、ヒープ）を出す。
 
@@ -190,9 +190,9 @@ shutdown, err := telemetry.Setup(ctx, "app-api")
 | --- | --- | --- |
 | HTTP（全体） | `otelhttp.NewHandler` で `logging.Middleware` の外側を包む | `http.server.request.duration`、ルートスパン |
 | Connect RPC | `connectrpc.com/otelconnect` のインターセプター（connect-go v2 対応版） | `rpc.server.duration`（`rpc.service` / `rpc.method` / `rpc.connect_rpc.error_code`）、RPC スパン |
-| DB クエリ | pgx の `ConnConfig.Tracer` に `otelpgx` を設定（`internal/shared/db`） | クエリごとのスパン（SQL 文はパラメータを含めない） |
-| DB コネクションプール | `sql.DBStats` を Observable Gauge で公開 | 使用中・アイドル・待ち回数・待ち時間 |
-| Cloud SQL Connector | `cloudsqlconn` の OTel 対応（有効化方法は実装時に確認） | ダイヤル回数・レイテンシ・証明書更新 |
+| DB クエリ | pgx の `ConnConfig.Tracer` に `otelpgx` を設定（`internal/shared/db`） | クエリごとのスパン（SQL 文はパラメータを含めない）、操作（SELECT など）ごとの所要時間 |
+| DB コネクションプール | `sql.DBStats` を `otelsql.RegisterDBStatsMetrics` で公開 | 使用中・アイドル・待ち回数・待ち時間 |
+| Cloud SQL Connector | 計装しない。`cloudsqlconn` は OTel ではなく組み込みのメトリクス（既定で有効）を Cloud Monitoring に直接送るため、Grafana の Cloud Monitoring データソースで見る | ダイヤル回数・レイテンシ |
 | 外部 API（Firebase、microCMS） | `otelhttp.NewTransport` を HTTP クライアントに設定 | 外部呼び出しのスパンとレイテンシ |
 | バッチジョブ | 手動の計装（下記） | 実行結果・件数・最終成功時刻 |
 
