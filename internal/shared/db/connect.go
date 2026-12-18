@@ -13,8 +13,12 @@ import (
 	"time"
 
 	"cloud.google.com/go/cloudsqlconn"
+	"github.com/XSAM/otelsql"
+	"github.com/exaring/otelpgx"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/stdlib"
+	"go.opentelemetry.io/otel/attribute"
+	semconv "go.opentelemetry.io/otel/semconv/v1.45.0"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 
@@ -54,6 +58,14 @@ func ConnectWithConnectorIAMAuthN() (*gorm.DB, error) {
 		return nil, err
 	}
 
+	// GORM ではなく pgx の層で計装し、Raw / Exec を含むすべてのクエリを拾う。
+	// クエリのパラメータは個人情報を含みうるため、スパンには載せない（otelpgx の既定）。
+	config.Tracer = otelpgx.NewTracer(
+		otelpgx.WithMetricOperationName(otelpgx.SQLOperationName),
+		otelpgx.WithTracerAttributes(dbAttrs(dbName)...),
+		otelpgx.WithMeterAttributes(dbAttrs(dbName)...),
+	)
+
 	config.DialFunc = func(ctx context.Context, network, instance string) (net.Conn, error) {
 		return d.Dial(ctx, instanceConnectionName, opts...)
 	}
@@ -68,6 +80,12 @@ func ConnectWithConnectorIAMAuthN() (*gorm.DB, error) {
 	sqlDB.SetConnMaxLifetime(30 * time.Minute)
 	sqlDB.SetConnMaxIdleTime(5 * time.Minute)
 
+	// プールの使用状況（MaxOpenConns に張り付いていないか、待ちが発生していないか）を見るため。
+	if _, err := otelsql.RegisterDBStatsMetrics(sqlDB, otelsql.WithAttributes(dbAttrs(dbName)...)); err != nil {
+		sqlDB.Close()
+		return nil, fmt.Errorf("otelsql.RegisterDBStatsMetrics: %w", err)
+	}
+
 	db, err := gorm.Open(postgres.New(postgres.Config{
 		Conn: sqlDB,
 	}), &gorm.Config{
@@ -78,6 +96,13 @@ func ConnectWithConnectorIAMAuthN() (*gorm.DB, error) {
 		return nil, fmt.Errorf("gorm.Open: %w", err)
 	}
 	return db, nil
+}
+
+func dbAttrs(dbName string) []attribute.KeyValue {
+	return []attribute.KeyValue{
+		semconv.DBSystemNamePostgreSQL,
+		semconv.DBNamespace(dbName),
+	}
 }
 
 func Close(db *gorm.DB) error {
