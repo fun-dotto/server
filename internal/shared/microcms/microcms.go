@@ -13,6 +13,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/fun-dotto/server/internal/shared/telemetry"
 )
 
 const (
@@ -52,7 +54,7 @@ func NewClient(serviceDomain, apiKey string, httpClient *http.Client) *Client {
 
 func newClient(baseURL, apiKey string, httpClient *http.Client) *Client {
 	if httpClient == nil {
-		httpClient = &http.Client{Timeout: httpClientTimeout}
+		httpClient = &http.Client{Timeout: httpClientTimeout, Transport: telemetry.Transport(http.DefaultTransport)}
 	}
 	return &Client{baseURL: strings.TrimRight(baseURL, "/"), apiKey: apiKey, httpClient: httpClient}
 }
