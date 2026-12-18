@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"log"
 	"net/http"
 	"os"
@@ -8,6 +9,7 @@ import (
 
 	"connectrpc.com/connect/v2"
 	"connectrpc.com/connect/v2/connecthttp"
+	"connectrpc.com/otelconnect"
 	"github.com/joho/godotenv"
 
 	"github.com/fun-dotto/server/gen/admin/v1/adminv1connect"
@@ -17,9 +19,13 @@ import (
 	"github.com/fun-dotto/server/internal/shared/interceptor"
 	"github.com/fun-dotto/server/internal/shared/logging"
 	"github.com/fun-dotto/server/internal/shared/server"
+	"github.com/fun-dotto/server/internal/shared/telemetry"
 )
 
-const handlerTimeout = 15 * time.Second
+const (
+	handlerTimeout           = 15 * time.Second
+	telemetryShutdownTimeout = 2 * time.Second
+)
 
 func main() {
 	logging.Setup()
@@ -27,6 +33,20 @@ func main() {
 	if err := godotenv.Load(); err != nil {
 		log.Printf("Warning: .env file not found: %v", err)
 	}
+
+	// server.Run が SIGTERM で戻った後に未送信のテレメトリを送り切る。Cloud Run の猶予（10 秒）から
+	// server の shutdownTimeout（8 秒）を引いた残りに収める。
+	shutdownTelemetry, err := telemetry.Setup(context.Background(), "admin-api")
+	if err != nil {
+		log.Fatalf("Failed to initialize telemetry: %v", err)
+	}
+	defer func() {
+		ctx, cancel := context.WithTimeout(context.Background(), telemetryShutdownTimeout)
+		defer cancel()
+		if err := shutdownTelemetry(ctx); err != nil {
+			log.Printf("Failed to shut down telemetry: %v", err)
+		}
+	}()
 
 	// Cloudflare Access を経由していないリクエストは拒否する。
 	cfAccess, err := cfaccess.NewVerifier(os.Getenv("CF_ACCESS_ISSUER"), os.Getenv("CF_ACCESS_AUD"))
@@ -45,7 +65,11 @@ func main() {
 	}()
 
 	mux := http.NewServeMux()
-	srv := connect.NewServer(interceptor.Timeout(handlerTimeout), interceptor.RecordError())
+	otelInterceptor, err := otelconnect.NewServerInterceptor()
+	if err != nil {
+		log.Fatalf("Failed to initialize otelconnect interceptor: %v", err)
+	}
+	srv := connect.NewServer(otelInterceptor, interceptor.Timeout(handlerTimeout), interceptor.RecordError())
 	adminv1connect.RegisterCalendarServiceHandler(srv, handler.NewCalendarHandler(conn))
 	adminv1connect.RegisterCalendarDateServiceHandler(srv, handler.NewCalendarDateHandler(conn))
 	adminv1connect.RegisterCancelledClassServiceHandler(srv, handler.NewCancelledClassHandler(conn))
@@ -72,7 +96,7 @@ func main() {
 	adminv1connect.RegisterZoneServiceHandler(srv, handler.NewZoneHandler(conn))
 	connecthttp.Mount(mux, srv, connecthttp.WithReadMaxBytes(0))
 
-	if err := server.Run(logging.Middleware(cfAccess.Middleware(mux)), server.Addr()); err != nil {
+	if err := server.Run(telemetry.Handler(logging.Middleware(cfAccess.Middleware(mux))), server.Addr()); err != nil {
 		log.Fatalf("Server exited with error: %v", err)
 	}
 }

@@ -10,6 +10,7 @@ import (
 
 	"connectrpc.com/connect/v2"
 	"connectrpc.com/connect/v2/connecthttp"
+	"connectrpc.com/otelconnect"
 	firebaseAdmin "firebase.google.com/go/v4"
 	"github.com/joho/godotenv"
 
@@ -23,9 +24,13 @@ import (
 	"github.com/fun-dotto/server/internal/shared/logging"
 	"github.com/fun-dotto/server/internal/shared/microcms"
 	"github.com/fun-dotto/server/internal/shared/server"
+	"github.com/fun-dotto/server/internal/shared/telemetry"
 )
 
-const handlerTimeout = 15 * time.Second
+const (
+	handlerTimeout           = 15 * time.Second
+	telemetryShutdownTimeout = 2 * time.Second
+)
 
 func main() {
 	logging.Setup()
@@ -35,6 +40,20 @@ func main() {
 	}
 
 	ctx := context.Background()
+
+	// server.Run が SIGTERM で戻った後に未送信のテレメトリを送り切る。Cloud Run の猶予（10 秒）から
+	// server の shutdownTimeout（8 秒）を引いた残りに収める。
+	shutdownTelemetry, err := telemetry.Setup(ctx, "app-api")
+	if err != nil {
+		log.Fatalf("Failed to initialize telemetry: %v", err)
+	}
+	defer func() {
+		ctx, cancel := context.WithTimeout(context.Background(), telemetryShutdownTimeout)
+		defer cancel()
+		if err := shutdownTelemetry(ctx); err != nil {
+			log.Printf("Failed to shut down telemetry: %v", err)
+		}
+	}()
 
 	firebaseApp, err := firebaseAdmin.NewApp(ctx, nil)
 	if err != nil {
@@ -96,7 +115,12 @@ func main() {
 
 	appCheck := auth.FirebaseAppCheckVerifier{Client: appCheckClient, AllowedAppIDs: allowedAppIDs()}
 	mux := http.NewServeMux()
+	otelInterceptor, err := otelconnect.NewServerInterceptor()
+	if err != nil {
+		log.Fatalf("Failed to initialize otelconnect interceptor: %v", err)
+	}
 	srv := connect.NewServer(
+		otelInterceptor,
 		interceptor.Timeout(handlerTimeout),
 		interceptor.RecordError(),
 		auth.NewInterceptor(appCheck, cfAccess, service, auth.FirebaseIDTokenVerifier{Client: authClient}),
@@ -118,7 +142,7 @@ func main() {
 	appv1connect.RegisterMenuItemServiceHandler(srv, appv1connect.UnimplementedMenuItemServiceHandler{})
 	connecthttp.Mount(mux, srv, connecthttp.WithReadMaxBytes(0))
 
-	if err := server.Run(logging.Middleware(mux), server.Addr()); err != nil {
+	if err := server.Run(telemetry.Handler(logging.Middleware(mux)), server.Addr()); err != nil {
 		log.Fatalf("Server exited with error: %v", err)
 	}
 }
