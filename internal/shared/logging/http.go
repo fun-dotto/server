@@ -7,24 +7,18 @@ import (
 	"log/slog"
 	"net/http"
 	"runtime/debug"
-	"strings"
 	"sync"
 	"time"
 )
 
-const cloudTraceHeader = "X-Cloud-Trace-Context"
-
-// Middleware は http.Handler を包み、リクエストごとに trace を context に載せ、
-// 完了時にアクセスログを出す。ステータス 5xx は ERROR、4xx は WARNING、
+// Middleware は http.Handler を包み、完了時にアクセスログを出す。
+// ログを trace に紐づけるため、telemetry.Handler の内側に置く。ステータス 5xx は ERROR、4xx は WARNING、
 // それ以外は INFO で出力する。RecordError で記録されたエラーも併せて出力し、
 // パニックはスタックトレース付きでログに出して 500 を返す。
 func Middleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		start := time.Now()
 		ctx := r.Context()
-		if t, ok := parseTrace(r.Header); ok {
-			ctx = withTrace(ctx, t)
-		}
 		errs := &requestErrors{}
 		ctx = context.WithValue(ctx, requestErrorsKey{}, errs)
 		r = r.WithContext(ctx)
@@ -147,26 +141,4 @@ func (w *statusRecorder) status() int {
 // (Flush など) を使えるようにする。
 func (w *statusRecorder) Unwrap() http.ResponseWriter {
 	return w.ResponseWriter
-}
-
-// parseTrace は X-Cloud-Trace-Context ("TRACE_ID/SPAN_ID;o=1") または
-// W3C traceparent ("00-TRACE_ID-SPAN_ID-FLAGS") から trace 情報を取り出す。
-func parseTrace(h http.Header) (traceInfo, bool) {
-	if v := h.Get(cloudTraceHeader); v != "" {
-		var t traceInfo
-		rest := v
-		if i := strings.Index(rest, ";"); i >= 0 {
-			t.sampled = strings.Contains(rest[i:], "o=1")
-			rest = rest[:i]
-		}
-		t.traceID, t.spanID, _ = strings.Cut(rest, "/")
-		return t, t.traceID != ""
-	}
-	if v := h.Get("traceparent"); v != "" {
-		parts := strings.Split(v, "-")
-		if len(parts) == 4 {
-			return traceInfo{traceID: parts[1], spanID: parts[2], sampled: strings.HasSuffix(parts[3], "1")}, true
-		}
-	}
-	return traceInfo{}, false
 }
