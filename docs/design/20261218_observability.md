@@ -179,9 +179,9 @@ shutdown, err := telemetry.Setup(ctx, "app-api")
 
 - **Resource**: `service.name`（`cmd` 名）、`service.version`（イメージのコミット SHA。ビルド時に `-ldflags` で埋め込む）、`deployment.environment.name`（環境変数 `ENV`）、`service.instance.id`（Cloud Run のインスタンス ID、Job は実行 ID とタスク番号）。
 - **Exporter**: OTLP/gRPC。送信先は標準の環境変数 `OTEL_EXPORTER_OTLP_ENDPOINT` で指定する。**未設定の場合は no-op にする**（ローカル開発・テストで何も起動しなくて済むように）。
-- **トレース**: `BatchSpanProcessor`。サンプラーは `parentbased_traceidratio` とし、比率は `OTEL_TRACES_SAMPLER_ARG` で環境ごとに設定する（初期値: dev / stg は 1.0、prd は 1.0 で開始し、Cloud Trace の無料枠を超えそうなら下げる）。
+- **トレース**: `BatchSpanProcessor`。サンプラーは `parentbased_traceidratio` とし、比率は `OTEL_TRACES_SAMPLER_ARG` で環境ごとに設定する（初期値: 全環境 1.0。prd のトラフィックは 1 日 2 万リクエスト未満のため、全件残しても Cloud Trace の無料枠にほぼ収まる。「その他の費用」参照）。
 - **プロパゲーター**: W3C Trace Context + Baggage。Cloud Run のフロントエンドが付ける `traceparent` を親にするため、Cloud Run が作るスパンとアプリのスパンが 1 つのトレースになる。
-- **メトリクス**: `PeriodicReader`（30 秒間隔）、**累積（cumulative）テンポラリティ**。Prometheus の OTLP 受信は累積を前提とするため。また、Cloud Run のリクエストベース課金ではリクエスト外で CPU が絞られ、定期送信が遅れることがあるが、累積値なら遅れても欠損にならない（次の送信で追いつく）。
+- **メトリクス**: `PeriodicReader`（30 秒間隔）、**累積（cumulative）テンポラリティ**。Prometheus の OTLP 受信は累積を前提とするため。また、`admin-api` / `app-api` はリクエストベース課金で、リクエスト外では CPU が絞られ定期送信が遅れることがあるが、累積値なら遅れても欠損にならない（次の送信で追いつく）。メトリクスの鮮度のためだけにインスタンスベース課金へは切り替えない。
 - **ランタイム**: `go.opentelemetry.io/contrib/instrumentation/runtime` で Go のランタイムメトリクス（GC、ゴルーチン数、ヒープ）を出す。
 
 ### 計装する箇所
@@ -251,9 +251,10 @@ Prometheus の負荷と Grafana の応答速度を保つため、ラベルの値
 
 ### Grafana
 
+- `grafana.<既存のドメイン>` のサブドメインを作り、Grafana 専用の Cloudflare Access アプリケーションとポリシーを新設する（app-api の dev / stg の Access とは分ける）。
 - 認証は Cloudflare Access に任せ、Grafana は auth proxy モードで `Cf-Access-Authenticated-User-Email` ヘッダーのユーザーとしてログインさせる（Grafana 自体のパスワードは使わない）。
 - データソース・ダッシュボード・アラートルールはファイルでプロビジョニングし、UI からは編集させない。変更は PR で行う。
-- アラートの通知先は Slack / Discord の Webhook（未決事項）。
+- アラートの通知先は Slack（Incoming Webhook）。Webhook の URL は Secret Manager に置き、VM のサービスアカウントで読み出して Grafana の環境変数に渡す（リポジトリには置かない）。
 
 ### サービスアカウント（VM）の権限
 
@@ -280,7 +281,7 @@ Prometheus の負荷と Grafana の応答速度を保つため、ラベルの値
 
 ## ネットワーク（Cloud Run → VM）
 
-- `admin-api` / `app-api` / 各ジョブに **Direct VPC egress** を設定し、`--vpc-egress=private-ranges-only` にする。内部 IP 宛ての通信だけが VPC を通り、Firebase・microCMS・Cloud SQL（Public IP）への通信は従来どおり。
+- `admin-api` / `app-api` / 各ジョブに **Direct VPC egress** を設定し（VPC は既存のものを使い、asia-northeast1 のサブネットに VM と Cloud Run を置く）、`--vpc-egress=private-ranges-only` にする。内部 IP 宛ての通信だけが VPC を通り、Firebase・microCMS・Cloud SQL（Public IP）への通信は従来どおり。
 - Direct VPC egress 自体に追加費用はかからない（同一リージョン内のゾーン間転送のみ課金されるが、OTLP の量は月 1 GB 未満の見込み）。
 - `OTEL_EXPORTER_OTLP_ENDPOINT=http://<VM の内部 IP>:4317` を各サービス・ジョブの環境変数に設定する。VPC 内の通信のため TLS は使わない。
 
@@ -288,7 +289,7 @@ Prometheus の負荷と Grafana の応答速度を保つため、ラベルの値
 
 | 項目 | 見込み |
 | --- | --- |
-| Cloud Trace | 月 250 万スパンまで無料、超過分は 100 万スパンあたり $0.20。スパン数 ≒ リクエスト数 × (1 + DB クエリ数 + 外部呼び出し数)。超えそうならサンプリング比率を下げる |
+| Cloud Trace | 月 250 万スパンまで無料、超過分は 100 万スパンあたり $0.20。スパン数 ≒ リクエスト数 × (1 + DB クエリ数 + 外部呼び出し数)。prd は 1 日 2 万リクエスト未満で、1 リクエスト約 4 スパンとすると月 240 万スパン以下（dev / stg は微量）。上限近くでも超過は月 $1 未満。取り込み量を見て、超過が続くなら比率を下げる |
 | Cloud Logging | 変化なし（trace のフィールドが付くのみ） |
 | Cloud Monitoring | Grafana からの読み取り API 呼び出し。ダッシュボードの更新間隔次第で、無料枠に収まる想定（実装時に確認） |
 | Cloud SQL | DB `grafana` の追加分の容量のみ（数十 MB） |
@@ -333,10 +334,14 @@ VM 上の設定（Compose・Collector・Prometheus・Grafana のプロビジョ�
 
 ローカル開発では、`OTEL_EXPORTER_OTLP_ENDPOINT` を設定しなければ計装は no-op になる。手元で確認したい場合のために、`observability/` の Compose をローカルで起動する mise タスクを用意する（トレースは Cloud Trace の代わりに Collector の `debug` エクスポーターに出す）。
 
-## 未決事項
+## 決定事項
 
-- アラートの通知先（Slack / Discord / メール）。
-- 既存の Cloud Run サービスの課金モード（リクエストベースかインスタンスベースか）。リクエストベースの場合、アイドル中のインスタンスのメトリクスは送信が遅れる（累積値のため欠損はしない）。
-- Direct VPC egress に使う VPC・サブネットの有無（infra で確認）。
-- prd のトラフィック量。Cloud Trace の無料枠に対するサンプリング比率の決定に使う。
-- Grafana の公開ドメインと Cloudflare Access のポリシー（既存の Access のアプリケーションに相乗りするか）。
+設計時に未決だった事項は次のとおり決めた。
+
+| 事項 | 決定 |
+| --- | --- |
+| アラートの通知先 | Slack（Incoming Webhook） |
+| Cloud Run の課金モード | リクエストベース（現状のまま）。メトリクスの送信遅れは累積テンポラリティで許容する |
+| Direct VPC egress に使う VPC | 既存の VPC を使う |
+| prd のトラフィック量 | 1 日 2 万リクエスト未満。トレースのサンプリング比率は全環境 1.0 で始める |
+| Grafana の公開 | サブドメインを作り、Grafana 専用の Cloudflare Access アプリケーションを新設する |
