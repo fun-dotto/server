@@ -1,7 +1,7 @@
 // Package logging はサーバー全体で共通の構造化ログ (log/slog) を提供する。
 // Cloud Run 上では Cloud Logging が解釈できる JSON (severity / message /
 // logging.googleapis.com/trace) を標準出力に書き、同一リクエストのログを
-// trace で束ねる。ローカルでは読みやすいテキスト形式で出力する。
+// OpenTelemetry の trace で束ねる。ローカルでは読みやすいテキスト形式で出力する。
 package logging
 
 import (
@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"cloud.google.com/go/compute/metadata"
+	"go.opentelemetry.io/otel/trace"
 )
 
 const (
@@ -75,42 +76,22 @@ func replaceCloudLoggingAttr(groups []string, a slog.Attr) slog.Attr {
 	return a
 }
 
-type traceInfo struct {
-	traceID string
-	spanID  string
-	sampled bool
-}
-
-type traceCtxKey struct{}
-
-func withTrace(ctx context.Context, t traceInfo) context.Context {
-	return context.WithValue(ctx, traceCtxKey{}, t)
-}
-
-func traceFrom(ctx context.Context) (traceInfo, bool) {
-	if ctx == nil {
-		return traceInfo{}, false
-	}
-	t, ok := ctx.Value(traceCtxKey{}).(traceInfo)
-	return t, ok && t.traceID != ""
-}
-
-// traceHandler は context に載った trace 情報をログに付与する。
+// traceHandler は context に載った OpenTelemetry のスパンの trace 情報をログに付与する。
 type traceHandler struct {
 	slog.Handler
 }
 
 func (h *traceHandler) Handle(ctx context.Context, r slog.Record) error {
-	if t, ok := traceFrom(ctx); ok {
-		trace := t.traceID
+	if sc := trace.SpanContextFromContext(ctx); sc.HasTraceID() {
+		traceID := sc.TraceID().String()
 		if projectID != "" {
-			trace = "projects/" + projectID + "/traces/" + t.traceID
+			traceID = "projects/" + projectID + "/traces/" + traceID
 		}
-		r.AddAttrs(slog.String(traceKey, trace))
-		if t.spanID != "" {
-			r.AddAttrs(slog.String(spanKey, t.spanID))
+		r.AddAttrs(slog.String(traceKey, traceID))
+		if sc.HasSpanID() {
+			r.AddAttrs(slog.String(spanKey, sc.SpanID().String()))
 		}
-		r.AddAttrs(slog.Bool(sampledKey, t.sampled))
+		r.AddAttrs(slog.Bool(sampledKey, sc.IsSampled()))
 	}
 	return h.Handler.Handle(ctx, r)
 }

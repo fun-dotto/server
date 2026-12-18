@@ -12,8 +12,8 @@ import (
 const maxLoggedBodyBytes = 4096
 
 // Transport は外部 API 呼び出しをログに出す http.RoundTripper。
-// 呼び出し元の trace を X-Cloud-Trace-Context で上流へ伝播し、
 // 上流が 4xx/5xx を返した場合はレスポンス本文もログに含める。
+// trace の伝播は telemetry.Transport が行う。
 type Transport struct {
 	Base http.RoundTripper
 }
@@ -30,17 +30,6 @@ func WrapClient(client *http.Client) *http.Client {
 
 func (t *Transport) RoundTrip(req *http.Request) (*http.Response, error) {
 	ctx := req.Context()
-	if tr, ok := traceFrom(ctx); ok && req.Header.Get(cloudTraceHeader) == "" {
-		req = req.Clone(ctx)
-		v := tr.traceID
-		if tr.spanID != "" {
-			v += "/" + tr.spanID
-		}
-		if tr.sampled {
-			v += ";o=1"
-		}
-		req.Header.Set(cloudTraceHeader, v)
-	}
 
 	start := time.Now()
 	resp, err := t.Base.RoundTrip(req)
