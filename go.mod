@@ -4,20 +4,20 @@ go 1.27.5
 
 require (
 	ariga.io/atlas-provider-gorm v0.6.1
-	cloud.google.com/go/cloudsqlconn v1.27.3
+	cloud.google.com/go/cloudsqlconn v1.27.4
 	cloud.google.com/go/compute/metadata v0.10.0
 	connectrpc.com/connect/v2 v2.2.0
 	firebase.google.com/go/v4 v4.19.0
 	github.com/go-jose/go-jose/v4 v4.1.9
 	github.com/jackc/pgerrcode v0.0.0-20250907135507-afb5586c32a6
-	github.com/jackc/pgx/v5 v5.13.1-0.20261201022349-91e614867db0
+	github.com/jackc/pgx/v5 v5.13.1-0.20261212160350-e2af963a22ae
 	github.com/joho/godotenv v1.5.1
 	github.com/shopspring/decimal v1.6.0
 	golang.org/x/tools v0.54.0
 	google.golang.org/api v0.319.0
-	google.golang.org/genproto v0.0.0-20261214173527-5f09e1c32006
-	google.golang.org/genproto/googleapis/api v0.0.0-20261214173527-5f09e1c32006
-	google.golang.org/genproto/googleapis/rpc v0.0.0-20261214173527-5f09e1c32006
+	google.golang.org/genproto v0.0.0-20261221170044-6871568f69e5
+	google.golang.org/genproto/googleapis/api v0.0.0-20261221170044-6871568f69e5
+	google.golang.org/genproto/googleapis/rpc v0.0.0-20261221170044-6871568f69e5
 	google.golang.org/protobuf v1.36.12
 	gorm.io/driver/postgres v1.6.3
 	gorm.io/gorm v1.31.2
@@ -28,14 +28,14 @@ require (
 	bitbucket.org/creachadair/stringset v0.0.12 // indirect
 	cel.dev/expr v0.25.3 // indirect
 	cloud.google.com/go v0.123.0 // indirect
-	cloud.google.com/go/auth v0.24.7 // indirect
+	cloud.google.com/go/auth v0.24.8 // indirect
 	cloud.google.com/go/auth/oauth2adapt v0.3.1 // indirect
 	cloud.google.com/go/firestore v1.21.0 // indirect
-	cloud.google.com/go/iam v1.15.1 // indirect
-	cloud.google.com/go/longrunning v1.5.0 // indirect
-	cloud.google.com/go/monitoring v1.32.1 // indirect
+	cloud.google.com/go/iam v1.16.0 // indirect
+	cloud.google.com/go/longrunning v1.6.0 // indirect
+	cloud.google.com/go/monitoring v1.33.0 // indirect
 	cloud.google.com/go/spanner v1.96.2 // indirect
-	cloud.google.com/go/sql v0.8.0 // indirect
+	cloud.google.com/go/sql v0.9.0 // indirect
 	cloud.google.com/go/storage v1.56.0 // indirect
 	filippo.io/edwards25519 v1.2.0 // indirect
 	github.com/GoogleCloudPlatform/grpc-gcp-go/grpcgcp v1.6.0 // indirect
@@ -92,7 +92,7 @@ require (
 	go.opentelemetry.io/otel/sdk v1.48.0 // indirect
 	go.opentelemetry.io/otel/sdk/metric v1.48.0 // indirect
 	go.opentelemetry.io/otel/trace v1.48.0 // indirect
-	golang.org/x/crypto v0.61.0 // indirect
+	golang.org/x/crypto v0.62.0 // indirect
 	golang.org/x/mod v0.44.0 // indirect
 	golang.org/x/net v0.65.0 // indirect
 	golang.org/x/oauth2 v0.38.0 // indirect
