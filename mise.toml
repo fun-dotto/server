@@ -18,7 +18,7 @@ golangci-lint = "2.16.0"
 node = "26.15.1"
 "npm:portless" = "0.19.0"
 "npm:rulesync" = "58.0.0"
-zizmor = "1.33.1"
+zizmor = "1.34.0"
 
 [tasks.bootstrap]
 description = "依存関係をセットアップする"
